@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GEI · Visor económico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: graphics desk de un diario económico, misma estética flúor que el Atlas de Arquitecturas IA.
+   IDEA: la radiografía de un país: ficha, constantes vitales y evolución.
+   PICTURE: el gráfico de evolución del indicador elegido, con la previsión en trazo discontinuo.
+   COLOUR and TYPE: tema oscuro flúor del Atlas (cian, magenta, lima) y modo claro profundo; Instrument Serif + Sans + JetBrains Mono.
+   LAYOUT: cabecera con cifras de cobertura, pestañas, panel principal + lateral, tarjetas y tablas. */
+:root{
+  --bg:#070b12; --surface:#0f1622; --ink:#eef6ff; --muted:#8fa0b6; --line:#1f2b3d; --soft:#162131;
+  --accent:#00e5ff; --accent-ink:#00121a; --pos:#39ff88; --neg:#ff3b6b; --bench:#a3b3c7;
+  --s0:#00e5ff; --s1:#ff2bd6; --s2:#c6ff00; --s3:#ff8a00; --s4:#9d6bff; --s5:#fff200; --s6:#2f8bff; --s7:#2bff88;
+  --glow:0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+  --f-display:"Instrument Serif", Georgia, serif;
+  --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme:dark;
+}
+:root[data-mode="light"]{
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#0b1524; --muted:#566476; --line:#d6dee8; --soft:#edf2f7;
+  --accent:#0a6fd6; --accent-ink:#ffffff; --pos:#0b9b55; --neg:#d81b4a; --bench:#6b7a8c;
+  --s0:#0a84d6; --s1:#ef6c00; --s2:#11a37a; --s3:#d4119b; --s4:#7a3cf0; --s5:#b38600; --s6:#1f6fe5; --s7:#e0246a;
+  --glow:none; color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--f-body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb,var(--s1) 9%,transparent), transparent 60%),radial-gradient(900px 500px at 0% 0%, color-mix(in srgb,var(--accent) 8%,transparent), transparent 55%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+h1 em{font-style:italic;color:var(--accent);text-shadow:var(--glow)}
+.sub{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.src{font-family:var(--f-mono);font-size:13px;color:var(--muted);text-align:right}
+@media (max-width:640px){.hdr-r{align-items:flex-start}.src{text-align:left}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-family:var(--f-mono);font-weight:500;font-size:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent)}
+.kpi:nth-child(2) b{color:var(--s2);text-shadow:0 0 10px color-mix(in srgb,var(--s2) 40%,transparent)}
+.kpi:nth-child(3) b{color:var(--s1);text-shadow:0 0 10px color-mix(in srgb,var(--s1) 40%,transparent)}
+.kpi:nth-child(4) b{color:var(--s3);text-shadow:0 0 10px color-mix(in srgb,var(--s3) 40%,transparent)}
+.kpi:nth-child(5) b{color:var(--s5);text-shadow:0 0 10px color-mix(in srgb,var(--s5) 40%,transparent)}
+.kpi:nth-child(6) b{color:var(--s4);text-shadow:0 0 10px color-mix(in srgb,var(--s4) 40%,transparent)}
+.kpi span{font-size:13px;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs a{flex:none;padding:12px 14px;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent);text-shadow:0 0 8px color-mix(in srgb,var(--accent) 50%,transparent)}
+.filters,.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:13px;color:var(--muted)}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:44px;max-width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:9px 12px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 30%,transparent)}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.view,.pair{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 6%,transparent)}
+.panel h2{font-size:17px;margin:0;font-weight:600}
+.panel h3{font-size:14px;margin:0;color:var(--accent);font-weight:600}
+.note{margin:0;color:var(--muted);font-size:14px;max-width:80ch}
+.fig{position:relative;min-height:340px}
+.fig.mid{height:380px}.fig.tall{height:440px}.fig.spark{height:46px;min-height:46px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block;box-shadow:0 0 6px currentColor}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 7px)!important;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 4px 3px 10px;font-size:15px}
+.chip i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px currentColor}
+.chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px 8px;border-radius:50%;min-width:32px;min-height:32px}
+.chip button:hover{background:var(--line);color:var(--ink)}
+.pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.f{border-color:color-mix(in srgb,var(--s3) 60%,var(--line));color:var(--s3)}
+.pill.p,.pill.e{border-color:color-mix(in srgb,var(--s5) 50%,var(--line))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+/* Radiografía */
+.rx-id{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.rx-name{font-family:var(--f-display);font-size:clamp(32px,4vw,46px);line-height:1}
+.rx-meta{color:var(--muted);font-size:15px;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rx-core{display:flex;align-items:flex-end;gap:10px}
+.rx-core b{font-family:var(--f-mono);font-weight:500;font-size:clamp(34px,5vw,46px);line-height:.9;color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 40%,transparent);white-space:nowrap}
+.rx-core span{font-size:14px;color:var(--muted);line-height:1.35}
+.rx-core strong{color:var(--ink)}
+.rx-read{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:10px;padding:12px 14px}
+.rx-read p{margin:0;font-size:16px;line-height:1.5;max-width:95ch}
+.rx-tag{flex:none;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:4px;padding:3px 7px;margin-top:2px}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.ccard{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px 10px;display:flex;flex-direction:column;gap:6px;background:var(--surface);overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s;text-align:left;font:inherit;color:inherit}
+.ccard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c);box-shadow:0 0 12px var(--c)}
+.ccard:hover,.ccard:focus-visible,.ccard[aria-pressed="true"]{box-shadow:0 10px 28px -16px var(--c);transform:translateY(-1px)}
+.ccard[aria-pressed="true"]{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.ccard .t{font-size:14px;color:var(--muted)}
+.ccard .v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ccard .v b{font-family:var(--f-mono);font-size:28px;font-weight:500;color:var(--c);text-shadow:0 0 12px color-mix(in srgb,var(--c) 55%,transparent);white-space:nowrap}
+.ccard .v small{color:var(--muted);font-size:13px}
+.ccard .d{font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.up{color:var(--pos)}.dn{color:var(--neg)}
+.ccard.nd{opacity:.5;cursor:default}
+/* Barras HTML */
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(110px,220px) minmax(0,1fr) 72px;align-items:center;gap:10px;font-size:14px;padding:3px 4px;border-radius:6px}
+.bar:hover{background:var(--soft)}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{position:relative;height:12px}
+.bar .tr i{position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c,var(--accent));box-shadow:0 0 8px color-mix(in srgb,var(--c,var(--accent)) 55%,transparent)}
+.bar .tr i.neg{border-radius:4px 0 0 4px;background:var(--neg);box-shadow:0 0 8px color-mix(in srgb,var(--neg) 55%,transparent)}
+.bar .tr u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.bar .tr s{position:absolute;top:2px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink);text-decoration:none}
+.bar em{font-style:normal;font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.bar[role=button]{cursor:pointer}
+.sizes{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}
+.sizes i{display:block;height:100%}
+/* Tablas */
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:640px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--soft);text-align:right;padding:9px 8px;font-weight:600;font-size:13px;white-space:nowrap;z-index:1}
+th[data-k]{cursor:pointer;user-select:none}
+th[data-k]:hover{color:var(--accent)}
+td{padding:7px 8px;border-top:1px solid var(--soft);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.l,td.l{text-align:left;white-space:normal}
+tbody tr:hover td{background:var(--soft)}
+table.mini th{position:static;background:none;color:var(--muted)}
+/* Tooltip */
+.ctt{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:0;transition:opacity .12s;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:10px;box-shadow:0 0 22px -6px color-mix(in srgb,var(--accent) 45%,transparent),0 14px 34px -14px rgba(0,0,0,.6);padding:10px 12px;min-width:170px;max-width:320px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.ctt.on{opacity:1}
+.ctt-t{font-weight:600;padding-bottom:5px;border-bottom:1px solid var(--soft);margin-bottom:2px}
+.ctt-r{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:8px}
+.ctt-r i{width:14px;height:3px;border-radius:2px}
+.ctt-r b{font-family:var(--f-mono);font-weight:500;white-space:nowrap}
+.ctt-r span{color:var(--muted)}
+.ctt-f{color:var(--muted);font-size:13px;border-top:1px solid var(--soft);padding-top:5px;margin-top:2px}
+.mode-switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface);gap:2px}
+.mode-switch button{font:500 15px var(--f-body);color:var(--muted);background:transparent;border:0;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mode-switch button svg{width:15px;height:15px}
+.mode-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.mode-switch button:not([aria-pressed="true"]):hover{color:var(--ink);background:var(--soft)}
+.empty{color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px;max-width:110ch}
+.loading{display:flex;align-items:center;justify-content:center;min-height:50vh;color:var(--muted);font-family:var(--f-mono)}
+[hidden]{display:none!important}
+@media (max-width:600px){.bar{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 62px;font-size:13px}table{font-size:13px}}
+:root[data-mode=light] .kpi b,:root[data-mode=light] .ccard .v b,:root[data-mode=light] .rx-core b,:root[data-mode=light] nav.tabs a,:root[data-mode=light] b.mono{text-shadow:none!important}
+:root[data-mode=light] svg path{filter:none!important}
+:root[data-mode=light] .bar .tr i,:root[data-mode=light] .ccard::before{box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>GEI · <em>Visor</em> económico</h1>
+      <p class="sub">Los datos de Global Economic Intelligence en un vistazo: la radiografía de cada economía, comparaciones, rankings y las empresas con estados financieros. Solo fuentes oficiales, con su estado (observado, provisional, estimación o previsión).</p>
+    </div>
+    <div class="hdr-r">
+      <div class="mode-switch" role="group" aria-label="Modo de visualización">
+        <button type="button" id="modeDark" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Oscuro</button>
+        <button type="button" id="modeLight" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Claro</button>
+      </div>
+      <div class="src" id="corte">Cargando…</div>
+    </div>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <nav class="tabs" id="tabs">
+    <a href="#pais">Radiografía</a>
+    <a href="#comparar">Comparar</a>
+    <a href="#ranking">Ranking</a>
+    <a href="#empresas">Empresas</a>
+    <a href="#datos">Datos y fuentes</a>
+  </nav>
+  <div class="loading" id="loading">Cargando la capa de consulta de GEI…</div>
+
+  <section id="v-pais" hidden>
+    <div class="filters">
+      <div class="fld"><label for="selEnt">Economía o región</label><select id="selEnt"></select></div>
+    </div>
+    <div class="rx-id" style="margin-top:14px">
+      <div><div class="rx-name" id="rxName"></div><div class="rx-meta" id="rxMeta"></div></div>
+      <div class="rx-core" id="rxCore"></div>
+    </div>
+    <div class="rx-read" style="margin-top:14px"><span class="rx-tag">Lectura</span><p id="rxRead"></p></div>
+    <div class="panel" style="margin-top:18px" id="evoPanel">
+        <div class="ctrls" style="justify-content:space-between">
+          <h2 id="evoTitle">Evolución</h2>
+          <div class="fld"><label for="selEvo">Indicador</label><select id="selEvo"></select></div>
+        </div>
+        <div class="fig tall" id="evoFig"></div>
+        <div class="legend" id="evoLeg"></div>
+        <p class="note" id="evoNote"></p>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h3>Constantes vitales</h3>
+      <p class="note">Último dato publicado (observado o provisional) de cada indicador, con la variación frente al periodo anterior. Pulsa una tarjeta para ver su evolución en el gráfico.</p>
+      <div class="ccards" id="cards"></div>
+    </div>
+    <div class="pair" style="margin-top:18px">
+      <div class="panel"><div class="ctrls" style="justify-content:space-between"><h2>Estructura productiva</h2><div class="mode-switch" id="secSw" role="group" aria-label="Clasificación de ramas" hidden></div></div><p class="note" id="secNote"></p><div class="bars" id="secBars"></div><div class="legend" id="secLeg"></div></div>
+      <div class="panel"><div class="ctrls" style="justify-content:space-between"><h2>Tejido empresarial</h2><div class="mode-switch" id="dirSw" role="group" aria-label="Fuente del tejido empresarial" hidden></div></div><p class="note" id="dirNote"></p><div id="dirBox"></div></div>
+    </div>
+    <div class="panel" style="margin-top:18px" id="comPanel">
+      <div class="ctrls" style="justify-content:space-between"><h2>Comercio de bienes por producto</h2>
+        <div class="ctrls"><div class="mode-switch" id="comSw" role="group" aria-label="Flujo comercial"><button type="button" data-k="x" aria-pressed="true">Exportaciones</button><button type="button" data-k="m" aria-pressed="false">Importaciones</button></div>
+        <div class="fld"><label for="comYear">Año</label><select id="comYear"></select></div></div>
+      </div>
+      <p class="note" id="comNote"></p>
+      <div class="pair" id="comBody" style="margin-top:12px">
+        <div><div id="comKpi" style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px"></div><div class="fig" id="comFig" style="height:300px;min-height:300px"></div><div class="legend" id="comLeg" style="margin-top:8px"></div></div>
+        <div><div class="bars" id="comBars"></div><div class="legend" id="comBarsLeg" style="margin-top:8px"></div></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px" id="socPanel">
+      <h2 id="socTitle">Principales socios comerciales</h2>
+      <p class="note" id="socNote"></p>
+      <div class="pair" id="socBody" style="margin-top:12px">
+        <div><div id="socKpi" style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px"></div><div class="bars" id="socBars"></div><div class="legend" id="socBarsLeg" style="margin-top:8px"></div></div>
+        <div><div class="fig" id="socFig" style="height:300px;min-height:300px"></div><div class="legend" id="socLeg" style="margin-top:8px"></div></div>
+      </div>
+      <div id="socHs" style="margin-top:22px">
+        <div class="ctrls" style="justify-content:space-between"><h3 id="socHsTitle">Capítulos del comercio con un socio</h3>
+          <div class="fld"><label for="socSel">Socio</label><select id="socSel"></select></div></div>
+        <p class="note" id="socHsNote"></p>
+        <div class="bars" id="socHsBars" style="margin-top:10px"></div><div class="legend" id="socHsLeg" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h2>Principales empresas con estados financieros</h2><p class="note" id="empNote"></p><div class="scroll" id="empTop"></div></div>
+  </section>
+
+  <section id="v-comparar" hidden>
+    <div class="filters">
+      <div class="fld"><label for="cmpInd">Indicador</label><select id="cmpInd"></select></div>
+      <div class="fld"><label for="cmpAdd">Añadir economía</label><select id="cmpAdd"></select></div>
+      <div class="fld"><label for="cmpPreset">Grupo rápido</label><select id="cmpPreset">
+        <option value="">Elegir…</option><option value="big4">España y grandes de la zona euro</option><option value="g7">G7</option><option value="ccaa">España y siete grandes comunidades</option><option value="sur">Sur de Europa</option><option value="capitales">Regiones capitales de la UE</option><option value="brics">Grandes emergentes</option></select></div>
+      <div class="fld"><label for="cmpFrom">Desde</label><select id="cmpFrom"></select></div>
+    </div>
+    <div class="chips" id="cmpChips" style="margin-top:12px"></div>
+    <div class="view" style="margin-top:14px">
+      <div class="panel"><h2 id="cmpTitle"></h2><div class="fig tall" id="cmpFig"></div><div class="legend" id="cmpLeg"></div><p class="note" id="cmpNote"></p></div>
+      <div class="panel"><h3>Último dato</h3><div class="bars" id="cmpLast"></div></div>
+    </div>
+  </section>
+
+  <section id="v-ranking" hidden>
+    <div class="filters">
+      <div class="fld"><label for="rkInd">Indicador</label><select id="rkInd"></select></div>
+      <div class="fld"><label for="rkPer">Periodo</label><select id="rkPer"></select></div>
+      <div class="fld"><label for="rkGrp">Grupo</label><select id="rkGrp"><option value="all">Todos</option><option value="ue">Unión Europea</option><option value="ez">Zona euro</option><option value="ocde">OCDE</option><option value="g20">G20</option></select></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h2 id="rkTitle"></h2><p class="note" id="rkNote"></p><div class="bars" id="rkBars"></div></div>
+  </section>
+
+  <section id="v-empresas" hidden>
+    <div class="filters">
+      <div class="fld" style="flex:1 1 240px"><label for="emQ">Buscar empresa</label><input type="search" id="emQ" placeholder="Nombre o LEI"></div>
+      <div class="fld"><label for="emPais">País</label><select id="emPais"></select></div>
+      <div class="fld"><label for="emDiv">Divisa</label><select id="emDiv"></select></div>
+      <span class="mono note" id="emCount" style="align-self:center"></span>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <p class="note">Último ejercicio consolidado de cada empresa (informes ESEF y DFP de la CVM), en millones de su moneda de presentación. Las cifras no se convierten a euros: para ordenar por tamaño entre empresas, filtra por una divisa.</p>
+      <div class="scroll" id="emTab"></div>
+    </div>
+  </section>
+
+  <section id="v-datos" hidden>
+    <div class="pair">
+      <div class="panel"><h2>Qué contiene este visor</h2><div id="aboutTxt" class="note" style="max-width:none"></div></div>
+      <div class="panel"><h2>Estado de cada dato</h2>
+        <table class="mini"><tbody>
+          <tr><td class="l"><span class="pill">observado</span></td><td class="l">Publicado por la fuente como dato real.</td></tr>
+          <tr><td class="l"><span class="pill p">provisional</span></td><td class="l">Publicado y sujeto a revisión.</td></tr>
+          <tr><td class="l"><span class="pill e">estimación</span></td><td class="l">Calculado por la fuente sin información completa.</td></tr>
+          <tr><td class="l"><span class="pill f">previsión</span></td><td class="l">Proyección de un organismo (FMI WEO); en los gráficos, trazo discontinuo.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h2>Diccionario de indicadores</h2><div class="scroll" id="dicTab"></div></div>
+  </section>
+
+  <footer>
+    <div>Fuente: capa de consulta de GEI (repositorio jcominuic/gei), construida con FMI, Banco Mundial, OCDE, Census Bureau de EE. UU., Eurostat, BCE, BPI, INE, Banco de España, Idescat, ESEF y CVM. Cada valor se reconcilia con la respuesta original de su fuente.</div>
+    <div>Contenido orientativo; no constituye asesoramiento financiero ni de inversión.</div>
+  </footer>
+</div>
+<div class="ctt" id="tt" role="tooltip"></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const SRC = { IMF_WEO: 'FMI WEO', WB_WDI: 'Banco Mundial WDI', WB_WGI: 'Banco Mundial WGI', ESTAT: 'Eurostat', ECB: 'BCE', BIS: 'BPI', INE: 'INE', BDE: 'Banco de España', IDESCAT: 'Idescat', OCDE: 'OCDE', CALC: 'Cálculo GEI', COMTRADE: 'UN Comtrade' };
+const STN = { o: 'observado', p: 'provisional', e: 'estimación', f: 'previsión' };
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const COLS = ['--s0', '--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
+const cssv = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let D = null, ENT = new Map(), state = { ent: 'ESP', evo: 'MAC_PIB_REAL_VAR', cmp: ['ESP', 'DEU', 'FRA', 'ITA', 'PRT'], cmpInd: 'MAC_PIB_REAL_VAR', cmpFrom: '2015', rkInd: 'MAC_PIB_REAL_VAR', rkPer: '', rkGrp: 'ue', emSort: ['ingresos', -1] };
+try { Object.assign(state, JSON.parse(localStorage.getItem('gei-visor') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('gei-visor', JSON.stringify(state)); } catch (e) {} };
+
+// Formato europeo: 1.234,5
+function fmt(v, dec) {
+  if (v === null || v === undefined || !isFinite(v)) return 'n.d.';
+  const s = Math.abs(v).toFixed(dec);
+  const [i, d] = s.split('.');
+  const g = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (v < 0 ? '−' : '') + g + (d ? ',' + d : '');
+}
+function decFor(code, v) {
+  const u = (D.inds[code] || {}).u || '';
+  if (/Puntos básicos|Personas|Número/.test(u)) return 0;
+  if (/Divisa|Moneda local/.test(u)) return Math.abs(v) >= 100 ? 1 : Math.abs(v) >= 10 ? 2 : 4;
+  if (/%|Índice/.test(u)) return 1;
+  if (/-2,5/.test(u)) return 2;
+  const a = Math.abs(v); return a >= 1000 ? 0 : a >= 100 ? 1 : 2;
+}
+const fv = (code, v) => fmt(v, decFor(code, v));
+const shortU = (code) => { const u = (D.inds[code] || {}).u || ''; return u.replace('% var. anual', '%').replace('% var. interanual', '%').replace('% población activa', '%').replace('% del PIB', '% PIB').replace('% anual', '%').replace('% var. trimestral', '%'); };
+function px(p) { // periodo ISO -> eje x (años)
+  const y = +p.slice(0, 4);
+  if (p.length === 4) return y;
+  if (p[5] === 'Q') return y + (+p[6] - 1) / 4;
+  if (p[5] === 'S') return y + (+p[6] - 1) / 2;
+  return y + (+p.slice(5, 7) - 1) / 12;
+}
+function plab(p) {
+  if (p.length === 4) return p;
+  if (p[5] === 'Q') return p.slice(0, 4) + '-T' + p[6];
+  if (p[5] === 'S') return p.slice(0, 4) + '-S' + p[6];
+  return MES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
+}
+const ser = (code, ent) => ((D.obs[code] || {})[ent]) || [];
+const lastObs = (code, ent) => { const s = ser(code, ent); for (let i = s.length - 1; i >= 0; i--) if (s[i][2] !== 'f') return { s, i, r: s[i] }; return null; };
+const name = (id) => (ENT.get(id) || {}).n || id;
+
+// Tooltip
+const tt = $('#tt');
+function showTip(html, ev) {
+  tt.innerHTML = html; tt.classList.add('on');
+  const r = tt.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tt.style.transform = `translate(${Math.max(4, x)}px,${Math.max(4, y)}px)`;
+}
+const hideTip = () => tt.classList.remove('on');
+
+// Gráfico de líneas (SVG a tamaño real). series: [{id, name, color, pts:[[periodo, valor, estado, fuente]]}]
+function lineChart(host, series, code, opts = {}) {
+  host.innerHTML = '<svg role="img"></svg>';
+  const s = host.firstChild;
+  const draw = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+    const small = W < 520, spark = !!opts.spark;
+    const all = series.flatMap((q) => q.pts.filter((p) => p[1] !== null));
+    if (!all.length) { s.innerHTML = ''; return; }
+    const xs = all.map((p) => px(p[0])), ys = all.map((p) => p[1]);
+    let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 === x0) x1 = x0 + 1;
+    let y0 = Math.min(0, ...ys), y1 = Math.max(0, ...ys);
+    if (!opts.zero) { y0 = Math.min(...ys); y1 = Math.max(...ys); }
+    const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad;
+    const L = spark ? 2 : small ? 38 : 52, R = spark ? 2 : (opts.labels && !small ? 110 : 14), T = spark ? 4 : 12, B = spark ? 4 : 26;
+    const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+    let g = '';
+    if (!spark) {
+      const nt = small ? 4 : 6, step = niceStep((y1 - y0) / nt);
+      for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) {
+        const yy = Y(v).toFixed(1);
+        g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"${Math.abs(v) < step / 1e6 ? ' stroke="var(--muted)"' : ''}/>`;
+        g += `<text x="${L - 6}" y="${+yy + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${esc(fmt(v, step < 1 ? (step < 0.1 ? 2 : 1) : 0))}</text>`;
+      }
+      if (y0 < 0 && y1 > 0) g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+      const span = x1 - x0, ys2 = span > 14 ? (small ? 5 : 2) : span > 6 ? (small ? 2 : 1) : 1;
+      for (let yy = Math.ceil(x0); yy <= Math.floor(x1); yy += ys2) g += `<text x="${X(yy)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${yy}</text>`;
+    }
+    const lab = [];
+    series.forEach((q) => {
+      const pts = q.pts.filter((p) => p[1] !== null);
+      const obs = pts.filter((p) => p[2] !== 'f'), fc = pts.filter((p) => p[2] === 'f');
+      const path = (arr) => arr.map((p, i) => (i ? 'L' : 'M') + X(px(p[0])).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+      if (obs.length) g += `<path d="${path(obs)}" fill="none" stroke="${q.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${q.color})"/>`;
+      if (fc.length) g += `<path d="${path((obs.length ? [obs[obs.length - 1]] : []).concat(fc))}" fill="none" stroke="${q.color}" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/>`;
+      if (pts.length === 1 || spark) { const p = obs[obs.length - 1] || pts[pts.length - 1]; g += `<circle cx="${X(px(p[0]))}" cy="${Y(p[1])}" r="${spark ? 2.5 : 4}" fill="${q.color}"/>`; }
+      if (opts.labels && !small && pts.length) { const p = pts[pts.length - 1]; lab.push({ y: Y(p[1]), x: X(px(p[0])), t: q.name, c: q.color }); }
+    });
+    lab.sort((a, b) => a.y - b.y); for (let i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < 15) lab[i].y = lab[i - 1].y + 15;
+    lab.forEach((l) => { g += `<text x="${l.x + 8}" y="${l.y + 4}" font-size="13" fill="var(--ink)">${esc(l.t.length > 14 ? l.t.slice(0, 13) + '…' : l.t)}</text>`; });
+    if (!spark) g += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="2 3" opacity="0"/><g id="dots"></g><rect x="${L}" y="${T}" width="${Math.max(0, W - L - R)}" height="${Math.max(0, H - T - B)}" fill="transparent" id="hit"/>`;
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = g;
+    if (spark) return;
+    const hit = s.querySelector('#hit'), xh = s.querySelector('#xh'), dots = s.querySelector('#dots');
+    const periods = [...new Set(all.map((p) => p[0]))].sort((a, b) => px(a) - px(b));
+    const move = (ev) => {
+      const r = s.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width;
+      let best = periods[0], bd = 1e9; periods.forEach((p) => { const d = Math.abs(X(px(p)) - mx); if (d < bd) { bd = d; best = p; } });
+      const xx = X(px(best)); xh.setAttribute('x1', xx); xh.setAttribute('x2', xx); xh.setAttribute('opacity', '1');
+      let rows = '', dd = '', fc = false, srcs = new Set();
+      series.map((q) => ({ q, p: q.pts.find((p) => p[0] === best) })).filter((o) => o.p && o.p[1] !== null).sort((a, b) => b.p[1] - a.p[1]).forEach(({ q, p }) => {
+        rows += `<div class="ctt-r"><i style="background:${q.color}"></i><span>${esc(q.name)}</span><b>${esc(fv(code, p[1]))}</b></div>`;
+        dd += `<circle cx="${xx}" cy="${Y(p[1])}" r="4.5" fill="${q.color}" stroke="var(--surface)" stroke-width="2"/>`;
+        if (p[2] === 'f') fc = true; srcs.add(SRC[p[3]] || p[3]);
+      });
+      dots.innerHTML = dd;
+      showTip(`<div class="ctt-t">${esc(plab(best))}${fc ? ' · previsión' : ''}</div>${rows}<div class="ctt-f">${esc((D.inds[code] || { u: opts.unit || '' }).u)} · ${esc([...srcs].join(', '))}</div>`, ev);
+    };
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', () => { xh.setAttribute('opacity', '0'); dots.innerHTML = ''; hideTip(); });
+  };
+  if (host._ro) host._ro.disconnect();
+  host._ro = new ResizeObserver(draw); host._ro.observe(host); draw();
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+
+// Barras HTML (con cero en el centro si hay negativos)
+function barsHTML(rows, code, opts = {}) {
+  const vals = rows.map((r) => r.v).concat(rows.filter((r) => r.dot !== undefined).map((r) => r.dot));
+  const mx = Math.max(0, ...vals), mn = Math.min(0, ...vals), span = (mx - mn) || 1, z = -mn / span * 100;
+  return rows.map((r) => {
+    const w = Math.abs(r.v) / span * 100, left = r.v >= 0 ? z : z - w;
+    return `<div class="bar${r.sel ? ' sel' : ''}"${r.id ? ` role="button" tabindex="0" data-id="${esc(r.id)}"` : ''} data-tip="${esc(r.tip || '')}" style="${r.c ? `--c:${r.c}` : ''}"><span title="${esc(r.n)}">${esc(r.n)}</span><div class="tr">${mn < 0 ? `<u style="left:${z}%"></u>` : ''}<i class="${r.v < 0 ? 'neg' : ''}" style="left:${left}%;width:${Math.max(w, 0.4)}%"></i>${r.dot !== undefined ? `<s style="left:${z + r.dot / span * 100}%"></s>` : ''}</div><em>${esc(r.lab)}</em></div>`;
+  }).join('');
+}
+document.addEventListener('pointermove', (ev) => { const b = ev.target.closest && ev.target.closest('[data-tip]'); if (b && b.dataset.tip) showTip(b.dataset.tip, ev); else if (!ev.target.closest('svg')) hideTip(); });
+
+// Opciones de selects
+const entOptions = (filter = () => true) => {
+  const opt = (e) => `<option value="${esc(e.id)}">${esc(e.n)}</option>`, by = (a, b) => a.n.localeCompare(b.n, 'es');
+  let h = '';
+  for (const [t, lab] of [['p', 'Países'], ['a', 'Agregados']]) {
+    const es = D.ents.filter((e) => e.t === t && filter(e)).sort(by);
+    if (es.length) h += `<optgroup label="${lab}">${es.map(opt).join('')}</optgroup>`;
+  }
+  const regs = D.ents.filter((e) => e.t === 'r' && filter(e));
+  [...new Set(regs.map((e) => e.pais))].sort((a, b) => name(a).localeCompare(name(b), 'es')).forEach((c) => {
+    h += `<optgroup label="Regiones · ${esc(name(c))}">${regs.filter((e) => e.pais === c).sort(by).map(opt).join('')}</optgroup>`;
+  });
+  return h;
+};
+const indOptions = (codes) => {
+  const byCat = {}; codes.forEach((c) => { const i = D.inds[c]; (byCat[i.c] = byCat[i.c] || []).push(c); });
+  return Object.keys(byCat).sort((a, b) => a.localeCompare(b, 'es')).map((cat) => `<optgroup label="${esc(cat)}">${byCat[cat].sort((a, b) => D.inds[a].n.localeCompare(D.inds[b].n, 'es')).map((c) => `<option value="${esc(c)}">${esc(D.inds[c].n)}</option>`).join('')}</optgroup>`).join('');
+};
+
+// ---------- Radiografía ----------
+const VITALS = [
+  ['Crecimiento del PIB real', ['MAC_PIB_REAL_VAR']],
+  ['PIB trimestral (interanual)', ['MAC_PIB_TRIM_VAR_IA']],
+  ['Inflación', ['MAC_IPC_MENS_VAR', 'MAC_IPCA_VAR', 'MAC_IPC_VAR']],
+  ['Tasa de paro', ['MAC_PARO_MENS', 'MAC_PARO_EPA', 'MAC_PARO']],
+  ['Deuda pública', ['MAC_DEUDA_PUB_TRIM', 'MAC_DEUDA_PUB']],
+  ['Saldo público', ['MAC_SALDO_PUB']],
+  ['Cuenta corriente', ['MAC_CC_PIB']],
+  ['PIB per cápita (PPA)', ['MAC_PIB_PC_PPA']],
+  ['PIB per cápita (PPA, UE27=100)', ['MAC_PIB_PC_PPS_IDX']],
+  ['PIB nominal', ['MAC_PIB_EUR', 'MAC_PIB_USD']],
+  ['Población', ['MAC_POBLACION']],
+  ['Prima de riesgo', ['MAC_PRIMA_RIESGO']],
+  ['Precio de la vivienda', ['MAC_PRECIO_VIVIENDA_VAR']],
+];
+function renderPais() {
+  const id = state.ent, e = ENT.get(id); if (!e) return;
+  $('#selEnt').value = id;
+  $('#rxName').textContent = e.n;
+  const tags = [e.t === 'r' ? `Región ${e.niv || 'NUTS 2'} · ${name(e.pais)}` : e.t === 'a' ? 'Agregado' : e.reg, e.ue && 'UE', e.ez && 'Zona euro', e.ocde && 'OCDE', e.g7 && 'G7', e.g20 && 'G20'].filter(Boolean);
+  $('#rxMeta').innerHTML = tags.map((t) => `<span class="pill">${esc(t)}</span>`).join('') + `<span class="mono">${esc(id)}</span>`;
+  const g = lastObs('MAC_PIB_REAL_VAR', id);
+  $('#rxCore').innerHTML = g ? `<b>${esc(fv('MAC_PIB_REAL_VAR', g.r[1]))} %</b><span><strong>Crecimiento del PIB real</strong><br>${esc(g.r[0])} · ${esc(STN[g.r[2]])} · ${esc(SRC[g.r[3]] || g.r[3])}</span>` : '<span>Sin dato de crecimiento del PIB real</span>';
+  // Lectura factual
+  const parts = [];
+  if (g) {
+    const fc = g.s.filter((p) => p[2] === 'f');
+    parts.push(`El PIB real creció un ${fv('MAC_PIB_REAL_VAR', g.r[1])} % en ${g.r[0]} (${STN[g.r[2]]}, ${SRC[g.r[3]] || g.r[3]})` + (fc.length ? `; el FMI prevé un ${fv('MAC_PIB_REAL_VAR', fc[0][1])} % en ${fc[0][0]}.` : '.'));
+  }
+  const more = [];
+  for (const [lbl, codes, unit] of [['la inflación', ['MAC_IPC_MENS_VAR', 'MAC_IPCA_VAR', 'MAC_IPC_VAR'], '%'], ['el paro', ['MAC_PARO_MENS', 'MAC_PARO_EPA', 'MAC_PARO'], '% de la población activa'], ['la deuda pública', ['MAC_DEUDA_PUB_TRIM', 'MAC_DEUDA_PUB'], '% del PIB']]) {
+    const c = codes.find((c) => lastObs(c, id)); if (!c) continue; const l = lastObs(c, id).r;
+    more.push(`${lbl} está en el ${fv(c, l[1])} ${unit} (${plab(l[0])})`);
+  }
+  if (more.length) { const t = more.join('; '); parts.push(t[0].toUpperCase() + t.slice(1) + '.'); }
+  $('#rxRead').textContent = parts.length ? parts.join(' ') : 'No hay indicadores macro cargados para esta entidad.';
+  // Tarjetas
+  let ci = 0;
+  $('#cards').innerHTML = VITALS.map(([lbl, codes]) => {
+    const c = codes.find((c) => lastObs(c, id)); const col = `var(${COLS[ci++ % COLS.length]})`;
+    if (!c) return '';
+    const { s, i, r } = lastObs(c, id), prev = s[i - 1];
+    const d = prev ? r[1] - prev[1] : null;
+    const dTxt = d === null ? '' : `<span class="mono">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${esc(fmt(Math.abs(d), decFor(c, d)))}</span> vs ${esc(plab(prev[0]))}`;
+    return `<button type="button" class="ccard" style="--c:${col}" data-code="${c}" aria-pressed="${c === state.evo}"><span class="t">${esc(lbl)}</span><span class="v"><b>${esc(fv(c, r[1]))}</b><small>${esc(shortU(c))}</small></span><span class="d"><span>${esc(plab(r[0]))}</span>${r[2] !== 'o' ? `<span class="pill ${r[2]}">${STN[r[2]]}</span>` : ''}${dTxt}</span><div class="fig spark" data-spark="${c}"></div></button>`;
+  }).join('') || '<div class="empty">Sin indicadores macro para esta entidad.</div>';
+  ci = 0;
+  document.querySelectorAll('#cards .ccard').forEach((b) => {
+    const c = b.dataset.code, col = cssv(COLS[VITALS.findIndex((v) => v[1].includes(c)) % COLS.length]);
+    lineChart(b.querySelector('[data-spark]'), [{ id, name: e.n, color: col, pts: ser(c, id).slice(-24) }], c, { spark: true });
+    b.addEventListener('click', () => { state.evo = c; save(); renderPais(); $('#evoPanel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  });
+  // Evolución
+  const avail = Object.keys(D.obs).filter((c) => ser(c, id).length);
+  if (!avail.includes(state.evo)) state.evo = avail.includes('MAC_PIB_REAL_VAR') ? 'MAC_PIB_REAL_VAR' : avail[0];
+  $('#selEvo').innerHTML = indOptions(avail); $('#selEvo').value = state.evo;
+  if (state.evo) {
+    const c = state.evo, pts = ser(c, id), hasF = pts.some((p) => p[2] === 'f');
+    $('#evoTitle').textContent = `${D.inds[c].n} · ${e.n}`;
+    lineChart($('#evoFig'), [{ id, name: e.n, color: cssv('--accent'), pts }], c, { zero: /%|Puntos/.test(D.inds[c].u) && !/Índice/.test(D.inds[c].u) });
+    $('#evoLeg').innerHTML = `<span><i style="background:var(--accent);color:var(--accent)"></i>Dato publicado</span>${hasF ? '<span><i class="dash"></i>Previsión</span>' : ''}`;
+    const srcs = [...new Set(pts.map((p) => SRC[p[3]] || p[3]))].join(', ');
+    $('#evoNote').textContent = `${D.inds[c].u}. ${D.inds[c].d || ''} Fuente: ${srcs}. ${pts.length} valores desde ${plab(pts[0][0])}.`;
+  } else { $('#evoFig').innerHTML = '<div class="empty">Sin series para esta entidad.</div>'; $('#evoLeg').innerHTML = ''; $('#evoNote').textContent = ''; }
+  // Estructura productiva (secciones NACE o grupos A*10; Cataluña tiene las dos para contrastar)
+  const vars = D.sec[id] || [];
+  if (vars.length) {
+    if (!vars.find((v) => v.k === state.secK)) state.secK = vars[0].k;
+    const sc = vars.find((v) => v.k === state.secK), col = cssv('--s0');
+    $('#secSw').hidden = vars.length < 2;
+    $('#secSw').innerHTML = vars.map((v) => `<button type="button" data-k="${esc(v.k)}" aria-pressed="${v.k === sc.k}">${v.k === 'A*10' ? 'Grupos A*10 · Eurostat' : 'Secciones · ' + esc(v.src)}</button>`).join('');
+    const prov = sc.estado.includes('provisional') ? ' (provisional)' : '';
+    $('#secNote').textContent = (sc.k === 'A*10'
+      ? `Peso de cada grupo de ramas A*10 en el valor añadido bruto (barra) y en el empleo (punto), ${sc.y}${prov}. Fuente: ${sc.src}. La manufactura está dentro de la industria (B-E).`
+      : `Peso de cada sección NACE en el valor añadido bruto (barra) y en el empleo (punto), ${sc.y}${prov}. Fuente: ${sc.src}.`)
+      + (vars.length > 1 ? ' Cambia de clasificación para contrastar las dos fuentes; el nivel de Idescat es más alto que el de Eurostat, pero la estructura es casi igual.' : '');
+    $('#secBars').innerHTML = barsHTML(sc.rows.slice(0, 12).map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[2], dot: r[3] ?? undefined, lab: fmt(r[2], 1) + ' %', c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div><div class="ctt-r"><i style="background:${col}"></i><span>Peso en el VAB</span><b>${esc(fmt(r[2], 1))} %</b></div>${r[3] != null ? `<div class="ctt-r"><i style="background:var(--ink)"></i><span>Peso en el empleo</span><b>${esc(fmt(r[3], 1))} %</b></div>` : ''}${r[4] != null ? `<div class="ctt-f">VAB: ${esc(fmt(r[4], 0))} millones ${esc(sc.div || 'EUR')}</div>` : ''}` })));
+    $('#secLeg').innerHTML = `<span><i style="background:var(--s0);color:var(--s0)"></i>Peso en el VAB</span><span><i style="background:var(--ink);height:8px;width:8px;border-radius:50%"></i>Peso en el empleo</span>${sc.rows.length > 12 ? '<span>12 secciones con más peso</span>' : ''}`;
+  } else { $('#secSw').hidden = true; $('#secNote').textContent = ''; $('#secBars').innerHTML = `<div class="empty">Sin estructura productiva para ${esc(e.n)}: GEI la tiene para los países de la UE (Eurostat) y para las regiones europeas y de la OCDE.</div>`; $('#secLeg').innerHTML = ''; }
+  // Tejido empresarial: DIRCE (empresas, España) o SBS regional de Eurostat (establecimientos, regiones europeas)
+  const dc = D.dirce[id], ulx = (D.ul || {})[id];
+  const fuentes = [dc && 'dirce', ulx && 'ul'].filter(Boolean);
+  if (!fuentes.includes(state.dirK)) state.dirK = fuentes[0];
+  $('#dirSw').hidden = fuentes.length < 2;
+  $('#dirSw').innerHTML = fuentes.map((k) => `<button type="button" data-k="${k}" aria-pressed="${k === state.dirK}">${k === 'dirce' ? 'Empresas · INE (DIRCE)' : 'Establecimientos · Eurostat'}</button>`).join('');
+  if (state.dirK === 'dirce' && dc) {
+    const tot = dc.rows.find((r) => r[0] === 'TOTAL');
+    const SZ = [['Sin asalariados', '--s0'], ['1 a 9', '--s2'], ['10 a 49', '--s5'], ['50 a 249', '--s3'], ['250 o más', '--s1']];
+    $('#dirNote').textContent = `Empresas activas a 1 de enero de ${dc.y} por tramo de asalariados y sección NACE. Fuente: INE, DIRCE. No incluye agricultura, administración pública ni hogares.`;
+    const sizes = tot ? `<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b class="mono" style="font-size:30px;font-weight:500;color:var(--s2);text-shadow:0 0 12px color-mix(in srgb,var(--s2) 50%,transparent)">${esc(fmt(tot[2], 0))}</b><span class="note">empresas activas</span></div><div class="sizes" style="margin:10px 0 6px">${SZ.map(([l, c], k) => `<i style="width:${tot[3 + k] / tot[2] * 100}%;background:var(${c})" data-tip="${esc(`<div class=ctt-t>${l}</div><div class=ctt-r><i style='background:var(${c})'></i><span>Empresas</span><b>${fmt(tot[3 + k], 0)}</b></div><div class=ctt-f>${fmt(tot[3 + k] / tot[2] * 100, 1)} % del total</div>`)}"></i>`).join('')}</div><div class="legend" style="margin-bottom:10px">${SZ.map(([l, c], k) => `<span><i style="background:var(${c});color:var(${c})"></i>${l}: ${fmt(tot[3 + k] / tot[2] * 100, 1)} %</span>`).join('')}</div>` : '';
+    const col = cssv('--s2');
+    const rows = dc.rows.filter((r) => r[0] !== 'TOTAL').slice(0, 10);
+    $('#dirBox').innerHTML = sizes + `<div class="bars">${barsHTML(rows.map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[2], lab: fmt(r[2], 0), c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div>${SZ.map(([l], k) => `<div class="ctt-r"><i style="background:var(${SZ[k][1]})"></i><span>${l}</span><b>${r[3 + k] == null ? 'n.d.' : fmt(r[3 + k], 0)}</b></div>`).join('')}` })), 'n')}</div>`;
+  } else if (ulx) {
+    const tot = ulx.rows.find((r) => r[0] === 'TOTAL'), col = cssv('--s2');
+    const usa = ulx.src.startsWith('U.S.'), can = ulx.src.startsWith('Statistics Canada'), jp = ulx.src.includes('e-Stat'), mi = usa || can ? 4 : 3, ml = usa || can ? 'asalariados' : 'personas ocupadas';
+    $('#dirNote').textContent = jp
+      ? `Establecimientos privados y personas ocupadas por gran grupo de la clasificación japonesa (JSIC), censo de ${ulx.y}. Fuente: ${ulx.src}. Censo quinquenal (2012, 2016 y 2021); sin administración pública; los grupos JSIC no equivalen exactamente a las secciones NACE. Incluye establecimientos sin asalariados.`
+      : can
+      ? `Establecimientos con asalariados (recuento de diciembre) y asalariados (media anual) por sector SCIAN, ${ulx.y}. Fuente: ${ulx.src}. Statistics Canada no publica la nómina por establecimiento y desaconseja comparar recuentos de distintos años; el SEPH no cubre la agricultura.`
+      : usa
+      ? `Establecimientos con asalariados, asalariados (semana del 12 de marzo) y nómina anual por sector NAICS, ${ulx.y}. Fuente: ${ulx.src}. Sin administración pública, autónomos sin asalariados ni hogares; los sectores NAICS no equivalen exactamente a las secciones NACE.`
+      : `Establecimientos (unidades locales) y personas ocupadas por sección NACE, ${ulx.y}. Fuente: ${ulx.src}. La unidad es el establecimiento, no la empresa; sin agricultura, administración pública ni otros servicios. n.d.: dato confidencial.`;
+    const kp = (v, l) => `<div style="display:flex;flex-direction:column;gap:2px"><b class="mono" style="font-size:26px;font-weight:500;color:var(--s2);text-shadow:0 0 12px color-mix(in srgb,var(--s2) 50%,transparent)">${esc(v == null ? 'n.d.' : fmt(v, 0))}</b><span class="note">${l}</span></div>`;
+    const head = tot ? `<div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px">${kp(tot[2], 'establecimientos')}${kp(tot[mi], ml)}${can || jp ? '' : kp(tot[5], `millones ${esc(ulx.div)} en ${usa ? 'nómina' : 'salarios'}`)}</div>` : '';
+    const rows = ulx.rows.filter((r) => r[0] !== 'TOTAL' && r[mi] != null).sort((a, b) => b[mi] - a[mi]).slice(0, 10);
+    $('#dirBox').innerHTML = head + `<div class="bars">${barsHTML(rows.map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[mi], lab: fmt(r[mi], 0), c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div><div class="ctt-r"><i style="background:${col}"></i><span>Personas ocupadas</span><b>${r[3] == null ? 'n.d.' : esc(fmt(r[3], 0))}</b></div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Establecimientos</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-r"><i style="background:var(--s5)"></i><span>Asalariados</span><b>${r[4] == null ? 'n.d.' : esc(fmt(r[4], 0))}</b></div><div class="ctt-r"><i style="background:var(--s3)"></i><span>${usa ? 'Nómina' : 'Salarios'} (millones ${esc(ulx.div)})</span><b>${r[5] == null ? 'n.d.' : esc(fmt(r[5], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Coste por asalariado (miles EUR)</span><b>${r[6] == null ? 'n.d.' : esc(fmt(r[6], 1))}</b></div>` })), 'n')}</div><div class="legend" style="margin-top:8px"><span>Barras: ${ml}; pasa el cursor para ver el resto de datos</span></div>`;
+  } else { $('#dirNote').textContent = ''; $('#dirBox').innerHTML = `<div class="empty">Sin tejido empresarial para ${esc(e.n)}: GEI lo tiene para España (DIRCE), las regiones europeas (Eurostat), los estados de EE. UU. (County Business Patterns), las provincias de Canadá (Statistics Canada) y las prefecturas de Japón (e-Stat).</div>`; }
+  // Empresas
+  const em = D.emp.filter((r) => r[1] === id);
+  if (em.length) {
+    const cur = Object.entries(em.reduce((a, r) => (a[r[5]] = (a[r[5]] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1])[0][0];
+    const top = em.filter((r) => r[5] === cur && r[6] != null).sort((a, b) => b[6] - a[6]).slice(0, 10);
+    $('#empNote').textContent = `${em.length} empresas de ${e.n} con estados financieros en GEI. Las 10 con más ingresos en ${cur}, su moneda de presentación más habitual (millones, último ejercicio).`;
+    $('#empTop').innerHTML = empTable(top, false);
+  } else { $('#empNote').textContent = ''; $('#empTop').innerHTML = `<div class="empty">Sin empresas con estados financieros de ${esc(e.n)} en GEI (fuentes: ESEF para la UE y CVM para Brasil).</div>`; }
+  renderCom(id, e);
+}
+
+// Comercio de bienes por capítulo del SA (UN Comtrade, socio = mundo, millones de USD)
+function renderCom(id, e) {
+  const c = (D.com || {})[id];
+  if (!c || !c.tot.length) {
+    $('#comSw').hidden = true; $('#comYear').parentElement.hidden = true; $('#comBody').hidden = true;
+    $('#comNote').innerHTML = `<div class="empty">Sin datos de comercio por producto para ${esc(e.n)}: GEI los tiene (UN Comtrade) para los 43 países de prioridad 1, no para regiones ni agregados.</div>`;
+    renderSoc(id, e, null);
+    return;
+  }
+  $('#comSw').hidden = false; $('#comYear').parentElement.hidden = false; $('#comBody').hidden = false;
+  const fl = state.comF === 'm' ? 'm' : 'x', k = fl === 'x' ? 1 : 2, lbl = fl === 'x' ? 'Exportaciones' : 'Importaciones';
+  document.querySelectorAll('#comSw button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === fl)));
+  const years = c.tot.map((t) => t[0]).filter((y) => c.r[y]).reverse();
+  if (!years.includes(state.comY)) state.comY = years[0];
+  $('#comYear').innerHTML = years.map((y) => `<option>${esc(y)}</option>`).join(''); $('#comYear').value = state.comY;
+  const y = state.comY, tot = c.tot.find((t) => t[0] === y) || [y, null, null];
+  $('#comNote').textContent = `Comercio de bienes de ${e.n} con el resto del mundo, según lo declara el propio país a UN Comtrade (exportaciones FOB, importaciones CIF), en millones de USD corrientes. Es comercio aduanero: no coincide con los bienes de la balanza de pagos. Saldo = exportaciones − importaciones (cálculo del visor).`;
+  const kp = (v, l, col) => `<div style="display:flex;flex-direction:column;gap:2px"><b class="mono" style="font-size:26px;font-weight:500;color:var(${col});text-shadow:0 0 12px color-mix(in srgb,var(${col}) 50%,transparent)">${esc(v == null ? 'n.d.' : fmt(v, 0))}</b><span class="note">${l}</span></div>`;
+  const saldo = tot[1] != null && tot[2] != null ? tot[1] - tot[2] : null;
+  $('#comKpi').innerHTML = kp(tot[1], `exportaciones ${esc(y)}`, '--s0') + kp(tot[2], `importaciones ${esc(y)}`, '--s1') + kp(saldo, 'saldo', '--s2');
+  const ptsX = c.tot.map((t) => [t[0], t[1], 'o', 'COMTRADE']), ptsM = c.tot.map((t) => [t[0], t[2], 'o', 'COMTRADE']);
+  lineChart($('#comFig'), [{ id: 'x', name: 'Exportaciones', color: cssv('--s0'), pts: ptsX }, { id: 'm', name: 'Importaciones', color: cssv('--s1'), pts: ptsM }], 'COM_TOT', { unit: 'Millones de USD corrientes', zero: true });
+  $('#comLeg').innerHTML = '<span><i style="background:var(--s0);color:var(--s0)"></i>Exportaciones</span><span><i style="background:var(--s1);color:var(--s1)"></i>Importaciones</span><span>Total publicado, millones de USD</span>';
+  const rows = (c.r[y] || []).filter((r) => r[k] != null).sort((a, b) => b[k] - a[k]);
+  const col = cssv(fl === 'x' ? '--s0' : '--s1');
+  $('#comBars').innerHTML = rows.length ? barsHTML(rows.slice(0, 12).map((r) => {
+    const sh = tot[k] ? r[k] / tot[k] * 100 : null, nm = (D.hs || {})['HS' + r[0]] || '';
+    return { n: `${r[0]} · ${nm}`, v: r[k], lab: sh == null ? fmt(r[k], 0) : fmt(sh, 1) + ' %', c: col,
+      tip: `<div class="ctt-t">Capítulo ${esc(r[0])} · ${esc(nm)}</div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Exportaciones</span><b>${r[1] == null ? 'n.d.' : esc(fmt(r[1], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Importaciones</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-f">Millones de USD, ${esc(y)}${sh == null ? '' : ` · ${esc(fmt(sh, 1))} % de las ${lbl.toLowerCase()}`}</div>` };
+  }), 'n') : `<div class="empty">${esc(e.n)} no ha declarado ${lbl.toLowerCase()} por capítulo para ${esc(y)}.</div>`;
+  $('#comBarsLeg').innerHTML = rows.length ? `<span>${lbl} de ${esc(y)}: los 12 capítulos de mayor valor de ${rows.length}, con su cuota en el total publicado (cálculo del visor)</span>` : '';
+  renderSoc(id, e, c);
+}
+
+// Principales socios comerciales (UN Comtrade bilateral, total de mercancías, millones de USD); sigue el flujo y el año del panel anterior
+function renderSoc(id, e, c) {
+  const s = (D.soc || {})[id];
+  if (!s || !c) {
+    $('#socBody').hidden = true;
+    $('#socNote').innerHTML = `<div class="empty">Sin datos de comercio por socio para ${esc(e.n)}: GEI los tiene (UN Comtrade) para los 43 países de prioridad 1, no para regiones ni agregados.</div>`;
+    $('#socHs').hidden = true;
+    return;
+  }
+  $('#socBody').hidden = false;
+  const fl = state.comF === 'm' ? 'm' : 'x', k = fl === 'x' ? 1 : 2, lbl = fl === 'x' ? 'Exportaciones' : 'Importaciones';
+  const y = state.comY, totOf = (yy) => (c.tot.find((t) => t[0] === yy) || [])[k];
+  const sn = (cod) => (D.socn || {})[cod] || cod;
+  $('#socNote').textContent = `${lbl} de bienes de ${e.n} por país ${fl === 'x' ? 'de destino' : 'de origen'}, según las declara el propio país a UN Comtrade (millones de USD corrientes). Sigue el flujo y el año elegidos en el panel de comercio por producto. Cuota = socio / total frente al mundo (cálculo del visor). «Otros de Asia n.e.p.» es, en la práctica, Taiwán.`;
+  const rows = (s[y] || []).filter((r) => r[k] != null && r[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 12);
+  const T = totOf(y), col = cssv(fl === 'x' ? '--s0' : '--s1');
+  const top5 = rows.slice(0, 5), sh5 = T ? top5.reduce((a, r) => a + r[k], 0) / T * 100 : null;
+  const kp = (v, l) => `<div style="display:flex;flex-direction:column;gap:2px"><b class="mono" style="font-size:26px;font-weight:500;color:var(--accent)">${esc(v)}</b><span class="note">${l}</span></div>`;
+  $('#socKpi').innerHTML = rows.length ? kp(sn(rows[0][0]), `primer socio ${esc(y)}`) + kp(sh5 == null ? 'n.d.' : fmt(sh5, 1) + ' %', 'cuota de los 5 primeros') : '';
+  $('#socTitle').textContent = `Principales socios comerciales · ${lbl.toLowerCase()} ${y}`;
+  $('#socBars').innerHTML = rows.length ? barsHTML(rows.map((r) => {
+    const sh = T ? r[k] / T * 100 : null;
+    return { n: sn(r[0]), v: r[k], lab: sh == null ? fmt(r[k], 0) : fmt(sh, 1) + ' %', c: col,
+      tip: `<div class="ctt-t">${esc(sn(r[0]))}</div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Exportaciones</span><b>${r[1] == null ? 'n.d.' : esc(fmt(r[1], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Importaciones</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-f">Millones de USD, ${esc(y)}${sh == null ? '' : ` · ${esc(fmt(sh, 1))} % de las ${lbl.toLowerCase()}`} · UN Comtrade</div>` };
+  }), 'n') : `<div class="empty">${esc(e.n)} no ha declarado ${lbl.toLowerCase()} por socio para ${esc(y)}.</div>`;
+  $('#socBarsLeg').innerHTML = rows.length ? `<span>Los 12 socios de mayor valor en ${esc(y)}, con su cuota en el total (cálculo del visor)</span>` : '';
+  const years = Object.keys(s).sort();
+  const series = top5.map((r, i) => ({ id: r[0], name: sn(r[0]), color: cssv(COLS[i % COLS.length]),
+    pts: years.map((yy) => { const q = (s[yy] || []).find((x) => x[0] === r[0]), t = totOf(yy); return [yy, q && q[k] != null && t ? Math.round(q[k] / t * 1000) / 10 : null, 'o', 'COMTRADE']; }) }));
+  if (series.length) lineChart($('#socFig'), series, 'SOC_CUOTA', { unit: `% de las ${lbl.toLowerCase()} totales`, zero: true }); else $('#socFig').innerHTML = '';
+  $('#socLeg').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('') + (series.length ? `<span>Cuota de los 5 primeros socios de ${esc(y)} en cada año (% del total; hueco si ese año no figura entre los 15 primeros)</span>` : '');
+  renderSocHs(id, e, c);
+}
+
+// Capítulos del comercio con un socio de prioridad 1 (UN Comtrade, 3 últimos años de cada país); sigue el flujo y el año del panel de comercio
+function renderSocHs(id, e, c) {
+  const s = (D.soch || {})[id];
+  if (!s || !c) { $('#socHs').hidden = true; return; }
+  $('#socHs').hidden = false;
+  const fl = state.comF === 'm' ? 'm' : 'x', k = fl === 'x' ? 1 : 2, y = state.comY;
+  const sn = (cod) => (D.socn || {})[cod] || name(cod) || cod;
+  const socs = Object.keys(s).sort((a, b) => sn(a).localeCompare(sn(b), 'es'));
+  const years = [...new Set(socs.flatMap((p) => Object.keys(s[p])))].sort();
+  if (!socs.includes(state.socP) || state.socP === id) {
+    const val = (p) => { const q = (s[p] || {})[y] || (s[p] || {})[years[years.length - 1]]; return q && q[k - 1] != null ? q[k - 1] : -1; };
+    state.socP = socs.filter((p) => p !== id).sort((a, b) => val(b) - val(a))[0] || socs[0];
+  }
+  $('#socSel').innerHTML = socs.map((p) => `<option value="${esc(p)}">${esc(sn(p))}${p === id ? ' (comercio con el propio país)' : ''}</option>`).join('');
+  $('#socSel').value = state.socP;
+  const p = state.socP, lbl = fl === 'x' ? 'Exportaciones' : 'Importaciones', dir = fl === 'x' ? 'a' : 'desde';
+  $('#socHsTitle').textContent = `Capítulos del comercio con ${sn(p)} · ${lbl.toLowerCase()} ${y}`;
+  $('#socHsNote').textContent = `${lbl} de bienes de ${e.n} ${dir} ${sn(p)} por capítulo del Sistema Armonizado, según las declara el propio país a UN Comtrade (millones de USD corrientes). Cuota = capítulo / comercio total con ese socio (cálculo del visor). Solo frente a los otros países de prioridad 1 y para los 3 últimos años con dato (${years.join(', ')}); algunos países no desglosan por capítulo el comercio confidencial.`;
+  const q = s[p][y];
+  if (!q) { $('#socHsBars').innerHTML = `<div class="empty">El detalle por capítulo de ${esc(e.n)} está para ${esc(years.join(', '))}; elige uno de esos años en el panel de comercio por producto.</div>`; $('#socHsLeg').innerHTML = ''; return; }
+  const T = q[k - 1], col = cssv(fl === 'x' ? '--s0' : '--s1');
+  const rows = q[2].filter((r) => r[k] != null && r[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 10);
+  $('#socHsBars').innerHTML = rows.length ? barsHTML(rows.map((r) => {
+    const sh = T ? r[k] / T * 100 : null, nm = (D.hs || {})['HS' + r[0]] || '';
+    return { n: `${r[0]} · ${nm}`, v: r[k], lab: sh == null ? fmt(r[k], 0) : fmt(sh, 1) + ' %', c: col,
+      tip: `<div class="ctt-t">Capítulo ${esc(r[0])} · ${esc(nm)}</div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Exportaciones a ${esc(sn(p))}</span><b>${r[1] == null ? 'n.d.' : esc(fmt(r[1], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Importaciones desde ${esc(sn(p))}</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-f">Millones de USD, ${esc(y)}${sh == null ? '' : ` · ${esc(fmt(sh, 1))} % de las ${lbl.toLowerCase()} con el socio`} · UN Comtrade</div>` };
+  }), 'n') : `<div class="empty">${esc(e.n)} no ha declarado ${lbl.toLowerCase()} ${dir} ${esc(sn(p))} por capítulo para ${esc(y)}.</div>`;
+  $('#socHsLeg').innerHTML = rows.length ? `<span>Los 10 capítulos de mayor valor; ${lbl.toLowerCase()} totales ${dir} ${esc(sn(p))}: ${T == null ? 'n.d.' : esc(fmt(T, 0))} millones de USD</span>` : '';
+}
+
+// ---------- Comparar ----------
+const PRESETS = { big4: ['ESP', 'DEU', 'FRA', 'ITA', 'NLD'], g7: ['USA', 'JPN', 'DEU', 'GBR', 'FRA', 'ITA', 'CAN'], ccaa: ['ESP', 'ES61', 'ES51', 'ES30', 'ES52', 'ES11', 'ES21', 'ES41'], capitales: ['ES30', 'FR10', 'ITI4', 'DE30', 'NL32', 'PT1A', 'PL91', 'BE10'], sur: ['ESP', 'ITA', 'PRT', 'GRC'], brics: ['CHN', 'IND', 'BRA', 'MEX', 'IDN', 'TUR'] };
+function renderComparar() {
+  const allCodes = Object.keys(D.obs);
+  $('#cmpInd').innerHTML = indOptions(allCodes); $('#cmpInd').value = state.cmpInd;
+  $('#cmpAdd').innerHTML = '<option value="">Elegir…</option>' + entOptions((e) => !state.cmp.includes(e.id) && ser(state.cmpInd, e.id).length);
+  const yrs = []; for (let y = 2010; y <= 2031; y++) yrs.push(y);
+  $('#cmpFrom').innerHTML = yrs.map((y) => `<option>${y}</option>`).join(''); $('#cmpFrom').value = state.cmpFrom;
+  const c = state.cmpInd, ind = D.inds[c];
+  const colOf = (id) => cssv(COLS[state.cmp.indexOf(id) % COLS.length]);
+  $('#cmpChips').innerHTML = state.cmp.map((id) => `<span class="chip"><i style="background:${colOf(id)};color:${colOf(id)}"></i>${esc(name(id))}<button type="button" aria-label="Quitar ${esc(name(id))}" data-rm="${esc(id)}">×</button></span>`).join('');
+  const series = state.cmp.map((id) => ({ id, name: name(id), color: colOf(id), pts: ser(c, id).filter((p) => px(p[0]) >= +state.cmpFrom) })).filter((q) => q.pts.length);
+  const missing = state.cmp.filter((id) => !series.find((q) => q.id === id));
+  $('#cmpTitle').textContent = `${ind.n} (${ind.u})`;
+  if (series.length) lineChart($('#cmpFig'), series, c, { labels: true, zero: /%|Puntos/.test(ind.u) && !/Índice/.test(ind.u) }); else $('#cmpFig').innerHTML = '<div class="empty">Ninguna de las economías elegidas tiene datos de este indicador.</div>';
+  $('#cmpLeg').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('') + (series.some((q) => q.pts.some((p) => p[2] === 'f')) ? '<span><i class="dash"></i>Previsión</span>' : '');
+  $('#cmpNote').textContent = `Fuentes: ${[...new Set(series.flatMap((q) => q.pts.map((p) => SRC[p[3]] || p[3])))].join(', ')}.` + (missing.length ? ` Sin datos: ${missing.map(name).join(', ')}.` : '');
+  const last = series.map((q) => { const l = lastObs(c, q.id); return l && { n: q.name, v: l.r[1], c: q.color, lab: fv(c, l.r[1]), id: q.id, tip: `<div class="ctt-t">${esc(q.name)}</div><div class="ctt-r"><i style="background:${q.color}"></i><span>${esc(plab(l.r[0]))}</span><b>${esc(fv(c, l.r[1]))}</b></div><div class="ctt-f">${esc(STN[l.r[2]])} · ${esc(SRC[l.r[3]] || l.r[3])}</div>` }; }).filter(Boolean).sort((a, b) => b.v - a.v);
+  $('#cmpLast').innerHTML = last.length ? barsHTML(last, c) : '<div class="empty">Sin datos.</div>';
+}
+
+// ---------- Ranking ----------
+function renderRanking() {
+  const codes = Object.keys(D.obs).filter((c) => Object.keys(D.obs[c]).length >= 5);
+  if (!codes.includes(state.rkInd)) state.rkInd = 'MAC_PIB_REAL_VAR';
+  $('#rkInd').innerHTML = indOptions(codes); $('#rkInd').value = state.rkInd;
+  const paisesReg = [...new Set(D.ents.filter((e) => e.t === 'r').map((e) => e.pais))].sort((a, b) => name(a).localeCompare(name(b), 'es'));
+  $('#rkGrp').innerHTML = '<option value="all">Todos los países y agregados</option><option value="ue">Unión Europea</option><option value="ez">Zona euro</option><option value="ocde">OCDE</option><option value="g20">G20</option>'
+    + `<optgroup label="Regiones NUTS 2"><option value="reg:*">Todas las regiones</option>${paisesReg.map((c) => `<option value="reg:${esc(c)}">${esc(name(c))} y sus regiones</option>`).join('')}</optgroup>`;
+  if (state.rkGrp === 'reg') state.rkGrp = 'reg:ESP';
+  if (![...$('#rkGrp').options].some((o) => o.value === state.rkGrp)) state.rkGrp = 'ue';
+  $('#rkGrp').value = state.rkGrp;
+  const c = state.rkInd, byEnt = D.obs[c];
+  const cnt = {}; Object.values(byEnt).forEach((s) => s.forEach((p) => { cnt[p[0]] = cnt[p[0]] || { n: 0, f: 0 }; cnt[p[0]].n++; if (p[2] === 'f') cnt[p[0]].f++; }));
+  const pers = Object.keys(cnt).sort((a, b) => px(b) - px(a));
+  const maxN = Math.max(...Object.values(cnt).map((x) => x.n));
+  const def = pers.find((p) => cnt[p].f < cnt[p].n / 2 && cnt[p].n >= maxN * 0.6) || pers[0];
+  if (!pers.includes(state.rkPer)) state.rkPer = def;
+  $('#rkPer').innerHTML = pers.map((p) => `<option value="${p}">${esc(plab(p))}${cnt[p].f > cnt[p].n / 2 ? ' (previsión)' : ''}</option>`).join(''); $('#rkPer').value = state.rkPer;
+  const g = state.rkGrp, rc = g.startsWith('reg:') ? g.slice(4) : null;
+  const flt = rc ? (rc === '*' ? (e) => e.t === 'r' : (e) => e.id === rc || (e.t === 'r' && e.pais === rc))
+    : ({ all: (e) => e.t !== 'r', ue: (e) => e.ue && e.t !== 'r', ez: (e) => e.ez && e.t !== 'r', ocde: (e) => e.ocde && e.t !== 'r', g20: (e) => e.g20 && e.t !== 'r' }[g] || (() => true));
+  const col = cssv('--accent');
+  const rows = Object.entries(byEnt).map(([id, s]) => ({ id, e: ENT.get(id), p: s.find((p) => p[0] === state.rkPer) })).filter((o) => o.e && o.p && o.p[1] !== null && flt(o.e)).sort((a, b) => b.p[1] - a.p[1]);
+  $('#rkTitle').textContent = `${D.inds[c].n} · ${plab(state.rkPer)}`;
+  $('#rkNote').textContent = `${D.inds[c].u}. ${rows.length} economías con dato. Pulsa una barra para abrir su radiografía.`;
+  $('#rkBars').innerHTML = rows.length ? barsHTML(rows.map((o, k) => ({ id: o.id, sel: o.id === state.ent, n: `${k + 1}. ${o.e.n}`, v: o.p[1], lab: fv(c, o.p[1]), c: col, tip: `<div class="ctt-t">${esc(o.e.n)}</div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(plab(o.p[0]))}</span><b>${esc(fv(c, o.p[1]))}</b></div><div class="ctt-f">${esc(STN[o.p[2]])} · ${esc(SRC[o.p[3]] || o.p[3])}</div>` })), c) : '<div class="empty">Sin datos para este grupo y periodo.</div>';
+}
+
+// ---------- Empresas ----------
+const EMC = [['nombre', 'Empresa', 0], ['iso3', 'País', 1], ['cierre', 'Cierre', 4], ['divisa', 'Divisa', 5], ['ingresos', 'Ingresos', 6], ['ebit', 'EBIT', 7], ['resultado_neto', 'Resultado neto', 8], ['activo', 'Activo total', 9], ['patrimonio_neto', 'Patrimonio neto', 10], ['margen', 'Margen EBIT', -1]];
+const mg = (r) => (r[6] && r[7] != null ? r[7] / r[6] * 100 : null);
+function empTable(rows, sortable = true) {
+  const head = EMC.map(([k, l, i]) => `<th class="${i <= 1 && i >= 0 ? 'l' : ''}"${sortable ? ` data-k="${k}"` : ''}>${l}${sortable && state.emSort[0] === k ? (state.emSort[1] < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('');
+  const body = rows.map((r) => `<tr><td class="l"><span title="LEI ${esc(r[12])}">${esc(r[0])}</span></td><td class="l">${esc(name(r[1]))}</td><td class="mono">${esc(r[4])}</td><td class="mono">${esc(r[5])}</td>${[6, 7, 8, 9, 10].map((i) => `<td class="mono${r[i] < 0 ? ' dn' : ''}">${esc(r[i] == null ? 'n.d.' : fmt(r[i], Math.abs(r[i]) >= 100 ? 0 : 1))}</td>`).join('')}<td class="mono">${esc(mg(r) == null ? 'n.d.' : fmt(mg(r), 1) + ' %')}</td></tr>`).join('');
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function renderEmpresas() {
+  const q = $('#emQ').value.trim().toLowerCase(), pa = $('#emPais').value, dv = $('#emDiv').value;
+  let rows = D.emp.filter((r) => (!pa || r[1] === pa) && (!dv || r[5] === dv) && (!q || r[0].toLowerCase().includes(q) || r[12].toLowerCase().includes(q)));
+  const [k, dir] = state.emSort, col = EMC.find((c) => c[0] === k);
+  const key = (r) => (k === 'margen' ? mg(r) : r[col[2]]);
+  rows.sort((a, b) => { const x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return typeof x === 'string' ? dir * x.localeCompare(y, 'es') : dir * (x - y); });
+  $('#emCount').textContent = `${fmt(rows.length, 0)} empresas` + (rows.length > 300 ? ' (se muestran 300)' : '');
+  $('#emTab').innerHTML = rows.length ? empTable(rows.slice(0, 300)) : '<div class="empty">Ninguna empresa coincide con la búsqueda.</div>';
+}
+
+// ---------- Datos ----------
+function renderDatos() {
+  const m = D.meta;
+  $('#aboutTxt').innerHTML = `<p>El visor lee la capa de consulta exportada de GEI (corte ${esc(m.corte)}): el valor vigente de ${fmt(m.n_ind, 0)} indicadores para ${fmt(m.n_ent, 0)} economías, agregados y regiones desde 2010, con las previsiones del FMI hasta 2031; la estructura productiva por secciones NACE; el DIRCE de España y sus 17 comunidades autónomas; el comercio de bienes por capítulo del Sistema Armonizado y por país socio de ${fmt(m.n_com || 0, 0)} países, con el detalle por capítulo frente a los demás países de prioridad 1 en los 3 últimos años (UN Comtrade), y el último ejercicio de ${fmt(m.n_emp, 0)} empresas.</p><p>La base completa de GEI tiene ${fmt(m.n_obs_base, 0)} valores, incluidas las bases completas del Banco Mundial, EU KLEMS y FIGARO, que no se muestran aquí; para consultarlas y verificar cada dato, usa el «GEI · Explorador de datos».</p><p>Cuando falta un dato aparece n.d.; GEI no rellena huecos. El valor vigente es el de la fuente principal del diccionario; la alternativa solo se usa si falta la principal.</p>`;
+  const codes = Object.keys(D.inds).sort((a, b) => D.inds[a].c.localeCompare(D.inds[b].c, 'es') || D.inds[a].n.localeCompare(D.inds[b].n, 'es'));
+  $('#dicTab').innerHTML = `<table><thead><tr><th class="l">Indicador</th><th class="l">Categoría</th><th class="l">Unidad</th><th>Frec.</th><th class="l">Fuente principal</th><th>Entidades</th></tr></thead><tbody>${codes.map((c) => { const i = D.inds[c]; return `<tr><td class="l"><span title="${esc(i.d)}">${esc(i.n)}</span> <span class="mono note">${esc(c)}</span></td><td class="l">${esc(i.c)}</td><td class="l">${esc(i.u)}</td><td class="mono">${esc(i.f)}</td><td class="l">${esc(i.src)}</td><td class="mono">${Object.keys(D.obs[c]).length}</td></tr>`; }).join('')}</tbody></table>`;
+}
+
+// ---------- Navegación ----------
+const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, datos: renderDatos };
+function route() {
+  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'pais';
+  Object.keys(VIEWS).forEach((k) => { $('#v-' + k).hidden = k !== v; });
+  document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  hideTip(); VIEWS[v]();
+}
+function setMode(light) {
+  document.documentElement.dataset.mode = light ? 'light' : '';
+  $('#modeDark').setAttribute('aria-pressed', String(!light)); $('#modeLight').setAttribute('aria-pressed', String(light));
+  state.light = light; save(); if (D) route();
+}
+
+function init() {
+  D.ents.forEach((e) => ENT.set(e.id, e));
+  if (!ENT.has(state.ent)) state.ent = 'ESP';
+  const m = D.meta;
+  $('#corte').innerHTML = `Capa de consulta GEI<br>Corte de datos: ${esc(m.corte)}`;
+  const kp = [[fmt(m.n_ent, 0), 'Economías y regiones'], [fmt(m.n_ind, 0), 'Indicadores'], [fmt(m.n_obs, 0), 'Valores en el visor'], [fmt(m.n_obs_base, 0), 'Valores en la base GEI'], [fmt(m.n_emp, 0), 'Empresas con estados'], [fmt(m.fuentes.length, 0), 'Fuentes macro']];
+  $('#kpis').innerHTML = kp.map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('#selEnt').innerHTML = entOptions();
+  $('#emPais').innerHTML = '<option value="">Todos</option>' + [...new Set(D.emp.map((r) => r[1]))].sort((a, b) => name(a).localeCompare(name(b), 'es')).map((id) => `<option value="${esc(id)}">${esc(name(id))}</option>`).join('');
+  $('#emDiv').innerHTML = '<option value="">Todas</option>' + [...new Set(D.emp.map((r) => r[5]))].sort().map((d) => `<option>${esc(d)}</option>`).join('');
+  $('#loading').hidden = true;
+  $('#selEnt').addEventListener('change', (ev) => { state.ent = ev.target.value; state.secK = null; state.dirK = null; save(); renderPais(); });
+  $('#dirSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.dirK = b.dataset.k; save(); renderPais(); } });
+  $('#secSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.secK = b.dataset.k; save(); renderPais(); } });
+  $('#comSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.comF = b.dataset.k; save(); renderCom(state.ent, ENT.get(state.ent)); } });
+  $('#comYear').addEventListener('change', (ev) => { state.comY = ev.target.value; save(); renderCom(state.ent, ENT.get(state.ent)); });
+  $('#socSel').addEventListener('change', (ev) => { state.socP = ev.target.value; save(); renderSocHs(state.ent, ENT.get(state.ent), (D.com || {})[state.ent]); });
+  $('#selEvo').addEventListener('change', (ev) => { state.evo = ev.target.value; save(); renderPais(); });
+  $('#cmpInd').addEventListener('change', (ev) => { state.cmpInd = ev.target.value; save(); renderComparar(); });
+  $('#cmpFrom').addEventListener('change', (ev) => { state.cmpFrom = ev.target.value; save(); renderComparar(); });
+  $('#cmpAdd').addEventListener('change', (ev) => { const v = ev.target.value; if (v && state.cmp.length < 8) state.cmp.push(v); save(); renderComparar(); });
+  $('#cmpPreset').addEventListener('change', (ev) => { if (PRESETS[ev.target.value]) state.cmp = PRESETS[ev.target.value].filter((id) => ENT.has(id)); ev.target.value = ''; save(); renderComparar(); });
+  $('#cmpChips').addEventListener('click', (ev) => { const b = ev.target.closest('[data-rm]'); if (b) { state.cmp = state.cmp.filter((x) => x !== b.dataset.rm); save(); renderComparar(); } });
+  $('#rkInd').addEventListener('change', (ev) => { state.rkInd = ev.target.value; state.rkPer = ''; save(); renderRanking(); });
+  $('#rkPer').addEventListener('change', (ev) => { state.rkPer = ev.target.value; save(); renderRanking(); });
+  $('#rkGrp').addEventListener('change', (ev) => { state.rkGrp = ev.target.value; save(); renderRanking(); });
+  const openEnt = (ev) => { const b = ev.target.closest('[data-id]'); if (!b || !ENT.has(b.dataset.id)) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); state.ent = b.dataset.id; state.secK = null; state.dirK = null; save(); location.hash = 'pais'; };
+  ['#rkBars', '#cmpLast'].forEach((s) => { $(s).addEventListener('click', openEnt); $(s).addEventListener('keydown', openEnt); });
+  let tmr; $('#emQ').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(renderEmpresas, 150); });
+  $('#emPais').addEventListener('change', renderEmpresas); $('#emDiv').addEventListener('change', renderEmpresas);
+  $('#emTab').addEventListener('click', (ev) => { const th = ev.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k; state.emSort = [k, state.emSort[0] === k ? -state.emSort[1] : (['nombre', 'iso3', 'divisa'].includes(k) ? 1 : -1)]; save(); renderEmpresas(); });
+  addEventListener('hashchange', route);
+  route();
+}
+$('#modeDark').addEventListener('click', () => setMode(false));
+$('#modeLight').addEventListener('click', () => setMode(true));
+if (state.light) setMode(true);
+fetch('gei.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { D = d; init(); })
+  .catch((e) => { $('#loading').textContent = 'No se ha podido cargar la capa de consulta de GEI (' + e.message + ').'; });
+}
+</script>
+</body>
+</html>
