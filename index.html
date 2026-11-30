@@ -67,6 +67,14 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 6%,transparent)}
 .panel h2{font-size:17px;margin:0;font-weight:600}
 .panel h3{font-size:14px;margin:0;color:var(--accent);font-weight:600}
+.unit{margin:-4px 0 0;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.unit b{color:var(--ink);font-weight:500}
+.secnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:14px;background:linear-gradient(var(--bg) 80%,transparent);scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav button{flex:none;font:500 14px var(--f-body);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.secnav button:hover,.secnav button[aria-current="true"]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+#cardSw{flex-wrap:wrap;border-radius:14px}
+.ccard .v small{white-space:normal}
 .note{margin:0;color:var(--muted);font-size:14px;max-width:80ch}
 .fig{position:relative;min-height:340px}
 .fig.mid{height:380px}.fig.tall{height:440px}.fig.spark{height:46px;min-height:46px}
@@ -174,7 +182,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
   </header>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" id="tabs">
-    <a href="#pais">Radiografía</a>
+    <a href="#pais" id="tabPais">Radiografía</a>
     <a href="#comparar">Comparar</a>
     <a href="#ranking">Ranking</a>
     <a href="#empresas">Empresas</a>
@@ -191,23 +199,27 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
       <div class="rx-core" id="rxCore"></div>
     </div>
     <div class="rx-read" style="margin-top:14px"><span class="rx-tag">Lectura</span><p id="rxRead"></p></div>
+    <nav class="secnav" id="secNav" aria-label="Secciones de la radiografía">
+      <button type="button" data-go="cardsPanel">Constantes vitales</button><button type="button" data-go="evoPanel">Evolución</button><button type="button" data-go="secPanel">Estructura productiva</button><button type="button" data-go="dirPanel">Tejido empresarial</button><button type="button" data-go="comPanel">Comercio</button><button type="button" data-go="socPanel">Socios</button><button type="button" data-go="empPanel">Empresas</button>
+    </nav>
+    <div class="panel" style="margin-top:14px" id="cardsPanel">
+      <div class="ctrls" style="justify-content:space-between"><h2>Constantes vitales</h2><div class="mode-switch" id="cardSw" role="group" aria-label="Grupo de indicadores"></div></div>
+      <p class="note">Último dato publicado (observado o provisional) de cada indicador, en su unidad, con la variación frente al periodo anterior. Pasa el cursor por una tarjeta para ver qué mide; púlsala para ver su evolución en el gráfico de abajo.</p>
+      <div class="ccards" id="cards"></div>
+    </div>
     <div class="panel" style="margin-top:18px" id="evoPanel">
         <div class="ctrls" style="justify-content:space-between">
           <h2 id="evoTitle">Evolución</h2>
           <div class="fld"><label for="selEvo">Indicador</label><select id="selEvo"></select></div>
         </div>
+        <p class="unit" id="evoUnit"></p>
         <div class="fig tall" id="evoFig"></div>
         <div class="legend" id="evoLeg"></div>
         <p class="note" id="evoNote"></p>
     </div>
-    <div class="panel" style="margin-top:18px">
-      <h3>Constantes vitales</h3>
-      <p class="note">Último dato publicado (observado o provisional) de cada indicador, con la variación frente al periodo anterior. Pulsa una tarjeta para ver su evolución en el gráfico.</p>
-      <div class="ccards" id="cards"></div>
-    </div>
     <div class="pair" style="margin-top:18px">
-      <div class="panel"><div class="ctrls" style="justify-content:space-between"><h2>Estructura productiva</h2><div class="mode-switch" id="secSw" role="group" aria-label="Clasificación de ramas" hidden></div></div><p class="note" id="secNote"></p><div class="bars" id="secBars"></div><div class="legend" id="secLeg"></div></div>
-      <div class="panel"><div class="ctrls" style="justify-content:space-between"><h2>Tejido empresarial</h2><div class="mode-switch" id="dirSw" role="group" aria-label="Fuente del tejido empresarial" hidden></div></div><p class="note" id="dirNote"></p><div id="dirBox"></div></div>
+      <div class="panel" id="secPanel"><div class="ctrls" style="justify-content:space-between"><h2>Estructura productiva</h2><div class="mode-switch" id="secSw" role="group" aria-label="Clasificación de ramas" hidden></div></div><p class="note" id="secNote"></p><div class="bars" id="secBars"></div><div class="legend" id="secLeg"></div></div>
+      <div class="panel" id="dirPanel"><div class="ctrls" style="justify-content:space-between"><h2>Tejido empresarial</h2><div class="mode-switch" id="dirSw" role="group" aria-label="Fuente del tejido empresarial" hidden></div></div><p class="note" id="dirNote"></p><div id="dirBox"></div></div>
     </div>
     <div class="panel" style="margin-top:18px" id="comPanel">
       <div class="ctrls" style="justify-content:space-between"><h2>Comercio de bienes por producto</h2>
@@ -234,7 +246,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
         <div class="bars" id="socHsBars" style="margin-top:10px"></div><div class="legend" id="socHsLeg" style="margin-top:8px"></div>
       </div>
     </div>
-    <div class="panel" style="margin-top:18px"><h2>Principales empresas con estados financieros</h2><p class="note" id="empNote"></p><div class="scroll" id="empTop"></div></div>
+    <div class="panel" style="margin-top:18px" id="empPanel"><h2>Principales empresas con estados financieros</h2><p class="note" id="empNote"></p><div class="scroll" id="empTop"></div></div>
   </section>
 
   <section id="v-comparar" hidden>
@@ -248,7 +260,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     <div class="chips" id="cmpChips" style="margin-top:12px"></div>
     <div class="view" style="margin-top:14px">
       <div class="panel"><h2 id="cmpTitle"></h2><div class="fig tall" id="cmpFig"></div><div class="legend" id="cmpLeg"></div><p class="note" id="cmpNote"></p></div>
-      <div class="panel"><h3>Último dato</h3><div class="bars" id="cmpLast"></div></div>
+      <div class="panel"><h3>Último dato</h3><p class="unit" id="cmpUnit"></p><div class="bars" id="cmpLast"></div></div>
     </div>
   </section>
 
@@ -466,8 +478,44 @@ const VITALS = [
   ['Prima de riesgo', ['MAC_PRIMA_RIESGO']],
   ['Precio de la vivienda', ['MAC_PRECIO_VIVIENDA_VAR']],
 ];
+// Grupos de las constantes vitales: las esenciales y, después, todas las del Visor por grupo temático
+const GRUPOS = [
+  ['ess', 'Esenciales', null],
+  ['act', 'Actividad y demanda', ['Actividad', 'Demanda', 'Coyuntura sectorial', 'Confianza y expectativas', 'Turismo', 'Estructura productiva', 'Costes sectoriales']],
+  ['pre', 'Precios', ['Precios']],
+  ['emp', 'Empleo y población', ['Mercado laboral', 'Demografía y sociedad']],
+  ['pub', 'Sector público', ['Sector público', 'Cuentas públicas']],
+  ['ext', 'Sector exterior', ['Sector exterior']],
+  ['fin', 'Finanzas y mercados', ['Monetario y financiero', 'Tipos de interés', 'Mercados y materias primas']],
+  ['ins', 'Instituciones', ['Competitividad e instituciones']],
+];
+const FREQ = { A: 'anual', S: 'semestral', Q: 'trimestral', M: 'mensual', D: 'diaria' };
+// Unidad de la variación frente al periodo anterior: puntos porcentuales para tasas y cuotas, puntos para índices, la unidad del dato para niveles
+const dUnit = (c) => {
+  const u = (D.inds[c] || {}).u || '';
+  if (/^Puntos básicos/.test(u)) return 'p. b.';
+  if (/^%/.test(u)) return 'p. p.';
+  if (/Índice|^Puntos|Estimación/.test(u)) return 'puntos';
+  return shortU(c);
+};
+// Tarjetas que se muestran: las esenciales (VITALS, con su orden) o todos los indicadores del grupo con dato para la entidad
+function cardList(id, g) {
+  if (g === 'ess') return VITALS.map(([lbl, codes]) => [lbl, codes.find((c) => lastObs(c, id))]).filter((x) => x[1]);
+  const cats = (GRUPOS.find((x) => x[0] === g) || [])[2] || [];
+  return Object.keys(D.obs).filter((c) => cats.includes(D.inds[c].c) && lastObs(c, id)).sort((a, b) => D.inds[a].n.localeCompare(D.inds[b].n, 'es')).map((c) => [D.inds[c].n, c]);
+}
+function cardTip(c, id, lbl) {
+  const i = D.inds[c], l = lastObs(c, id), r = l.r, prev = l.s[l.i - 1];
+  const row = (k, v) => `<div class="ctt-r" style="grid-template-columns:auto minmax(0,1fr)"><span>${esc(k)}</span><b style="white-space:normal;text-align:right">${esc(v)}</b></div>`;
+  return `<div class="ctt-t">${esc(lbl)}</div><div style="max-width:340px;margin:4px 0 6px;line-height:1.4">${esc(i.d || i.n)}</div>`
+    + row('Indicador', `${i.n} (${c})`) + row('Unidad', i.u) + row('Último dato', `${fv(c, r[1])} ${shortU(c)} · ${plab(r[0])} · ${STN[r[2]]}`)
+    + (prev ? row('Periodo anterior', `${fv(c, prev[1])} ${shortU(c)} · ${plab(prev[0])}`) : '')
+    + row('Frecuencia', FREQ[i.f] || i.f || 'n.d.') + row('Fuente', SRC[r[3]] || r[3] || i.src)
+    + `<div class="ctt-f">Pulsa la tarjeta para ver su evolución.</div>`;
+}
 function renderPais() {
   const id = state.ent, e = ENT.get(id); if (!e) return;
+  linkEnt();
   $('#selEnt').value = id;
   $('#rxName').textContent = e.n;
   const tags = [e.t === 'r' ? `Región ${e.niv || 'NUTS 2'} · ${name(e.pais)}` : e.t === 'a' ? 'Agregado' : e.reg, e.ue && 'UE', e.ez && 'Zona euro', e.ocde && 'OCDE', e.g7 && 'G7', e.g20 && 'G20'].filter(Boolean);
@@ -487,21 +535,24 @@ function renderPais() {
   }
   if (more.length) { const t = more.join('; '); parts.push(t[0].toUpperCase() + t.slice(1) + '.'); }
   $('#rxRead').textContent = parts.length ? parts.join(' ') : 'No hay indicadores macro cargados para esta entidad.';
-  // Tarjetas
-  let ci = 0;
-  $('#cards').innerHTML = VITALS.map(([lbl, codes]) => {
-    const c = codes.find((c) => lastObs(c, id)); const col = `var(${COLS[ci++ % COLS.length]})`;
-    if (!c) return '';
+  // Tarjetas (constantes vitales)
+  const grupos = GRUPOS.filter(([g]) => cardList(id, g).length);
+  if (!grupos.find((x) => x[0] === state.cardG)) state.cardG = 'ess';
+  $('#cardSw').innerHTML = grupos.map(([g, l]) => `<button type="button" data-g="${g}" aria-pressed="${g === state.cardG}">${esc(l)} <span class="mono" style="opacity:.7">${cardList(id, g).length}</span></button>`).join('');
+  const list = cardList(id, state.cardG);
+  $('#cards').innerHTML = list.map(([lbl, c], k) => {
+    const col = `var(${COLS[k % COLS.length]})`;
     const { s, i, r } = lastObs(c, id), prev = s[i - 1];
     const d = prev ? r[1] - prev[1] : null;
-    const dTxt = d === null ? '' : `<span class="mono">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${esc(fmt(Math.abs(d), decFor(c, d)))}</span> vs ${esc(plab(prev[0]))}`;
-    return `<button type="button" class="ccard" style="--c:${col}" data-code="${c}" aria-pressed="${c === state.evo}"><span class="t">${esc(lbl)}</span><span class="v"><b>${esc(fv(c, r[1]))}</b><small>${esc(shortU(c))}</small></span><span class="d"><span>${esc(plab(r[0]))}</span>${r[2] !== 'o' ? `<span class="pill ${r[2]}">${STN[r[2]]}</span>` : ''}${dTxt}</span><div class="fig spark" data-spark="${c}"></div></button>`;
+    const dTxt = d === null ? '' : `<span class="mono">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${esc(fmt(Math.abs(d), decFor(c, d)))} ${esc(dUnit(c))}</span> vs ${esc(plab(prev[0]))}`;
+    return `<button type="button" class="ccard" style="--c:${col}" data-code="${c}" data-lbl="${esc(lbl)}" aria-pressed="${c === state.evo}" aria-label="${esc(lbl)}: ${esc(fv(c, r[1]))} ${esc(D.inds[c].u)}, ${esc(plab(r[0]))}"><span class="t">${esc(lbl)}</span><span class="v"><b>${esc(fv(c, r[1]))}</b><small>${esc(D.inds[c].u)}</small></span><span class="d"><span>${esc(plab(r[0]))}</span>${r[2] !== 'o' ? `<span class="pill ${r[2]}">${STN[r[2]]}</span>` : ''}${dTxt}</span><div class="fig spark" data-spark="1"></div></button>`;
   }).join('') || '<div class="empty">Sin indicadores macro para esta entidad.</div>';
-  ci = 0;
-  document.querySelectorAll('#cards .ccard').forEach((b) => {
-    const c = b.dataset.code, col = cssv(COLS[VITALS.findIndex((v) => v[1].includes(c)) % COLS.length]);
+  document.querySelectorAll('#cards .ccard').forEach((b, k) => {
+    const c = b.dataset.code, col = cssv(COLS[k % COLS.length]);
     lineChart(b.querySelector('[data-spark]'), [{ id, name: e.n, color: col, pts: ser(c, id).slice(-24) }], c, { spark: true });
-    b.addEventListener('click', () => { state.evo = c; save(); renderPais(); $('#evoPanel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+    b.addEventListener('click', () => { hideTip(); state.evo = c; save(); renderPais(); $('#evoPanel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+    const tip = (ev) => showTip(cardTip(c, id, b.dataset.lbl), ev.clientX != null ? ev : (() => { const q = b.getBoundingClientRect(); return { clientX: q.left + 12, clientY: q.bottom }; })());
+    b.addEventListener('mousemove', tip); b.addEventListener('mouseleave', hideTip); b.addEventListener('focus', tip); b.addEventListener('blur', hideTip);
   });
   // Evolución
   const avail = Object.keys(D.obs).filter((c) => ser(c, id).length);
@@ -510,11 +561,12 @@ function renderPais() {
   if (state.evo) {
     const c = state.evo, pts = ser(c, id), hasF = pts.some((p) => p[2] === 'f');
     $('#evoTitle').textContent = `${D.inds[c].n} · ${e.n}`;
+    $('#evoUnit').innerHTML = `Unidad: <b>${esc(D.inds[c].u)}</b> · frecuencia ${esc(FREQ[D.inds[c].f] || D.inds[c].f || 'n.d.')}`;
     lineChart($('#evoFig'), [{ id, name: e.n, color: cssv('--accent'), pts }], c, { zero: /%|Puntos/.test(D.inds[c].u) && !/Índice/.test(D.inds[c].u) });
     $('#evoLeg').innerHTML = `<span><i style="background:var(--accent);color:var(--accent)"></i>Dato publicado</span>${hasF ? '<span><i class="dash"></i>Previsión</span>' : ''}`;
     const srcs = [...new Set(pts.map((p) => SRC[p[3]] || p[3]))].join(', ');
     $('#evoNote').textContent = `${D.inds[c].u}. ${D.inds[c].d || ''} Fuente: ${srcs}. ${pts.length} valores desde ${plab(pts[0][0])}.`;
-  } else { $('#evoFig').innerHTML = '<div class="empty">Sin series para esta entidad.</div>'; $('#evoLeg').innerHTML = ''; $('#evoNote').textContent = ''; }
+  } else { $('#evoUnit').textContent = ''; $('#evoFig').innerHTML = '<div class="empty">Sin series para esta entidad.</div>'; $('#evoLeg').innerHTML = ''; $('#evoNote').textContent = ''; }
   // Estructura productiva (secciones NACE o grupos A*10; Cataluña tiene las dos para contrastar)
   const vars = D.sec[id] || [];
   if (vars.length) {
@@ -543,7 +595,7 @@ function renderPais() {
     const sizes = tot ? `<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b class="mono" style="font-size:30px;font-weight:500;color:var(--s2);text-shadow:0 0 12px color-mix(in srgb,var(--s2) 50%,transparent)">${esc(fmt(tot[2], 0))}</b><span class="note">empresas activas</span></div><div class="sizes" style="margin:10px 0 6px">${SZ.map(([l, c], k) => `<i style="width:${tot[3 + k] / tot[2] * 100}%;background:var(${c})" data-tip="${esc(`<div class=ctt-t>${l}</div><div class=ctt-r><i style='background:var(${c})'></i><span>Empresas</span><b>${fmt(tot[3 + k], 0)}</b></div><div class=ctt-f>${fmt(tot[3 + k] / tot[2] * 100, 1)} % del total</div>`)}"></i>`).join('')}</div><div class="legend" style="margin-bottom:10px">${SZ.map(([l, c], k) => `<span><i style="background:var(${c});color:var(${c})"></i>${l}: ${fmt(tot[3 + k] / tot[2] * 100, 1)} %</span>`).join('')}</div>` : '';
     const col = cssv('--s2');
     const rows = dc.rows.filter((r) => r[0] !== 'TOTAL').slice(0, 10);
-    $('#dirBox').innerHTML = sizes + `<div class="bars">${barsHTML(rows.map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[2], lab: fmt(r[2], 0), c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div>${SZ.map(([l], k) => `<div class="ctt-r"><i style="background:var(${SZ[k][1]})"></i><span>${l}</span><b>${r[3 + k] == null ? 'n.d.' : fmt(r[3 + k], 0)}</b></div>`).join('')}` })), 'n')}</div>`;
+    $('#dirBox').innerHTML = sizes + `<p class="unit" style="margin:4px 0 6px">Empresas activas por sección (número de empresas)</p><div class="bars">${barsHTML(rows.map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[2], lab: fmt(r[2], 0), c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div>${SZ.map(([l], k) => `<div class="ctt-r"><i style="background:var(${SZ[k][1]})"></i><span>${l}</span><b>${r[3 + k] == null ? 'n.d.' : fmt(r[3 + k], 0)}</b></div>`).join('')}` })), 'n')}</div>`;
   } else if (ulx) {
     const tot = ulx.rows.find((r) => r[0] === 'TOTAL'), col = cssv('--s2');
     const usa = ulx.src.startsWith('U.S.'), can = ulx.src.startsWith('Statistics Canada'), jp = ulx.src.includes('e-Stat'), mi = usa || can ? 4 : 3, ml = usa || can ? 'asalariados' : 'personas ocupadas';
@@ -557,7 +609,7 @@ function renderPais() {
     const kp = (v, l) => `<div style="display:flex;flex-direction:column;gap:2px"><b class="mono" style="font-size:26px;font-weight:500;color:var(--s2);text-shadow:0 0 12px color-mix(in srgb,var(--s2) 50%,transparent)">${esc(v == null ? 'n.d.' : fmt(v, 0))}</b><span class="note">${l}</span></div>`;
     const head = tot ? `<div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px">${kp(tot[2], 'establecimientos')}${kp(tot[mi], ml)}${can || jp ? '' : kp(tot[5], `millones ${esc(ulx.div)} en ${usa ? 'nómina' : 'salarios'}`)}</div>` : '';
     const rows = ulx.rows.filter((r) => r[0] !== 'TOTAL' && r[mi] != null).sort((a, b) => b[mi] - a[mi]).slice(0, 10);
-    $('#dirBox').innerHTML = head + `<div class="bars">${barsHTML(rows.map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[mi], lab: fmt(r[mi], 0), c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div><div class="ctt-r"><i style="background:${col}"></i><span>Personas ocupadas</span><b>${r[3] == null ? 'n.d.' : esc(fmt(r[3], 0))}</b></div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Establecimientos</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-r"><i style="background:var(--s5)"></i><span>Asalariados</span><b>${r[4] == null ? 'n.d.' : esc(fmt(r[4], 0))}</b></div><div class="ctt-r"><i style="background:var(--s3)"></i><span>${usa ? 'Nómina' : 'Salarios'} (millones ${esc(ulx.div)})</span><b>${r[5] == null ? 'n.d.' : esc(fmt(r[5], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Coste por asalariado (miles EUR)</span><b>${r[6] == null ? 'n.d.' : esc(fmt(r[6], 1))}</b></div>` })), 'n')}</div><div class="legend" style="margin-top:8px"><span>Barras: ${ml}; pasa el cursor para ver el resto de datos</span></div>`;
+    $('#dirBox').innerHTML = head + `<p class="unit" style="margin:4px 0 6px">${esc(usa || can ? 'Asalariados' : 'Personas ocupadas')} por sector (número de personas)</p><div class="bars">${barsHTML(rows.map((r) => ({ n: `${r[0]} · ${r[1]}`, v: r[mi], lab: fmt(r[mi], 0), c: col, tip: `<div class="ctt-t">${esc(r[0])} · ${esc(r[1])}</div><div class="ctt-r"><i style="background:${col}"></i><span>Personas ocupadas</span><b>${r[3] == null ? 'n.d.' : esc(fmt(r[3], 0))}</b></div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Establecimientos</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-r"><i style="background:var(--s5)"></i><span>Asalariados</span><b>${r[4] == null ? 'n.d.' : esc(fmt(r[4], 0))}</b></div><div class="ctt-r"><i style="background:var(--s3)"></i><span>${usa ? 'Nómina' : 'Salarios'} (millones ${esc(ulx.div)})</span><b>${r[5] == null ? 'n.d.' : esc(fmt(r[5], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Coste por asalariado (miles EUR)</span><b>${r[6] == null ? 'n.d.' : esc(fmt(r[6], 1))}</b></div>` })), 'n')}</div><div class="legend" style="margin-top:8px"><span>Barras: ${ml}; pasa el cursor para ver el resto de datos</span></div>`;
   } else { $('#dirNote').textContent = ''; $('#dirBox').innerHTML = `<div class="empty">Sin tejido empresarial para ${esc(e.n)}: GEI lo tiene para España (DIRCE), las regiones europeas (Eurostat), los estados de EE. UU. (County Business Patterns), las provincias de Canadá (Statistics Canada) y las prefecturas de Japón (e-Stat).</div>`; }
   // Empresas
   const em = D.emp.filter((r) => r[1] === id);
@@ -589,7 +641,7 @@ function renderCom(id, e) {
   $('#comNote').textContent = `Comercio de bienes de ${e.n} con el resto del mundo, según lo declara el propio país a UN Comtrade (exportaciones FOB, importaciones CIF), en millones de USD corrientes. Es comercio aduanero: no coincide con los bienes de la balanza de pagos. Saldo = exportaciones − importaciones (cálculo del visor).`;
   const kp = (v, l, col) => `<div style="display:flex;flex-direction:column;gap:2px"><b class="mono" style="font-size:26px;font-weight:500;color:var(${col});text-shadow:0 0 12px color-mix(in srgb,var(${col}) 50%,transparent)">${esc(v == null ? 'n.d.' : fmt(v, 0))}</b><span class="note">${l}</span></div>`;
   const saldo = tot[1] != null && tot[2] != null ? tot[1] - tot[2] : null;
-  $('#comKpi').innerHTML = kp(tot[1], `exportaciones ${esc(y)}`, '--s0') + kp(tot[2], `importaciones ${esc(y)}`, '--s1') + kp(saldo, 'saldo', '--s2');
+  $('#comKpi').innerHTML = kp(tot[1], `exportaciones ${esc(y)} · millones de USD`, '--s0') + kp(tot[2], `importaciones ${esc(y)} · millones de USD`, '--s1') + kp(saldo, 'saldo · millones de USD', '--s2');
   const ptsX = c.tot.map((t) => [t[0], t[1], 'o', 'COMTRADE']), ptsM = c.tot.map((t) => [t[0], t[2], 'o', 'COMTRADE']);
   lineChart($('#comFig'), [{ id: 'x', name: 'Exportaciones', color: cssv('--s0'), pts: ptsX }, { id: 'm', name: 'Importaciones', color: cssv('--s1'), pts: ptsM }], 'COM_TOT', { unit: 'Millones de USD corrientes', zero: true });
   $('#comLeg').innerHTML = '<span><i style="background:var(--s0);color:var(--s0)"></i>Exportaciones</span><span><i style="background:var(--s1);color:var(--s1)"></i>Importaciones</span><span>Total publicado, millones de USD</span>';
@@ -682,6 +734,7 @@ function renderComparar() {
   const series = state.cmp.map((id) => ({ id, name: name(id), color: colOf(id), pts: ser(c, id).filter((p) => px(p[0]) >= +state.cmpFrom) })).filter((q) => q.pts.length);
   const missing = state.cmp.filter((id) => !series.find((q) => q.id === id));
   $('#cmpTitle').textContent = `${ind.n} (${ind.u})`;
+  $('#cmpUnit').innerHTML = `Unidad: <b>${esc(ind.u)}</b>`;
   if (series.length) lineChart($('#cmpFig'), series, c, { labels: true, zero: /%|Puntos/.test(ind.u) && !/Índice/.test(ind.u) }); else $('#cmpFig').innerHTML = '<div class="empty">Ninguna de las economías elegidas tiene datos de este indicador.</div>';
   $('#cmpLeg').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('') + (series.some((q) => q.pts.some((p) => p[2] === 'f')) ? '<span><i class="dash"></i>Previsión</span>' : '');
   $('#cmpNote').textContent = `Fuentes: ${[...new Set(series.flatMap((q) => q.pts.map((p) => SRC[p[3]] || p[3])))].join(', ')}.` + (missing.length ? ` Sin datos: ${missing.map(name).join(', ')}.` : '');
@@ -713,7 +766,7 @@ function renderRanking() {
   const col = cssv('--accent');
   const rows = Object.entries(byEnt).map(([id, s]) => ({ id, e: ENT.get(id), p: s.find((p) => p[0] === state.rkPer) })).filter((o) => o.e && o.p && o.p[1] !== null && flt(o.e)).sort((a, b) => b.p[1] - a.p[1]);
   $('#rkTitle').textContent = `${D.inds[c].n} · ${plab(state.rkPer)}`;
-  $('#rkNote').textContent = `${D.inds[c].u}. ${rows.length} economías con dato. Pulsa una barra para abrir su radiografía.`;
+  $('#rkNote').textContent = `Unidad: ${D.inds[c].u}. ${rows.length} economías con dato. Pulsa una barra para abrir su radiografía.`;
   $('#rkBars').innerHTML = rows.length ? barsHTML(rows.map((o, k) => ({ id: o.id, sel: o.id === state.ent, n: `${k + 1}. ${o.e.n}`, v: o.p[1], lab: fv(c, o.p[1]), c: col, tip: `<div class="ctt-t">${esc(o.e.n)}</div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(plab(o.p[0]))}</span><b>${esc(fv(c, o.p[1]))}</b></div><div class="ctt-f">${esc(STN[o.p[2]])} · ${esc(SRC[o.p[3]] || o.p[3])}</div>` })), c) : '<div class="empty">Sin datos para este grupo y periodo.</div>';
 }
 
@@ -721,7 +774,7 @@ function renderRanking() {
 const EMC = [['nombre', 'Empresa', 0], ['iso3', 'País', 1], ['cierre', 'Cierre', 4], ['divisa', 'Divisa', 5], ['ingresos', 'Ingresos', 6], ['ebit', 'EBIT', 7], ['resultado_neto', 'Resultado neto', 8], ['activo', 'Activo total', 9], ['patrimonio_neto', 'Patrimonio neto', 10], ['margen', 'Margen EBIT', -1]];
 const mg = (r) => (r[6] && r[7] != null ? r[7] / r[6] * 100 : null);
 function empTable(rows, sortable = true) {
-  const head = EMC.map(([k, l, i]) => `<th class="${i <= 1 && i >= 0 ? 'l' : ''}"${sortable ? ` data-k="${k}"` : ''}>${l}${sortable && state.emSort[0] === k ? (state.emSort[1] < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('');
+  const head = EMC.map(([k, l, i]) => `<th class="${i <= 1 && i >= 0 ? 'l' : ''}"${sortable ? ` data-k="${k}"` : ''}>${l}${i >= 6 && i <= 10 ? ' <small style="font-weight:400;color:var(--muted)">(millones)</small>' : k === 'margen' ? ' <small style="font-weight:400;color:var(--muted)">(%)</small>' : ''}${sortable && state.emSort[0] === k ? (state.emSort[1] < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('');
   const body = rows.map((r) => `<tr><td class="l"><span title="LEI ${esc(r[12])}">${esc(r[0])}</span></td><td class="l">${esc(name(r[1]))}</td><td class="mono">${esc(r[4])}</td><td class="mono">${esc(r[5])}</td>${[6, 7, 8, 9, 10].map((i) => `<td class="mono${r[i] < 0 ? ' dn' : ''}">${esc(r[i] == null ? 'n.d.' : fmt(r[i], Math.abs(r[i]) >= 100 ? 0 : 1))}</td>`).join('')}<td class="mono">${esc(mg(r) == null ? 'n.d.' : fmt(mg(r), 1) + ' %')}</td></tr>`).join('');
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
@@ -746,11 +799,16 @@ function renderDatos() {
 // ---------- Navegación ----------
 const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, datos: renderDatos };
 function route() {
-  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'pais';
+  const [h, ent] = location.hash.slice(1).split('/');
+  if (ent && ENT.has(ent) && ent !== state.ent) { state.ent = ent; state.secK = null; state.dirK = null; save(); }
+  const v = VIEWS[h] ? h : 'pais';
   Object.keys(VIEWS).forEach((k) => { $('#v-' + k).hidden = k !== v; });
-  document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href').split('/')[0] === '#' + v ? 'page' : 'false'));
+  $('#tabPais').setAttribute('href', '#pais/' + state.ent);
   hideTip(); VIEWS[v]();
 }
+// Enlace que se puede copiar y compartir: la radiografía abierta queda en la dirección (#pais/ESP)
+const linkEnt = () => { if (location.hash.slice(1).split('/')[0] in { '': 1, pais: 1 }) history.replaceState(null, '', '#pais/' + state.ent); };
 function setMode(light) {
   document.documentElement.dataset.mode = light ? 'light' : '';
   $('#modeDark').setAttribute('aria-pressed', String(!light)); $('#modeLight').setAttribute('aria-pressed', String(light));
@@ -775,6 +833,17 @@ function init() {
   $('#comYear').addEventListener('change', (ev) => { state.comY = ev.target.value; save(); renderCom(state.ent, ENT.get(state.ent)); });
   $('#socSel').addEventListener('change', (ev) => { state.socP = ev.target.value; save(); renderSocHs(state.ent, ENT.get(state.ent), (D.com || {})[state.ent]); });
   $('#selEvo').addEventListener('change', (ev) => { state.evo = ev.target.value; save(); renderPais(); });
+  $('#cardSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-g]'); if (b) { state.cardG = b.dataset.g; save(); renderPais(); } });
+  $('#secNav').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-go]'); if (!b) return; const tgt = document.getElementById(b.dataset.go); if (!tgt) return;
+    const y = tgt.getBoundingClientRect().top + scrollY - $('#secNav').offsetHeight - 8;
+    scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  // Sección visible marcada en el índice
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) document.querySelectorAll('#secNav [data-go]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.go === x.target.id))); }), { rootMargin: '-20% 0px -70% 0px' });
+    ['cardsPanel', 'evoPanel', 'secPanel', 'dirPanel', 'comPanel', 'socPanel', 'empPanel'].forEach((i) => { const el = document.getElementById(i); if (el) io.observe(el); });
+  }
   $('#cmpInd').addEventListener('change', (ev) => { state.cmpInd = ev.target.value; save(); renderComparar(); });
   $('#cmpFrom').addEventListener('change', (ev) => { state.cmpFrom = ev.target.value; save(); renderComparar(); });
   $('#cmpAdd').addEventListener('change', (ev) => { const v = ev.target.value; if (v && state.cmp.length < 8) state.cmp.push(v); save(); renderComparar(); });
@@ -783,7 +852,7 @@ function init() {
   $('#rkInd').addEventListener('change', (ev) => { state.rkInd = ev.target.value; state.rkPer = ''; save(); renderRanking(); });
   $('#rkPer').addEventListener('change', (ev) => { state.rkPer = ev.target.value; save(); renderRanking(); });
   $('#rkGrp').addEventListener('change', (ev) => { state.rkGrp = ev.target.value; save(); renderRanking(); });
-  const openEnt = (ev) => { const b = ev.target.closest('[data-id]'); if (!b || !ENT.has(b.dataset.id)) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); state.ent = b.dataset.id; state.secK = null; state.dirK = null; save(); location.hash = 'pais'; };
+  const openEnt = (ev) => { const b = ev.target.closest('[data-id]'); if (!b || !ENT.has(b.dataset.id)) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); state.ent = b.dataset.id; state.secK = null; state.dirK = null; save(); location.hash = 'pais/' + state.ent; };
   ['#rkBars', '#cmpLast'].forEach((s) => { $(s).addEventListener('click', openEnt); $(s).addEventListener('keydown', openEnt); });
   let tmr; $('#emQ').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(renderEmpresas, 150); });
   $('#emPais').addEventListener('change', renderEmpresas); $('#emDiv').addEventListener('change', renderEmpresas);
