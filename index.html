@@ -68,6 +68,14 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .panel h2{font-size:17px;margin:0;font-weight:600}
 .panel h3{font-size:14px;margin:0;color:var(--accent);font-weight:600}
 .unit{margin:-4px 0 0;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.sizebar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.sizebar .sb{display:flex;height:18px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.sizebar .sb i{display:block;height:100%}
+.emprow{cursor:pointer}.emprow:hover td{background:var(--soft)}
+dialog#empDlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog#empDlg::backdrop{background:rgba(0,0,0,.55)}
+dialog#empDlg .dlg{padding:18px;display:flex;flex-direction:column;gap:8px}
 .unit b{color:var(--ink);font-weight:500}
 .secnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:14px;background:linear-gradient(var(--bg) 80%,transparent);scrollbar-width:none}
 .secnav::-webkit-scrollbar{display:none}
@@ -193,6 +201,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
   <section id="v-pais" hidden>
     <div class="filters">
       <div class="fld"><label for="selEnt">Economía o región</label><select id="selEnt"></select></div>
+      <div class="fld" style="flex:1 1 220px;max-width:360px"><label for="qEnt">Buscar por nombre o código</label><input type="search" id="qEnt" list="entList" placeholder="Escribe un país o región (p. ej. Cataluña, DEU)" autocomplete="off"><datalist id="entList"></datalist></div>
     </div>
     <div class="rx-id" style="margin-top:14px">
       <div><div class="rx-name" id="rxName"></div><div class="rx-meta" id="rxMeta"></div></div>
@@ -200,7 +209,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     </div>
     <div class="rx-read" style="margin-top:14px"><span class="rx-tag">Lectura</span><p id="rxRead"></p></div>
     <nav class="secnav" id="secNav" aria-label="Secciones de la radiografía">
-      <button type="button" data-go="cardsPanel">Constantes vitales</button><button type="button" data-go="evoPanel">Evolución</button><button type="button" data-go="secPanel">Estructura productiva</button><button type="button" data-go="dirPanel">Tejido empresarial</button><button type="button" data-go="comPanel">Comercio</button><button type="button" data-go="socPanel">Socios</button><button type="button" data-go="empPanel">Empresas</button>
+      <button type="button" data-go="cardsPanel">Constantes vitales</button><button type="button" data-go="evoPanel">Evolución</button><button type="button" data-go="secPanel">Estructura productiva</button><button type="button" data-go="dirPanel">Tejido empresarial</button><button type="button" data-go="sbsPanel">Empresas por sector</button><button type="button" data-go="comPanel">Comercio</button><button type="button" data-go="socPanel">Socios</button><button type="button" data-go="empPanel">Empresas</button>
     </nav>
     <div class="panel" style="margin-top:14px" id="cardsPanel">
       <div class="ctrls" style="justify-content:space-between"><h2>Constantes vitales</h2><div class="mode-switch" id="cardSw" role="group" aria-label="Grupo de indicadores"></div></div>
@@ -210,7 +219,9 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     <div class="panel" style="margin-top:18px" id="evoPanel">
         <div class="ctrls" style="justify-content:space-between">
           <h2 id="evoTitle">Evolución</h2>
-          <div class="fld"><label for="selEvo">Indicador</label><select id="selEvo"></select></div>
+          <div class="ctrls"><div class="fld"><label for="selEvo">Indicador</label><select id="selEvo"></select></div>
+          <button type="button" class="btn" id="goCmp" title="Abre Comparar con este indicador y esta economía">Comparar con otras economías</button>
+          <button type="button" class="btn" id="goRk" title="Abre el Ranking con este indicador">Ver en el ranking</button></div>
         </div>
         <p class="unit" id="evoUnit"></p>
         <div class="fig tall" id="evoFig"></div>
@@ -218,8 +229,26 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
         <p class="note" id="evoNote"></p>
     </div>
     <div class="pair" style="margin-top:18px">
-      <div class="panel" id="secPanel"><div class="ctrls" style="justify-content:space-between"><h2>Estructura productiva</h2><div class="mode-switch" id="secSw" role="group" aria-label="Clasificación de ramas" hidden></div></div><p class="note" id="secNote"></p><div class="bars" id="secBars"></div><div class="legend" id="secLeg"></div></div>
-      <div class="panel" id="dirPanel"><div class="ctrls" style="justify-content:space-between"><h2>Tejido empresarial</h2><div class="mode-switch" id="dirSw" role="group" aria-label="Fuente del tejido empresarial" hidden></div></div><p class="note" id="dirNote"></p><div id="dirBox"></div></div>
+      <div class="panel" id="secPanel"><div class="ctrls" style="justify-content:space-between"><h2>Estructura productiva</h2><div class="mode-switch" id="secSw" role="group" aria-label="Clasificación de ramas" hidden></div></div><p class="note" id="secNote"></p><div class="bars" id="secBars"></div><div class="legend" id="secLeg"></div>
+        <div class="sub" id="secEvo" hidden><div class="ctrls" style="justify-content:space-between"><h3 id="secEvoTitle">Evolución de una rama</h3>
+          <div class="ctrls"><div class="fld"><label for="secRama">Rama</label><select id="secRama"></select></div><div class="fld"><label for="secMet">Medida</label><select id="secMet"></select></div></div></div>
+          <p class="unit" id="secEvoUnit"></p><div class="fig" id="secEvoFig" style="height:260px;min-height:260px"></div><p class="note" id="secEvoNote"></p></div></div>
+      <div class="panel" id="dirPanel"><div class="ctrls" style="justify-content:space-between"><h2>Tejido empresarial</h2><div class="mode-switch" id="dirSw" role="group" aria-label="Fuente del tejido empresarial" hidden></div></div><p class="note" id="dirNote"></p><div id="dirBox"></div>
+        <div class="sub" id="dirEvo" hidden><div class="ctrls" style="justify-content:space-between"><h3 id="dirEvoTitle">Evolución</h3>
+          <div class="ctrls"><div class="fld"><label for="dirRama">Rama</label><select id="dirRama"></select></div><div class="fld" id="dirMetF"><label for="dirMet">Medida</label><select id="dirMet"></select></div></div></div>
+          <p class="unit" id="dirEvoUnit"></p><div class="fig" id="dirEvoFig" style="height:240px;min-height:240px"></div><div class="legend" id="dirEvoLeg"></div><p class="note" id="dirEvoNote"></p></div></div>
+    </div>
+    <div class="panel" style="margin-top:18px" id="sbsPanel">
+      <div class="ctrls" style="justify-content:space-between"><h2>Empresas por sector</h2>
+        <div class="ctrls"><div class="fld"><label for="sbsRama">Rama</label><select id="sbsRama"></select></div><div class="fld"><label for="sbsYear">Año</label><select id="sbsYear"></select></div></div></div>
+      <p class="note" id="sbsNote"></p>
+      <div id="sbsBody">
+        <div class="kpis" id="sbsKpi" style="margin:2px 0 6px"></div>
+        <div class="pair">
+          <div><h3>Reparto por tamaño de empresa</h3><p class="unit">% del total de la rama en cada tramo de personas ocupadas</p><div id="sbsSize"></div></div>
+          <div><div class="ctrls" style="justify-content:space-between"><h3>Comparación entre ramas</h3><div class="fld"><label for="sbsMet">Medida</label><select id="sbsMet"></select></div></div><p class="unit" id="sbsBarsUnit"></p><div class="bars" id="sbsBars"></div></div>
+        </div>
+      </div>
     </div>
     <div class="panel" style="margin-top:18px" id="comPanel">
       <div class="ctrls" style="justify-content:space-between"><h2>Comercio de bienes por producto</h2>
@@ -307,6 +336,13 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
   </footer>
 </div>
 <div class="ctt" id="tt" role="tooltip"></div>
+<dialog id="empDlg" aria-labelledby="empDlgT"><div class="dlg">
+  <div class="ctrls" style="justify-content:space-between;align-items:flex-start"><div><h2 id="empDlgT" style="margin:0"></h2><p class="note" id="empDlgM"></p></div><button type="button" class="btn" id="empDlgX" aria-label="Cerrar la ficha">Cerrar</button></div>
+  <div class="kpis" id="empDlgK" style="margin:10px 0"></div>
+  <h3>Evolución</h3><p class="unit" id="empDlgU"></p><div class="fig" id="empDlgFig" style="height:260px;min-height:260px"></div><div class="legend" id="empDlgLeg"></div>
+  <h3 style="margin-top:14px">Todos los ejercicios</h3><div class="scroll" id="empDlgTab"></div>
+  <p class="note" style="margin-top:8px">Estados financieros consolidados (ESEF en la UE; DFP de la CVM en Brasil), en millones de la moneda de presentación, sin convertir. Margen EBIT = EBIT / ingresos (cálculo del visor). n.d.: la empresa no publica el dato o GEI no lo ha identificado en su informe.</p>
+</div></dialog>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -620,6 +656,9 @@ function renderPais() {
     $('#empTop').innerHTML = empTable(top, false);
   } else { $('#empNote').textContent = ''; $('#empTop').innerHTML = `<div class="empty">Sin empresas con estados financieros de ${esc(e.n)} en GEI (fuentes: ESEF para la UE y CVM para Brasil).</div>`; }
   renderCom(id, e);
+  whenNear('secPanel', 'gei_sec.json', () => renderSecEvo(state.ent, ENT.get(state.ent)));
+  whenNear('dirPanel', 'gei_tej.json', () => renderDirEvo(state.ent, ENT.get(state.ent)));
+  whenNear('sbsPanel', 'gei_sbs.json', () => renderSbs(state.ent, ENT.get(state.ent)));
 }
 
 // Comercio de bienes por capítulo del SA (UN Comtrade, socio = mundo, millones de USD)
@@ -720,6 +759,179 @@ function renderSocHs(id, e, c) {
   $('#socHsLeg').innerHTML = rows.length ? `<span>Los 10 capítulos de mayor valor; ${lbl.toLowerCase()} totales ${dir} ${esc(sn(p))}: ${T == null ? 'n.d.' : esc(fmt(T, 0))} millones de USD</span>` : '';
 }
 
+// ---------- Bloques que se cargan al abrirlos (ficheros gei_*.json junto a gei.json) ----------
+const LZ = {};
+const lazy = (f) => LZ[f] || (LZ[f] = fetch(f).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { LZD[f] = true; return d; }));
+const LZD = {};
+const IOS = {};
+// Ejecuta fn cuando el fichero ya está cargado o cuando el panel se acerca a la pantalla (una sola vez por panel)
+function whenNear(panelId, file, fn) {
+  const el = document.getElementById(panelId);
+  if (LZD[file] || !el || !('IntersectionObserver' in window)) { fn(); return; }
+  if (IOS[panelId]) IOS[panelId].disconnect();
+  IOS[panelId] = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { IOS[panelId].disconnect(); delete IOS[panelId]; fn(); } }, { rootMargin: '400px 0px' });
+  IOS[panelId].observe(el);
+}
+const loadingHTML = (txt) => `<div class="empty">Cargando ${esc(txt)}…</div>`;
+const optList = (pairs, sel) => pairs.map(([v, l]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const toPts = (ys, vals, src) => ys.map((y, k) => [y, vals[k] == null ? null : vals[k], 'o', src]).filter((p) => p[1] !== null);
+
+// Evolución de una rama: VAB, empleo, VAB en volumen, crecimiento real, productividad por hora y peso en el VAB
+const SEC_MET = [
+  ['v', 'Valor añadido bruto', (dv) => `Millones de ${dv} corrientes`],
+  ['p', 'Peso en el valor añadido', () => '% del VAB total (cálculo del visor)'],
+  ['e', 'Empleo', () => 'Miles de personas'],
+  ['q', 'Valor añadido en volumen', (dv) => `Millones de ${dv}, volumen encadenado (2020)`],
+  ['g', 'Crecimiento real', () => '% var. anual del VAB en volumen (cálculo del visor)'],
+  ['h', 'Horas trabajadas', () => 'Miles de horas'],
+  ['ph', 'Productividad por hora', (dv) => `${dv} por hora, volumen encadenado (2020) (cálculo del visor)`],
+];
+function secSeries(blk, nace, m) {
+  const r = blk.r[nace], ys = blk.y; if (!r) return [];
+  const at = (k, i) => (r[k] || [])[i];
+  if (m === 'p') return ys.map((y, i) => { const tot = Object.values(blk.r).reduce((a, x) => a + ((x.v || [])[i] || 0), 0); return r.v && r.v[i] != null && tot ? (100 * r.v[i]) / tot : null; });
+  if (m === 'g') return ys.map((y, i) => (i && at('q', i) != null && at('q', i - 1) ? (100 * (at('q', i) / at('q', i - 1) - 1)) : null));
+  if (m === 'ph') return ys.map((y, i) => (at('q', i) != null && at('h', i) ? (at('q', i) * 1e6) / (at('h', i) * 1e3) : null));
+  return ys.map((y, i) => at(m, i) ?? null);
+}
+function renderSecEvo(id, e) {
+  const box = $('#secEvo'), vars = D.sec[id] || [];
+  if (!vars.length) { box.hidden = true; return; }
+  box.hidden = false; $('#secEvoFig').innerHTML = loadingHTML('la evolución por ramas');
+  lazy('gei_sec.json').then((G) => {
+    if (state.ent !== id) return;
+    const k = state.secK || vars[0].k, blk = (G[id] || {})[k];
+    if (!blk) { box.hidden = true; return; }
+    const sc = vars.find((v) => v.k === k) || vars[0];
+    const ramas = Object.keys(blk.r).sort((a, b) => (sc.rows.findIndex((x) => x[0] === a) + 1 || 99) - (sc.rows.findIndex((x) => x[0] === b) + 1 || 99));
+    if (!ramas.includes(state.secR)) state.secR = ramas[0];
+    $('#secRama').innerHTML = optList(ramas.map((n) => [n, `${n} · ${blk.r[n].n}`]), state.secR);
+    const has = (m) => secSeries(blk, state.secR, m).some((v) => v != null);
+    const mets = SEC_MET.filter(([m]) => has(m));
+    if (!mets.find((x) => x[0] === state.secM)) state.secM = mets[0] ? mets[0][0] : 'v';
+    $('#secMet').innerHTML = optList(mets.map(([m, l]) => [m, l]), state.secM);
+    const [m, lbl, uf] = SEC_MET.find((x) => x[0] === state.secM), unit = uf(blk.div || 'EUR'), src = sc.src;
+    const pts = toPts(blk.y, secSeries(blk, state.secR, m), src);
+    $('#secEvoTitle').textContent = `${lbl} · ${state.secR} ${blk.r[state.secR].n}`;
+    $('#secEvoUnit').innerHTML = `Unidad: <b>${esc(unit)}</b>`;
+    if (pts.length) lineChart($('#secEvoFig'), [{ id: state.secR, name: `${state.secR} · ${blk.r[state.secR].n}`, color: cssv('--s2'), pts }], 'SEC_EVO', { unit, zero: m === 'g' });
+    else $('#secEvoFig').innerHTML = '<div class="empty">Sin datos de esta medida para la rama.</div>';
+    $('#secEvoNote').textContent = `${blk.y[0]}-${blk.y[blk.y.length - 1]}. Fuente: ${src}.` + (m === 'ph' ? ' Productividad = VAB en volumen / horas trabajadas.' : m === 'g' ? ' Crecimiento = variación anual del VAB en volumen.' : m === 'p' ? ' Peso = VAB de la rama / suma de las ramas publicadas.' : '');
+  }).catch((er) => { $('#secEvoFig').innerHTML = `<div class="empty">No se ha podido cargar la evolución por ramas (${esc(er.message)}).</div>`; });
+}
+
+// Tejido empresarial en el tiempo (DIRCE o establecimientos)
+function renderDirEvo(id, e) {
+  const box = $('#dirEvo'), dc = D.dirce[id], ulx = (D.ul || {})[id];
+  if (!dc && !ulx) { box.hidden = true; return; }
+  box.hidden = false; $('#dirEvoFig').innerHTML = loadingHTML('la evolución del tejido empresarial');
+  lazy('gei_tej.json').then((G) => {
+    if (state.ent !== id) return;
+    const isD = state.dirK === 'dirce' && G.dirce[id], blk = isD ? G.dirce[id] : G.ul[id];
+    if (!blk || blk.y.length < 2) { box.hidden = true; return; }
+    const ramas = Object.keys(blk.r).sort((a, b) => (a === 'TOTAL' ? -1 : b === 'TOTAL' ? 1 : a.localeCompare(b)));
+    if (!ramas.includes(state.dirR)) state.dirR = ramas.includes('TOTAL') ? 'TOTAL' : ramas[0];
+    $('#dirRama').innerHTML = optList(ramas.map((n) => [n, n === 'TOTAL' ? 'Total' : `${n} · ${blk.r[n].n}`]), state.dirR);
+    const r = blk.r[state.dirR];
+    let series, unit, note;
+    if (isD) {
+      $('#dirMetF').hidden = true; unit = 'Número de empresas activas a 1 de enero';
+      const SZ = [['Sin asalariados', '--s0'], ['1 a 9', '--s2'], ['10 a 49', '--s5'], ['50 a 249', '--s3'], ['250 o más', '--s1']];
+      series = [{ id: 'tot', name: 'Todas', color: cssv('--accent'), pts: toPts(blk.y, r.v, 'INE') }];
+      if (r.sz) SZ.forEach(([l, c], k) => series.push({ id: 'sz' + k, name: l, color: cssv(c), pts: toPts(blk.y, r.sz.map((z) => (z ? z[k] : null)), 'INE') }));
+      note = `Empresas activas a 1 de enero, ${blk.y[0]}-${blk.y[blk.y.length - 1]}. Fuente: INE, DIRCE.` + (r.sz ? ' Las líneas por tramo de asalariados solo están para el total.' : '');
+    } else {
+      const M = [['u', 'Establecimientos', 'Número de establecimientos'], ['o', 'Personas ocupadas', 'Número de personas'], ['a', 'Asalariados', 'Número de asalariados']].filter(([k]) => (r[k] || []).some((v) => v != null));
+      $('#dirMetF').hidden = M.length < 2;
+      if (!M.find((x) => x[0] === state.dirM)) state.dirM = M[0] ? M[0][0] : 'u';
+      $('#dirMet').innerHTML = optList(M.map(([k, l]) => [k, l]), state.dirM);
+      const mm = M.find((x) => x[0] === state.dirM) || ['u', 'Establecimientos', 'Número'];
+      unit = mm[2]; series = [{ id: 'm', name: mm[1], color: cssv('--s2'), pts: toPts(blk.y, r[mm[0]] || [], blk.src) }];
+      note = `${mm[1]}, ${blk.y[0]}-${blk.y[blk.y.length - 1]}. Fuente: ${({ ESTAT: 'Eurostat (SBS regional)', CBP: 'U.S. Census Bureau (County Business Patterns)', STATCAN: 'Statistics Canada', ESTAT_JP: 'e-Stat (Censo Económico de Japón)' })[blk.src] || blk.src}.`
+        + (blk.src === 'STATCAN' ? ' Statistics Canada desaconseja comparar recuentos de distintos años.' : '');
+    }
+    $('#dirEvoTitle').textContent = `Evolución · ${state.dirR === 'TOTAL' ? 'Total' : r.n}`;
+    $('#dirEvoUnit').innerHTML = `Unidad: <b>${esc(unit)}</b>`;
+    $('#dirEvoLeg').innerHTML = '';
+    if (series.some((s) => s.pts.length)) { lineChart($('#dirEvoFig'), series.filter((s) => s.pts.length), 'DIR_EVO', { unit, zero: true });
+    $('#dirEvoLeg').innerHTML = series.length > 1 ? series.filter((s) => s.pts.length).map((s) => `<span><i style="background:${s.color};color:${s.color}"></i>${esc(s.name)}</span>`).join('') : ''; }
+    else $('#dirEvoFig').innerHTML = '<div class="empty">Sin serie para esta rama.</div>';
+    $('#dirEvoNote').textContent = note;
+  }).catch((er) => { $('#dirEvoFig').innerHTML = `<div class="empty">No se ha podido cargar la evolución (${esc(er.message)}).</div>`; });
+}
+
+// Empresas por sector: estadísticas estructurales de empresas de Eurostat (SBS)
+const SBS_SZ = [['0 a 9', 't0_9', '--s0'], ['10 a 19', 't10_19', '--s2'], ['20 a 49', 't20_49', '--s5'], ['50 a 249', 't50_249', '--s3'], ['250 o más', 'tge250', '--s1']];
+const SBS_MET = [
+  ['prod', 'Productividad aparente', 'Miles de EUR de VAB por persona ocupada (cálculo del visor)', (x, i) => (x.vab_meur && x.ocupados && x.vab_meur[i] != null && x.ocupados[i] ? (x.vab_meur[i] * 1e3) / x.ocupados[i] : null)],
+  ['vab', 'Valor añadido', 'Millones de EUR (a coste de los factores)', (x, i) => (x.vab_meur || [])[i]],
+  ['ocu', 'Personas ocupadas', 'Número de personas', (x, i) => (x.ocupados || [])[i]],
+  ['emp', 'Empresas', 'Número de empresas', (x, i) => (x.empresas || [])[i]],
+  ['cn', 'Cifra de negocios', 'Millones de EUR', (x, i) => (x.cifra_neg_meur || [])[i]],
+  ['te', 'Tasa de explotación', '% de la cifra de negocios (EBE / cifra de negocios)', (x, i) => (x.tasa_expl_pct || [])[i]],
+  ['ti', 'Tasa de inversión', '% del valor añadido', (x, i) => (x.tasa_inv_pct || [])[i]],
+  ['cs', 'Coste por asalariado', 'Miles de EUR por asalariado (gastos de personal / asalariados; cálculo del visor)', (x, i) => (x.gasto_pers_meur && x.asalariados && x.gasto_pers_meur[i] != null && x.asalariados[i] ? (x.gasto_pers_meur[i] * 1e3) / x.asalariados[i] : null)],
+];
+function renderSbs(id, e) {
+  const panel = $('#sbsPanel');
+  if (e.t !== 'p') { panel.hidden = true; return; }
+  panel.hidden = false; $('#sbsBody').hidden = true; $('#sbsNote').innerHTML = loadingHTML('las estadísticas de empresas por sector');
+  lazy('gei_sbs.json').then((G) => {
+    if (state.ent !== id) return;
+    const blk = G[id];
+    if (!blk) { $('#sbsBody').hidden = true; $('#sbsRama').parentElement.hidden = true; $('#sbsYear').parentElement.hidden = true; $('#sbsNote').innerHTML = `<div class="empty">Sin estadísticas estructurales de empresas para ${esc(e.n)}: Eurostat las publica para los países de la UE y algunos del EEE (2021-2024).</div>`; return; }
+    $('#sbsRama').parentElement.hidden = false; $('#sbsYear').parentElement.hidden = false; $('#sbsBody').hidden = false;
+    const secc = Object.keys(blk.r).filter((n) => n.length === 1).sort(), divs = Object.keys(blk.r).filter((n) => n.length > 1).sort();
+    if (!blk.r[state.sbsR]) state.sbsR = blk.r.C ? 'C' : secc[0];
+    $('#sbsRama').innerHTML = `<optgroup label="Secciones NACE">${optList(secc.map((n) => [n, `${n} · ${blk.r[n].n}`]), state.sbsR)}</optgroup>` + (divs.length ? `<optgroup label="Manufactura por divisiones">${optList(divs.map((n) => [n, `${n} · ${blk.r[n].n}`]), state.sbsR)}</optgroup>` : '');
+    if (!blk.y.includes(state.sbsY)) state.sbsY = blk.y[blk.y.length - 1];
+    $('#sbsYear').innerHTML = optList([...blk.y].reverse().map((y) => [y, y]), state.sbsY);
+    const i = blk.y.indexOf(state.sbsY), x = blk.r[state.sbsR], v = (k) => (x[k] || [])[i];
+    $('#sbsNote').textContent = `Empresas de mercado de ${e.n} en la rama ${state.sbsR} · ${x.n}, ${state.sbsY}. Fuente: Eurostat, estadísticas estructurales de empresas (SBS). Sin agricultura, finanzas ni sector público; VAB a coste de los factores. n.d.: dato confidencial o no publicado.`;
+    const kp = (val, l, dec = 0) => `<div class="kpi"><b>${esc(val == null ? 'n.d.' : fmt(val, dec))}</b><span>${l}</span></div>`;
+    const prod = SBS_MET[0][3](x, i), cs = SBS_MET[7][3](x, i);
+    $('#sbsKpi').innerHTML = kp(v('empresas'), 'empresas (número)') + kp(v('ocupados'), 'personas ocupadas (número)') + kp(v('vab_meur'), 'valor añadido (millones de EUR)') + kp(prod, 'productividad (miles de EUR por ocupado)', 1) + kp(v('tasa_expl_pct'), 'tasa de explotación (% cifra de negocios)', 1) + kp(cs, 'coste por asalariado (miles de EUR)', 1);
+    const bar = (lbl, base) => { const tot = v(base === 'vab' ? 'vab_meur' : base), parts = SBS_SZ.map(([l, k, c]) => [l, (x[`${base}_${k}${base === 'vab' ? '_meur' : ''}`] || [])[i], c]);
+      if (!tot) return `<div class="sizebar"><span>${lbl}</span><span class="note">n.d.</span></div>`;
+      return `<div class="sizebar"><span>${lbl}</span><div class="sb" role="img" aria-label="${esc(lbl)} por tramo de tamaño">${parts.map(([l, val, c]) => (val ? `<i style="width:${(100 * val) / tot}%;background:var(${c})" data-tip="${esc(`${l} ocupados: ${fmt((100 * val) / tot, 1)} % (${fmt(val, base === 'vab' ? 1 : 0)} ${base === 'vab' ? 'millones de EUR' : base === 'empresas' ? 'empresas' : 'personas'})`)}"></i>` : '')).join('')}</div></div>`; };
+    $('#sbsSize').innerHTML = bar('Empresas', 'empresas') + bar('Ocupados', 'ocupados') + bar('Valor añadido', 'vab')
+      + `<div class="legend" style="margin-top:6px">${SBS_SZ.map(([l, , c]) => `<span><i style="background:var(${c});color:var(${c})"></i>${l} ocupados</span>`).join('')}</div><p class="note" style="margin-top:6px">Un tramo sin barra no tiene dato publicado (confidencial).</p>`;
+    if (!SBS_MET.find((q) => q[0] === state.sbsM)) state.sbsM = 'prod';
+    $('#sbsMet').innerHTML = optList(SBS_MET.map(([k, l]) => [k, l]), state.sbsM);
+    const [mk, ml, mu, mf] = SBS_MET.find((q) => q[0] === state.sbsM);
+    $('#sbsBarsUnit').innerHTML = `${esc(ml)} por sección NACE, ${esc(state.sbsY)} · Unidad: <b>${esc(mu)}</b>`;
+    const rows = secc.map((n) => ({ n, v: mf(blk.r[n], i) })).filter((q) => q.v != null).sort((a, b) => b.v - a.v);
+    const col = cssv('--s4'), dec = ['prod', 'te', 'ti', 'cs'].includes(mk) ? 1 : 0;
+    $('#sbsBars').innerHTML = rows.length ? barsHTML(rows.map((q) => ({ id: q.n, sel: q.n === state.sbsR, n: `${q.n} · ${blk.r[q.n].n}`, v: q.v, lab: fmt(q.v, dec), c: q.n === state.sbsR ? cssv('--accent') : col,
+      tip: `<div class="ctt-t">${esc(q.n)} · ${esc(blk.r[q.n].n)}</div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(ml)}</span><b>${esc(fmt(q.v, dec))}</b></div><div class="ctt-f">${esc(mu)} · ${esc(state.sbsY)} · Eurostat (SBS)</div>` })), 'n') : '<div class="empty">Sin datos de esta medida.</div>';
+  }).catch((er) => { $('#sbsNote').innerHTML = `<div class="empty">No se han podido cargar las estadísticas de empresas (${esc(er.message)}).</div>`; });
+}
+
+// Ficha de empresa con todos sus ejercicios
+function openEmp(lei) {
+  const r0 = D.emp.find((r) => r[12] === lei); if (!r0) return;
+  const dlg = $('#empDlg');
+  $('#empDlgT').textContent = r0[0];
+  $('#empDlgM').textContent = `${name(r0[1])} · LEI ${lei}` + (r0[2] ? ` · NACE ${r0[2]}` : '') + (r0[3] ? ` · ${r0[3]}` : '');
+  $('#empDlgK').innerHTML = ''; $('#empDlgFig').innerHTML = loadingHTML('la historia de la empresa'); $('#empDlgTab').innerHTML = ''; $('#empDlgLeg').innerHTML = '';
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  lazy('gei_emp.json').then((G) => {
+    const h = G[lei]; if (!h) { $('#empDlgFig').innerHTML = '<div class="empty">Sin historia de estados financieros.</div>'; return; }
+    const dv = h.div || r0[5], ys = h.y, last = ys.length - 1, at = (k, i) => (h[k] || [])[i];
+    const mg_ = (i) => (at('ing', i) && at('ebit', i) != null ? (100 * at('ebit', i)) / at('ing', i) : null);
+    const kp = (val, l, dec = 0) => `<div class="kpi"><b>${esc(val == null ? 'n.d.' : fmt(val, dec))}</b><span>${l}</span></div>`;
+    $('#empDlgK').innerHTML = kp(at('ing', last), `ingresos ${esc(ys[last].slice(0, 4))} (millones de ${esc(dv)})`) + kp(at('ebit', last), `EBIT (millones de ${esc(dv)})`) + kp(at('rn', last), `resultado neto (millones de ${esc(dv)})`) + kp(mg_(last), 'margen EBIT (%)', 1) + kp(at('act', last), `activo total (millones de ${esc(dv)})`) + kp(ys.length, 'ejercicios en GEI');
+    $('#empDlgU').innerHTML = `Unidad: <b>millones de ${esc(dv)}</b> (moneda de presentación) · cierre de cada ejercicio`;
+    const S = [['ing', 'Ingresos', '--s0'], ['ebit', 'EBIT', '--s2'], ['rn', 'Resultado neto', '--s1'], ['fco', 'Flujo de caja de explotación', '--s3']];
+    const ser_ = S.map(([k, l, c]) => ({ id: k, name: l, color: cssv(c), pts: toPts(ys, h[k] || [], 'ESEF/CVM') })).filter((q) => q.pts.length);
+    if (ser_.length) lineChart($('#empDlgFig'), ser_, 'EMP_HIST', { unit: `Millones de ${dv}`, zero: true }); else $('#empDlgFig').innerHTML = '<div class="empty">Sin series.</div>';
+    $('#empDlgLeg').innerHTML = ser_.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('');
+    const C = [['ing', 'Ingresos'], ['ebit', 'EBIT'], ['mg', 'Margen EBIT (%)'], ['rn', 'Resultado neto'], ['act', 'Activo total'], ['pn', 'Patrimonio neto'], ['caja', 'Caja'], ['fco', 'Flujo de caja expl.'], ['capex', 'Capex']];
+    const cell = (k, i) => { const val = k === 'mg' ? mg_(i) : at(k, i); return `<td class="mono${val < 0 ? ' dn' : ''}">${esc(val == null ? 'n.d.' : fmt(val, k === 'mg' ? 1 : Math.abs(val) >= 100 ? 0 : 1))}</td>`; };
+    $('#empDlgTab').innerHTML = `<table><thead><tr><th class="l">Cierre</th>${C.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${[...ys.keys()].reverse().map((i) => `<tr><td class="l mono">${esc(ys[i])}</td>${C.map(([k]) => cell(k, i)).join('')}</tr>`).join('')}</tbody></table>`;
+  }).catch((er) => { $('#empDlgFig').innerHTML = `<div class="empty">No se ha podido cargar la historia (${esc(er.message)}).</div>`; });
+}
+
 // ---------- Comparar ----------
 const PRESETS = { big4: ['ESP', 'DEU', 'FRA', 'ITA', 'NLD'], g7: ['USA', 'JPN', 'DEU', 'GBR', 'FRA', 'ITA', 'CAN'], ccaa: ['ESP', 'ES61', 'ES51', 'ES30', 'ES52', 'ES11', 'ES21', 'ES41'], capitales: ['ES30', 'FR10', 'ITI4', 'DE30', 'NL32', 'PT1A', 'PL91', 'BE10'], sur: ['ESP', 'ITA', 'PRT', 'GRC'], brics: ['CHN', 'IND', 'BRA', 'MEX', 'IDN', 'TUR'] };
 function renderComparar() {
@@ -775,7 +987,7 @@ const EMC = [['nombre', 'Empresa', 0], ['iso3', 'País', 1], ['cierre', 'Cierre'
 const mg = (r) => (r[6] && r[7] != null ? r[7] / r[6] * 100 : null);
 function empTable(rows, sortable = true) {
   const head = EMC.map(([k, l, i]) => `<th class="${i <= 1 && i >= 0 ? 'l' : ''}"${sortable ? ` data-k="${k}"` : ''}>${l}${i >= 6 && i <= 10 ? ' <small style="font-weight:400;color:var(--muted)">(millones)</small>' : k === 'margen' ? ' <small style="font-weight:400;color:var(--muted)">(%)</small>' : ''}${sortable && state.emSort[0] === k ? (state.emSort[1] < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('');
-  const body = rows.map((r) => `<tr><td class="l"><span title="LEI ${esc(r[12])}">${esc(r[0])}</span></td><td class="l">${esc(name(r[1]))}</td><td class="mono">${esc(r[4])}</td><td class="mono">${esc(r[5])}</td>${[6, 7, 8, 9, 10].map((i) => `<td class="mono${r[i] < 0 ? ' dn' : ''}">${esc(r[i] == null ? 'n.d.' : fmt(r[i], Math.abs(r[i]) >= 100 ? 0 : 1))}</td>`).join('')}<td class="mono">${esc(mg(r) == null ? 'n.d.' : fmt(mg(r), 1) + ' %')}</td></tr>`).join('');
+  const body = rows.map((r) => `<tr class="emprow" data-lei="${esc(r[12])}" tabindex="0" title="Ver la evolución de la empresa"><td class="l"><span title="LEI ${esc(r[12])}">${esc(r[0])}</span></td><td class="l">${esc(name(r[1]))}</td><td class="mono">${esc(r[4])}</td><td class="mono">${esc(r[5])}</td>${[6, 7, 8, 9, 10].map((i) => `<td class="mono${r[i] < 0 ? ' dn' : ''}">${esc(r[i] == null ? 'n.d.' : fmt(r[i], Math.abs(r[i]) >= 100 ? 0 : 1))}</td>`).join('')}<td class="mono">${esc(mg(r) == null ? 'n.d.' : fmt(mg(r), 1) + ' %')}</td></tr>`).join('');
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 function renderEmpresas() {
@@ -833,6 +1045,29 @@ function init() {
   $('#comYear').addEventListener('change', (ev) => { state.comY = ev.target.value; save(); renderCom(state.ent, ENT.get(state.ent)); });
   $('#socSel').addEventListener('change', (ev) => { state.socP = ev.target.value; save(); renderSocHs(state.ent, ENT.get(state.ent), (D.com || {})[state.ent]); });
   $('#selEvo').addEventListener('change', (ev) => { state.evo = ev.target.value; save(); renderPais(); });
+  $('#secRama').addEventListener('change', (ev) => { state.secR = ev.target.value; save(); renderSecEvo(state.ent, ENT.get(state.ent)); });
+  $('#secMet').addEventListener('change', (ev) => { state.secM = ev.target.value; save(); renderSecEvo(state.ent, ENT.get(state.ent)); });
+  $('#dirRama').addEventListener('change', (ev) => { state.dirR = ev.target.value; save(); renderDirEvo(state.ent, ENT.get(state.ent)); });
+  $('#dirMet').addEventListener('change', (ev) => { state.dirM = ev.target.value; save(); renderDirEvo(state.ent, ENT.get(state.ent)); });
+  ['#sbsRama', '#sbsYear', '#sbsMet'].forEach((s) => $(s).addEventListener('change', (ev) => { state[{ '#sbsRama': 'sbsR', '#sbsYear': 'sbsY', '#sbsMet': 'sbsM' }[s]] = ev.target.value; save(); renderSbs(state.ent, ENT.get(state.ent)); }));
+  const sbsPick = (ev) => { const b = ev.target.closest('[data-id]'); if (!b) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); state.sbsR = b.dataset.id; save(); renderSbs(state.ent, ENT.get(state.ent)); };
+  $('#sbsBars').addEventListener('click', sbsPick); $('#sbsBars').addEventListener('keydown', sbsPick);
+  // Ficha de empresa: desde la tabla de Empresas y desde la radiografía
+  const empOpen = (ev) => { const tr = ev.target.closest('tr[data-lei]'); if (!tr) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); openEmp(tr.dataset.lei); };
+  ['#emTab', '#empTop'].forEach((s) => { $(s).addEventListener('click', empOpen); $(s).addEventListener('keydown', empOpen); });
+  $('#empDlgX').addEventListener('click', () => $('#empDlg').close ? $('#empDlg').close() : $('#empDlg').removeAttribute('open'));
+  $('#empDlg').addEventListener('click', (ev) => { if (ev.target === $('#empDlg')) $('#empDlg').close(); });
+  // Buscador de economías: nombre (con o sin acentos) o código
+  const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  $('#entList').innerHTML = D.ents.map((x) => `<option value="${esc(x.n)}">${esc(x.id)} · ${x.t === 'r' ? 'región de ' + esc(name(x.pais)) : x.t === 'a' ? 'agregado' : 'país'}</option>`).join('');
+  const buscar = (fin) => { const q = norm($('#qEnt').value); if (!q) return;
+    const hit = D.ents.find((x) => norm(x.n) === q || x.id.toLowerCase() === q) || (fin ? D.ents.find((x) => norm(x.n).startsWith(q)) || D.ents.find((x) => norm(x.n).includes(q)) : null);
+    if (hit) { state.ent = hit.id; state.secK = null; state.dirK = null; save(); $('#qEnt').value = ''; $('#qEnt').blur(); location.hash = 'pais/' + hit.id; renderPais(); } };
+  $('#qEnt').addEventListener('input', () => buscar(false));
+  $('#qEnt').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); buscar(true); } });
+  // Atajos: comparar o ver en el ranking el indicador del gráfico de evolución
+  $('#goCmp').addEventListener('click', () => { state.cmpInd = state.evo; if (!state.cmp.includes(state.ent)) state.cmp = [state.ent, ...state.cmp].slice(0, 8); save(); location.hash = 'comparar'; });
+  $('#goRk').addEventListener('click', () => { const e0 = ENT.get(state.ent); state.rkInd = state.evo; state.rkPer = ''; if (e0 && e0.t === 'r') state.rkGrp = 'reg:' + e0.pais; save(); location.hash = 'ranking'; });
   $('#cardSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-g]'); if (b) { state.cardG = b.dataset.g; save(); renderPais(); } });
   $('#secNav').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-go]'); if (!b) return; const tgt = document.getElementById(b.dataset.go); if (!tgt) return;
