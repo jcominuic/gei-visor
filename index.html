@@ -69,6 +69,9 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .panel h3{font-size:14px;margin:0;color:var(--accent);font-weight:600}
 .unit{margin:-4px 0 0;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
 .sub{margin-top:8px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.sbs-cols{margin-top:14px;align-items:start}
+.sbs-cols>div{display:flex;flex-direction:column;gap:10px}
+.sbs-cols .unit{margin:0}
 .sizebar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .sizebar .sb{display:flex;height:18px;border-radius:5px;overflow:hidden;background:var(--soft)}
 .sizebar .sb i{display:block;height:100%}
@@ -240,13 +243,13 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     </div>
     <div class="panel" style="margin-top:18px" id="sbsPanel">
       <div class="ctrls" style="justify-content:space-between"><h2>Empresas por sector</h2>
-        <div class="ctrls"><div class="fld"><label for="sbsRama">Rama</label><select id="sbsRama"></select></div><div class="fld"><label for="sbsYear">Año</label><select id="sbsYear"></select></div></div></div>
+        <div class="ctrls"><div class="fld"><label for="sbsRama">Rama</label><select id="sbsRama"></select></div><div class="fld"><label for="sbsYear">Año</label><select id="sbsYear"></select></div><div class="fld"><label for="sbsMet">Medida de la comparación</label><select id="sbsMet"></select></div></div></div>
       <p class="note" id="sbsNote"></p>
       <div id="sbsBody">
         <div class="kpis" id="sbsKpi" style="margin:2px 0 6px"></div>
-        <div class="pair">
+        <div class="pair sbs-cols">
           <div><h3>Reparto por tamaño de empresa</h3><p class="unit">% del total de la rama en cada tramo de personas ocupadas</p><div id="sbsSize"></div></div>
-          <div><div class="ctrls" style="justify-content:space-between"><h3>Comparación entre ramas</h3><div class="fld"><label for="sbsMet">Medida</label><select id="sbsMet"></select></div></div><p class="unit" id="sbsBarsUnit"></p><div class="bars" id="sbsBars"></div></div>
+          <div><h3>Comparación entre ramas</h3><p class="unit" id="sbsBarsUnit"></p><div class="bars" id="sbsBars"></div></div>
         </div>
       </div>
     </div>
