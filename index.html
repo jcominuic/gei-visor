@@ -102,6 +102,12 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .fisrc a{color:var(--accent)}
 #fiPaisTab tr[data-iso]{cursor:pointer}#fiPaisTab tr[data-iso]:hover td{background:var(--soft)}
 #fiPaisTab tr.ar td{font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+#ceGrps tr[data-g]{cursor:pointer}#ceGrps tr[data-g]:hover td,#ceGrps tr[aria-selected="true"] td{background:var(--soft)}
+.flag{display:inline-block;font:500 11.5px var(--f-body);padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:1px 3px 1px 0;white-space:nowrap}
+.flag.w{border-color:color-mix(in srgb,var(--s5) 60%,var(--line));color:var(--s5)}
+#ceTab td.l{white-space:normal;min-width:180px}
+#ceRead{margin:0;max-width:85ch}
 .emprow{cursor:pointer}.emprow:hover td{background:var(--soft)}
 dialog#empDlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
 dialog#empDlg::backdrop{background:rgba(0,0,0,.55)}
@@ -365,6 +371,29 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     <div class="panel" style="margin-top:14px">
       <p class="note">Último ejercicio consolidado de cada empresa (informes ESEF y DFP de la CVM), en millones de su moneda de presentación. Las cifras no se convierten a euros: para ordenar por tamaño entre empresas, filtra por una divisa.</p>
       <div class="scroll" id="emTab"></div>
+    </div>
+    <div class="panel" style="margin-top:18px" id="cePanel">
+      <h2>Comparar empresas con cuentas los dos años</h2>
+      <p class="note" id="ceIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="ceGrp">Grupo</label><select id="ceGrp"></select></div>
+        <div class="fld"><span class="lbl">Muestra</span><div class="seg" id="ceMode"><button type="button" class="btn" data-k="ambos">Mismas empresas</button><button type="button" class="btn" data-k="cada">Las de cada año</button></div></div>
+        <div class="fld"><span class="lbl">Ajustes</span><div class="seg"><button type="button" class="btn" id="ceMayor" aria-pressed="false">Quitar la mayor</button><button type="button" class="btn" id="ceFil" aria-pressed="false">Quitar filiales de otra empresa de la muestra</button><button type="button" class="btn" id="ceReexp" aria-pressed="false">2024 reexpresado</button></div></div>
+      </div>
+      <p id="ceRead"></p>
+      <div class="kpis" id="ceKpi"></div>
+      <p class="h4" id="ceFigT" style="margin:6px 0 0"></p>
+      <p class="unit" id="ceFigU"></p>
+      <div class="fig" id="ceFig" style="height:250px;min-height:250px"></div>
+      <div class="legend" id="ceLeg"></div>
+      <div id="ceMed" class="fisrc" aria-live="polite"></div>
+      <h3 style="margin-top:6px">Qué grupo cambia de signo</h3>
+      <p class="note" style="margin:0">Cambio del margen EBIT entre los dos años, en puntos porcentuales, con las mismas empresas. Pulsa un grupo para verlo.</p>
+      <div class="scroll"><table class="mini" id="ceGrps"></table></div>
+      <h3 style="margin-top:6px" id="ceTabT">Empresas del grupo</h3>
+      <div class="scroll" id="ceTab"></div>
+      <details id="ceFuera"><summary id="ceFueraS"></summary><div class="scroll" id="ceFueraTab"></div></details>
+      <p class="note" id="ceNote"></p>
     </div>
   </section>
 
@@ -1246,6 +1275,141 @@ function renderFicha() {
   if (location.hash.startsWith('#empresas/')) history.replaceState(null, '', `#empresas/${FI.lei}/${P.iso}`);
 }
 
+// ---------- Comparar empresas con cuentas los dos años (gei_comp.json, scripts/build_comparables.py) ----------
+const CE = { C: null, g: 'todas', mode: 'ambos', mayor: false, fil: false, reexp: false, med: false };
+const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const ceGrupos = (C) => {
+  const amb = C.emp.filter((f) => f.y0 && f.y1), cnt = {};
+  amb.forEach((f) => { cnt[f.sec] = cnt[f.sec] || { n: 0, nm: f.secn }; cnt[f.sec].n++; });
+  const g = [{ k: 'todas', n: 'Todas las empresas' }, { k: 'auto', n: 'Automoción (proveedores y fabricantes)' }];
+  Object.keys(cnt).sort().forEach((k) => { if (cnt[k].n >= 3) g.push({ k: 'sec:' + k, n: `${k} · ${cnt[k].nm}` }); });
+  return g;
+};
+const enGrupo = (f, g) => g === 'todas' || (g === 'auto' && f.auto) || g === 'sec:' + f.sec;
+// Cifras de un año: las del informe de ese año (GEI) o, para el año inicial, las comparativas del informe del año final
+const val = (f, i) => (i === 0 ? (CE.reexp && f.reexp ? f.reexp : f.y0) : f.y1);
+function ceCalc(C, g, mode = CE.mode) {
+  let base = C.emp.filter((f) => enGrupo(f, g) && !(CE.fil && f.en_matriz));
+  const amb = base.filter((f) => f.y0 && f.y1);
+  // La mayor: la de más ingresos el año final dentro del grupo (en las dos muestras se quita la misma empresa)
+  const mayor = CE.mayor ? [...base.filter((f) => f.y1)].sort((a, b) => b.y1.ing - a.y1.ing)[0] : null;
+  if (mayor) base = base.filter((f) => f !== mayor);
+  const set = [0, 1].map((i) => (mode === 'ambos' ? base.filter((f) => f.y0 && f.y1) : base.filter((f) => val(f, i))));
+  const st = set.map((S, i) => {
+    const mg = S.map((f) => ({ f, m: 100 * val(f, i).ebit / val(f, i).ing }));
+    const ing = S.reduce((a, f) => a + val(f, i).ing, 0), ebit = S.reduce((a, f) => a + val(f, i).ebit, 0);
+    const md = median(mg.map((x) => x.m)), srt = [...mg].sort((a, b) => a.m - b.m), n = srt.length;
+    const cen = n ? (n % 2 ? [srt[n >> 1]] : [srt[n / 2 - 1], srt[n / 2]]) : [];
+    return { S, mg, md, agg: ing ? 100 * ebit / ing : null, n, cen, ing };
+  });
+  return { st, mayor, amb, base };
+}
+const pp = (v) => (v == null ? 'n.d.' : Math.abs(v) < 0.05 ? '0,0 pp' : sg(v, 1) + ' pp');
+const pc1 = (v) => (v == null ? 'n.d.' : fmt(v, 1) + ' %');
+const ceVb = (d) => (d == null || Math.abs(d) < 0.05 ? 'apenas cambia' : d > 0 ? 'sube' : 'baja');
+const sgn0 = (v) => (v == null ? 0 : v > 0.05 ? 1 : v < -0.05 ? -1 : 0);
+const ceUd = (v) => (v == null || isNaN(v) || Math.abs(v) < 0.05 ? '' : v < 0 ? 'dn' : 'up');
+function strip(host, R, ys, onMed) {
+  if (host._ro) host._ro.disconnect();
+  host.innerHTML = '<svg role="img" aria-label="Distribución de los márgenes EBIT de cada año"></svg>';
+  const s = host.firstChild;
+  const draw = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+    const small = W < 560, LO = -40, HI = 60, L = small ? 44 : 56, Rr = 14, T = 18, B = 30;
+    const X = (v) => L + (Math.max(LO, Math.min(HI, v)) - LO) / (HI - LO) * (W - L - Rr);
+    const rowH = (H - T - B) / 2, Yc = (i) => T + rowH * (i + 0.5);
+    const maxIng = Math.max(...R.st.flatMap((q) => q.mg.map((x) => val(x.f, R.st.indexOf(q)).ing)), 1);
+    let g = '', mk = '';
+    for (let v = LO; v <= HI; v += 10) if (!small || v % 20 === 0 || v === HI) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="var(--line)"${v === 0 ? ' stroke-width="1.6" stroke="var(--muted)"' : ''}/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${v === LO ? '≤' : v === HI ? '≥' : ''}${v}</text>`;
+    R.st.forEach((q, i) => {
+      const yc = Yc(i), col = cssv(i ? '--s1' : '--s0');
+      g += `<text x="${L - 8}" y="${yc + 4}" text-anchor="end" font-size="13" fill="var(--ink)" font-family="var(--f-mono)">${esc(ys[i])}</text>`;
+      // Puntos: tamaño según los ingresos; ligera dispersión vertical estable por empresa para que no se tapen
+      q.mg.forEach((x) => {
+        const r = 2.5 + 11 * Math.sqrt(val(x.f, i).ing / maxIng), h = [...x.f.lei].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997;
+        const out = x.m < LO || x.m > HI;
+        g += `<circle data-lei="${esc(x.f.lei)}" data-i="${i}" cx="${X(x.m).toFixed(1)}" cy="${(yc + (h - 0.5) * rowH * 0.55).toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="${out ? 2 : 1}"${out ? ' stroke-dasharray="2 2"' : ''}/>`;
+      });
+      if (q.md != null) mk += `<g class="ce-med" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="Mediana ${esc(ys[i])}: ver qué empresas la determinan"><line x1="${X(q.md)}" x2="${X(q.md)}" y1="${yc - rowH * 0.42}" y2="${yc + rowH * 0.42}" stroke="var(--accent)" stroke-width="3"/><rect x="${X(q.md) - 8}" y="${yc - rowH * 0.45}" width="16" height="${rowH * 0.9}" fill="transparent"/><text x="${X(q.md) + 5}" y="${yc - rowH * 0.42 + 2}" font-size="12" fill="var(--accent)">mediana ${esc(fmt(q.md, 1))}</text></g>`;
+      if (q.agg != null) mk += `<path d="M${X(q.agg)} ${yc + rowH * 0.3} l6 6 l-6 6 l-6 -6 z" fill="${cssv('--s5')}" stroke="var(--bg)"/><text x="${X(q.agg) + 8}" y="${yc + rowH * 0.3 + 10}" font-size="12" fill="var(--s5)">conjunto ${esc(fmt(q.agg, 1))}</text>`;
+    });
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = g + mk;
+    s.querySelectorAll('circle[data-lei]').forEach((c) => {
+      const i = +c.dataset.i, x = R.st[i].mg.find((z) => z.f.lei === c.dataset.lei);
+      c.addEventListener('mousemove', (ev) => showTip(`<div class="ctt-t">${esc(x.f.n)}</div><div class="ctt-r"><span>Margen EBIT ${esc(ys[i])}</span><b>${esc(fmt(x.m, 1))} %</b></div><div class="ctt-r"><span>Ingresos</span><b>${esc(fmt(val(x.f, i).ing, 1))}</b></div><div class="ctt-f">Millones de EUR · ${esc(x.f.secn)}</div>`, ev));
+      c.addEventListener('mouseleave', hideTip);
+    });
+    s.querySelectorAll('g.ce-med').forEach((m) => { m.addEventListener('click', () => { hideTip(); onMed(); }); m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onMed(); } }); });
+  };
+  host._ro = new ResizeObserver(draw); host._ro.observe(host); draw();
+}
+function ceMedHTML(C, R) {
+  const ys = C.anios, [a, b] = R.st;
+  const nm = (f) => esc(f.n);
+  const cen = (q) => q.cen.map((x) => `${nm(x.f)} (${esc(fmt(x.m, 1))} %)`).join(' y ');
+  const S0 = new Set(a.S), S1 = new Set(b.S);
+  const ent = b.mg.filter((x) => !S0.has(x.f)), sal = a.mg.filter((x) => !S1.has(x.f));
+  // Comparación con la otra muestra: cuánto cambia la mediana por la composición
+  const otra = ceCalc(C, CE.g, CE.mode === 'ambos' ? 'cada' : 'ambos');
+  const list = (L, i) => (L.length ? `<ul style="margin:4px 0 0;padding-left:18px">${L.map((x) => `<li>${nm(x.f)}: ${esc(fmt(x.m, 1))} % (${x.m >= R.st[i].md ? 'por encima' : 'por debajo'} de la mediana de ${esc(ys[i])})</li>`).join('')}</ul>` : ' ninguna.');
+  const fueraG = C.emp.filter((f) => enGrupo(f, CE.g) && !(f.y0 && f.y1)).length, fueraT = C.fuera.length;
+  return `<p class="h4" style="margin:0">La mediana: ${esc(fmt(a.md, 1))} % en ${esc(ys[0])} y ${esc(fmt(b.md, 1))} % en ${esc(ys[1])} (${esc(pp(b.md - a.md))})</p>`
+    + `<p style="margin:0">Empresa central en ${esc(ys[0])}: ${cen(a)}; en ${esc(ys[1])}: ${cen(b)}. ${a.n} empresas en ${esc(ys[0])} y ${b.n} en ${esc(ys[1])}.</p>`
+    + (CE.mode === 'cada'
+      ? `<p style="margin:0"><b>Entran</b> en ${esc(ys[1])} (sin cuentas comparables en ${esc(ys[0])}):${list(ent, 1)}</p><p style="margin:0"><b>Salen</b> (con cuentas en ${esc(ys[0])} y no en ${esc(ys[1])}):${list(sal, 0)}</p>`
+        + (!ent.length && !sal.length ? `<p style="margin:0">Son las mismas empresas los dos años: no hay efecto de composición.</p>`
+          : `<p style="margin:0">Con las mismas empresas, la mediana sería ${esc(fmt(otra.st[0].md, 1))} % y ${esc(fmt(otra.st[1].md, 1))} % (${esc(pp(otra.st[1].md - otra.st[0].md))}): la diferencia con la de arriba es efecto de la composición.</p>`)
+      : `<p style="margin:0">Nadie entra ni sale: son las mismas ${a.n} empresas los dos años. Con las de cada año serían ${otra.st[0].n} y ${otra.st[1].n} y la mediana pasaría de ${esc(fmt(otra.st[0].md, 1))} % a ${esc(fmt(otra.st[1].md, 1))} % (${esc(pp(otra.st[1].md - otra.st[0].md))}).</p>`)
+    + `<p style="margin:0"><b>Quedan fuera</b> de la comparación ${fueraG} empresas del grupo con cuentas solo un año${CE.g === 'todas' ? ` y ${fueraT} empresas españolas con LEI que no cumplen el criterio ningún año (motivos al final del panel)` : ''}${R.mayor ? `; además, se ha quitado la mayor, ${nm(R.mayor)}` : ''}${CE.fil ? `; y ${C.emp.filter((f) => enGrupo(f, CE.g) && f.en_matriz).length} filiales de otra empresa de la muestra` : ''}.</p>`;
+}
+function renderCE() {
+  const C = CE.C; if (!C) return;
+  const ys = C.anios, grupos = ceGrupos(C);
+  if (!grupos.find((g) => g.k === CE.g)) CE.g = 'todas';
+  $('#ceGrp').innerHTML = grupos.map((g) => `<option value="${esc(g.k)}">${esc(g.n)}</option>`).join(''); $('#ceGrp').value = CE.g;
+  document.querySelectorAll('#ceMode .btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === CE.mode)));
+  $('#ceMayor').setAttribute('aria-pressed', String(CE.mayor)); $('#ceFil').setAttribute('aria-pressed', String(CE.fil)); $('#ceReexp').setAttribute('aria-pressed', String(CE.reexp));
+  $('#ceReexp').textContent = `${ys[0]} reexpresado`;
+  $('#ceIntro').textContent = `Empresas de España con LEI y cuentas consolidadas en GEI presentadas en EUR, con cierre a 31 de diciembre, ingresos positivos y resultado de explotación (EBIT): ${C.n[ys[0]]} en ${ys[0]}, ${C.n[ys[1]]} en ${ys[1]} y ${C.n.ambos} los dos años. Margen EBIT = EBIT / ingresos. La mediana es la empresa central; el margen conjunto suma el EBIT y los ingresos de todas (lo dominan las mayores).`;
+  const R = ceCalc(C, CE.g), [a, b] = R.st, gn = grupos.find((g) => g.k === CE.g).n;
+  const Rm = CE.mayor ? null : (() => { CE.mayor = true; const x = ceCalc(C, CE.g); CE.mayor = false; return x; })();
+  const dM = a.md != null && b.md != null ? b.md - a.md : null, dA = a.agg != null && b.agg != null ? b.agg - a.agg : null;
+  $('#ceRead').innerHTML = `<b>Lectura.</b> ${esc(gn)}, ${CE.mode === 'ambos' ? `las mismas ${a.n} empresas` : `${a.n} empresas en ${ys[0]} y ${b.n} en ${ys[1]}`}: la mediana del margen EBIT ${ceVb(dM)} de ${esc(pc1(a.md))} a ${esc(pc1(b.md))} (${esc(pp(dM))}) y el margen conjunto ${ceVb(dA)} de ${esc(pc1(a.agg))} a ${esc(pc1(b.agg))} (${esc(pp(dA))}).`
+    + (sgn0(dM) && sgn0(dA) && sgn0(dM) !== sgn0(dA) ? ' <span class="warn">Las dos medidas van en sentido contrario: la empresa típica y el conjunto ponderado por tamaño no cuentan la misma historia.</span>' : '')
+    + (Rm && Rm.mayor ? (() => { const d2 = Rm.st[1].agg - Rm.st[0].agg; return ` Sin la mayor (${esc(Rm.mayor.n)}), el conjunto ${ceVb(d2)}${Math.abs(d2) < 0.05 ? '' : ' ' + esc(pp(Math.abs(d2)).replace('+', ''))}${sgn0(d2) && sgn0(dA) && sgn0(d2) !== sgn0(dA) ? ' <span class="warn">y cambia de signo</span>' : ''}.`; })() : '');
+  const kp = (v, l) => `<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`;
+  $('#ceKpi').innerHTML = kp(`${pc1(a.md)} → ${pc1(b.md)}`, `mediana (${esc(pp(dM))})`) + kp(`${pc1(a.agg)} → ${pc1(b.agg)}`, `margen conjunto (${esc(pp(dA))})`) + kp(CE.mode === 'ambos' ? fmt(a.n, 0) : `${a.n} / ${b.n}`, 'empresas') + kp(fmt(R.st[1].mg.filter((x) => x.m < 0).length, 0), `con pérdidas de explotación en ${esc(ys[1])}`);
+  $('#ceFigT').textContent = `Margen EBIT de cada empresa en ${ys[0]} y ${ys[1]}: ${gn.toLowerCase()}`;
+  $('#ceFigU').innerHTML = 'Unidad: <b>% de los ingresos</b> · eje de −40 a 60 (las que quedan fuera, en el borde con trazo discontinuo) · tamaño del punto según los ingresos · pulsa la mediana';
+  strip($('#ceFig'), R, ys, () => { CE.med = !CE.med; renderCE(); });
+  $('#ceLeg').innerHTML = `<span><i style="background:var(--s0)"></i>${esc(ys[0])}</span><span><i style="background:var(--s1)"></i>${esc(ys[1])}</span><span><i style="background:var(--accent)"></i>Mediana</span><span><i style="background:var(--s5)"></i>Margen conjunto</span>`;
+  $('#ceMed').innerHTML = CE.med ? ceMedHTML(C, R) : '';
+  // Grupos: cambio de la mediana, del conjunto y del conjunto sin la mayor, con las mismas empresas
+  const fil0 = CE.mayor; CE.mayor = false;
+  const rows = grupos.map((g) => {
+    const r1 = ceCalc(C, g.k, 'ambos'); CE.mayor = true; const r2 = ceCalc(C, g.k, 'ambos'); CE.mayor = false;
+    const m = r1.st[1].md - r1.st[0].md, c = r1.st[1].agg - r1.st[0].agg, c2 = r2.st[0].n ? r2.st[1].agg - r2.st[0].agg : null;
+    const flip = [];
+    if (sgn0(m) && sgn0(c) && sgn0(m) !== sgn0(c)) flip.push('mediana y conjunto');
+    if (c2 != null && sgn0(c) && sgn0(c2) && sgn0(c) !== sgn0(c2)) flip.push('al quitar la mayor');
+    return { g, n: r1.st[0].n, m, c, c2, may: r2.mayor, flip };
+  });
+  CE.mayor = fil0;
+  $('#ceGrps').innerHTML = `<thead><tr><th>Grupo</th><th>Empresas</th><th>Mediana</th><th>Conjunto</th><th>Conjunto sin la mayor</th><th>Cambia de signo</th></tr></thead><tbody>${rows.map((r) => `<tr data-g="${esc(r.g.k)}" tabindex="0" aria-selected="${r.g.k === CE.g}"><td>${esc(r.g.n)}</td><td>${r.n}</td><td class="${ceUd(r.m)}">${esc(pp(r.m))}</td><td class="${ceUd(r.c)}">${esc(pp(r.c))}</td><td class="${ceUd(r.c2)}" title="${esc(r.may ? 'Sin ' + r.may.n : '')}">${esc(pp(r.c2))}</td><td style="font-family:var(--f-body)">${r.flip.length ? `<span class="warn">Sí: ${esc(r.flip.join('; '))}</span>` : 'No'}</td></tr>`).join('')}</tbody><caption>pp: puntos porcentuales. ${CE.fil ? 'Sin filiales de otra empresa de la muestra. ' : ''}${CE.reexp ? `${ys[0]} con las cifras reexpresadas del informe de ${ys[1]}. ` : ''}«Sin la mayor»: sin la empresa con más ingresos de cada grupo en ${ys[1]} (pasa el cursor para ver cuál).</caption>`;
+  // Empresas del grupo con sus marcas de actividad y perímetro
+  const L = C.emp.filter((f) => enGrupo(f, CE.g)).sort((x, y) => ((y.y1 || y.y0).ing - (x.y1 || x.y0).ing));
+  const mg = (f, i) => { const v = val(f, i); return v ? 100 * v.ebit / v.ing : null; };
+  const flags = (f) => [f.en_matriz && `<span class="flag w" title="Matriz según el informe: ${esc(f.en_matriz.segun)}">filial de ${esc(f.en_matriz.n)}</span>`,
+    f.reexp && `<span class="flag w" title="Informe de ${esc(ys[1])}: ingresos ${esc(fmt(f.reexp.ing, 1))} y EBIT ${esc(fmt(f.reexp.ebit, 1))} en ${esc(ys[0])}">${esc(ys[0])} reexpresado</span>`,
+    f.salto != null && Math.abs(f.salto) > 30 && `<span class="flag w">ingresos ${esc(sg(f.salto, 0))} %</span>`,
+    !(f.y0 && f.y1) && `<span class="flag">solo ${esc(f.y0 ? ys[0] : ys[1])}</span>`, f === R.mayor && '<span class="flag">la mayor (quitada)</span>'].filter(Boolean).join('');
+  $('#ceTabT').textContent = `Empresas del grupo (${L.length})`;
+  $('#ceTab').innerHTML = `<table class="mini"><thead><tr><th>Empresa</th><th>Actividad (clasificación GEI)</th><th>Ingresos ${esc(ys[0])}</th><th>Ingresos ${esc(ys[1])}</th><th>Margen ${esc(ys[0])}</th><th>Margen ${esc(ys[1])}</th><th>Cambio</th><th>Perímetro</th></tr></thead><tbody>${L.map((f) => { const m0 = mg(f, 0), m1 = mg(f, 1); return `<tr><td class="l"><a href="${esc(f.doc.visor)}" target="_blank" rel="noopener" style="color:var(--ink)" title="Abrir el informe ESEF ${esc(f.doc.id)}">${esc(f.n)}</a></td><td class="l" style="font-family:var(--f-body);white-space:normal;min-width:200px"><span title="${esc('Descripción del informe: ' + f.desc)}">${esc(f.sec)} · ${esc(f.act)}</span>${f.auto ? ' <span class="flag">automoción</span>' : ''}<br><small class="note">${esc(f.just)}</small></td><td>${esc(val(f, 0) ? fmt(val(f, 0).ing, 1) : 'n.d.')}</td><td>${esc(f.y1 ? fmt(f.y1.ing, 1) : 'n.d.')}</td><td class="${m0 < 0 ? 'dn' : ''}">${esc(pc1(m0))}</td><td class="${m1 < 0 ? 'dn' : ''}">${esc(pc1(m1))}</td><td class="${ceUd(m1 - m0)}">${esc(m0 != null && m1 != null ? pp(m1 - m0) : 'n.d.')}</td><td style="font-family:var(--f-body);white-space:normal">${flags(f) || '—'}</td></tr>`; }).join('')}</tbody></table>`;
+  $('#ceFueraS').textContent = `Empresas que quedan fuera (${C.fuera.length} sin cuentas comparables ningún año, ${C.emp.filter((f) => !(f.y0 && f.y1)).length} con cuentas solo un año)`;
+  $('#ceFueraTab').innerHTML = `<table class="mini"><thead><tr><th>Empresa</th><th>${esc(ys[0])}</th><th>${esc(ys[1])}</th></tr></thead><tbody>${C.emp.filter((f) => !(f.y0 && f.y1)).concat(C.fuera).map((f) => `<tr><td>${esc(f.n)}</td><td style="font-family:var(--f-body);white-space:normal">${esc(f.m[0] || 'elegible')}</td><td style="font-family:var(--f-body);white-space:normal">${esc(f.m[1] || 'elegible')}</td></tr>`).join('')}</tbody></table>`;
+  $('#ceNote').textContent = `Fuente: estados financieros consolidados de los informes ESEF (filings.xbrl.org) cargados en GEI; actividad, matriz y cifras reexpresadas, del informe de ${ys[1]} de cada empresa (o del de ${ys[0]} si no hay otro). La actividad (sección NACE y automoción) es una clasificación de GEI a partir de la descripción de la actividad del propio informe: pasa el cursor sobre ella para leerla. Marcas de perímetro: filial de otra empresa de la muestra (sus cifras ya están en las de la matriz y cuentan dos veces en el margen conjunto), ${ys[0]} reexpresado (las cifras comparativas del informe de ${ys[1]} no coinciden con las del informe de ${ys[0]}) e ingresos que cambian más de un 30 % (posible compra o venta de negocios). Cálculos del visor: márgenes, medianas, márgenes conjuntos y cambios.`;
+}
+
 // ---------- Comparar ----------
 const PRESETS = { big4: ['ESP', 'DEU', 'FRA', 'ITA', 'NLD'], g7: ['USA', 'JPN', 'DEU', 'GBR', 'FRA', 'ITA', 'CAN'], ccaa: ['ESP', 'ES61', 'ES51', 'ES30', 'ES52', 'ES11', 'ES21', 'ES41'], capitales: ['ES30', 'FR10', 'ITI4', 'DE30', 'NL32', 'PT1A', 'PL91', 'BE10'], sur: ['ESP', 'ITA', 'PRT', 'GRC'], brics: ['CHN', 'IND', 'BRA', 'MEX', 'IDN', 'TUR'] };
 function renderComparar() {
@@ -1312,6 +1476,7 @@ function renderEmpresas() {
   rows.sort((a, b) => { const x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return typeof x === 'string' ? dir * x.localeCompare(y, 'es') : dir * (x - y); });
   $('#emCount').textContent = `${fmt(rows.length, 0)} empresas` + (rows.length > 300 ? ' (se muestran 300)' : '');
   $('#emTab').innerHTML = rows.length ? empTable(rows.slice(0, 300)) : '<div class="empty">Ninguna empresa coincide con la búsqueda.</div>';
+  if (!CE.C) { $('#ceRead').innerHTML = loadingHTML('la comparación de empresas'); lazy('gei_comp.json').then((C) => { CE.C = C; renderCE(); }).catch((er) => { $('#ceRead').innerHTML = `<div class="empty">No se ha podido cargar la comparación (${esc(er.message)}).</div>`; }); }
 }
 
 // ---------- Datos ----------
@@ -1397,6 +1562,12 @@ function init() {
   const empOpen = (ev) => { const tr = ev.target.closest('tr[data-lei]'); if (!tr) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); openEmp(tr.dataset.lei); };
   ['#emTab', '#empTop'].forEach((s) => { $(s).addEventListener('click', empOpen); $(s).addEventListener('keydown', empOpen); });
   $('#empDlgX').addEventListener('click', () => $('#empDlg').close ? $('#empDlg').close() : $('#empDlg').removeAttribute('open'));
+  // Comparar empresas con cuentas los dos años
+  $('#ceGrp').addEventListener('change', (ev) => { CE.g = ev.target.value; renderCE(); });
+  $('#ceMode').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { CE.mode = b.dataset.k; renderCE(); } });
+  [['#ceMayor', 'mayor'], ['#ceFil', 'fil'], ['#ceReexp', 'reexp']].forEach(([id, k]) => $(id).addEventListener('click', () => { CE[k] = !CE[k]; renderCE(); }));
+  const cePick = (ev) => { if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; const t = ev.target.closest('tr[data-g]'); if (!t) return; ev.preventDefault(); CE.g = t.dataset.g; renderCE(); $('#cePanel').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  $('#ceGrps').addEventListener('click', cePick); $('#ceGrps').addEventListener('keydown', cePick);
   $('#empDlg').addEventListener('close', () => { if (location.hash.startsWith('#empresas/')) history.replaceState(null, '', '#empresas'); });
   // Ficha: país, tipo de cambio, enlace y fuente de cada paso
   $('#fiPais').addEventListener('change', (ev) => { FI.iso = ev.target.value; renderFicha(); });
