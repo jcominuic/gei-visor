@@ -88,6 +88,20 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .sizebar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .sizebar .sb{display:flex;height:18px;border-radius:5px;overflow:hidden;background:var(--soft)}
 .sizebar .sb i{display:block;height:100%}
+.fi{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:10px;padding:14px;margin:2px 0 8px}
+.fi #fiRead{margin:0;max-width:80ch}
+#fiSteps tr[data-k]{cursor:pointer}#fiSteps tr[data-k]:hover td,#fiSteps tr[aria-selected="true"] td{background:var(--soft)}
+#fiSteps td:nth-child(3){white-space:normal;text-align:left;font-family:var(--f-body);color:var(--muted);min-width:220px}
+#fiSteps .btn{min-height:32px;padding:3px 9px;font-size:13px}
+.fisrc{border-left:3px solid var(--accent);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:8px}
+.fisrc:empty{display:none}
+.fisrc .ref{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.fisrc .ref:first-of-type{border-top:0}
+.fisrc blockquote{margin:0;padding:6px 10px;background:var(--soft);border-radius:6px;font-size:14px}
+.fisrc img{width:100%;max-width:760px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.fisrc a{color:var(--accent)}
+#fiPaisTab tr[data-iso]{cursor:pointer}#fiPaisTab tr[data-iso]:hover td{background:var(--soft)}
+#fiPaisTab tr.ar td{font-weight:600}
 .emprow{cursor:pointer}.emprow:hover td{background:var(--soft)}
 dialog#empDlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
 dialog#empDlg::backdrop{background:rgba(0,0,0,.55)}
@@ -378,6 +392,24 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
 <dialog id="empDlg" aria-labelledby="empDlgT"><div class="dlg">
   <div class="ctrls" style="justify-content:space-between;align-items:flex-start"><div><h2 id="empDlgT" style="margin:0"></h2><p class="note" id="empDlgM"></p></div><button type="button" class="btn" id="empDlgX" aria-label="Cerrar la ficha">Cerrar</button></div>
   <div class="kpis" id="empDlgK" style="margin:10px 0"></div>
+  <div id="fiBox" class="fi" hidden>
+    <h3>Ingresos por país y qué explica el cambio</h3>
+    <div class="ctrls">
+      <div class="fld"><label for="fiPais">País</label><select id="fiPais"></select></div>
+      <div class="fld"><span class="lbl">Tipo de cambio</span><button type="button" class="btn" id="fiFx" aria-pressed="true">Incluir la estimación</button></div>
+      <div class="fld"><span class="lbl">Enlace</span><button type="button" class="btn" id="fiLink">Copiar enlace</button></div>
+    </div>
+    <p id="fiRead"></p>
+    <div class="kpis" id="fiKpi"></div>
+    <p class="h4" id="fiWfT" style="margin:6px 0 0"></p>
+    <p class="unit" id="fiWfU"></p>
+    <div class="fig" id="fiWf" style="height:300px;min-height:300px"></div>
+    <div class="legend" id="fiWfLeg"></div>
+    <div class="scroll"><table class="mini" id="fiSteps"></table></div>
+    <div id="fiSrc" class="fisrc" aria-live="polite"></div>
+    <details id="fiPaises"><summary>Todos los países de la nota (millones de EUR)</summary><div class="scroll" id="fiPaisTab"></div></details>
+    <p class="note" id="fiNote"></p>
+  </div>
   <h3>Evolución</h3><p class="unit" id="empDlgU"></p><div class="fig" id="empDlgFig" style="height:260px;min-height:260px"></div><div class="legend" id="empDlgLeg"></div>
   <h3 style="margin-top:14px">Todos los ejercicios</h3><div class="scroll" id="empDlgTab"></div>
   <p class="note" style="margin-top:8px">Estados financieros consolidados (ESEF en la UE; DFP de la CVM en Brasil), en millones de la moneda de presentación, sin convertir. Margen EBIT = EBIT / ingresos (cálculo del visor). n.d.: la empresa no publica el dato o GEI no lo ha identificado en su informe.</p>
@@ -1064,9 +1096,17 @@ function renderSbs(id, e) {
 }
 
 // Ficha de empresa con todos sus ejercicios
-function openEmp(lei) {
+function openEmp(lei, iso) {
   const r0 = D.emp.find((r) => r[12] === lei); if (!r0) return;
   const dlg = $('#empDlg');
+  $('#fiBox').hidden = true;
+  if ($('#v-empresas') && !$('#v-empresas').hidden) history.replaceState(null, '', `#empresas/${lei}${iso ? '/' + iso : ''}`);
+  lazy('gei_fichas.json').then((G) => {
+    const F = G[lei]; if (!F) return;
+    if (FI.lei !== lei) { FI.k = 'pais'; FI.iso = null; }
+    FI.lei = lei; FI.F = F; FI.iso = iso || FI.iso || F.pais;
+    $('#fiBox').hidden = false; renderFicha();
+  }).catch(() => {});
   $('#empDlgT').textContent = r0[0];
   $('#empDlgM').textContent = `${name(r0[1])} · LEI ${lei}` + (r0[2] ? ` · NACE ${r0[2]}` : '') + (r0[3] ? ` · ${r0[3]}` : '');
   $('#empDlgK').innerHTML = ''; $('#empDlgFig').innerHTML = loadingHTML('la historia de la empresa'); $('#empDlgTab').innerHTML = ''; $('#empDlgLeg').innerHTML = '';
@@ -1086,6 +1126,124 @@ function openEmp(lei) {
     const cell = (k, i) => { const val = k === 'mg' ? mg_(i) : at(k, i); return `<td class="mono${val < 0 ? ' dn' : ''}">${esc(val == null ? 'n.d.' : fmt(val, k === 'mg' ? 1 : Math.abs(val) >= 100 ? 0 : 1))}</td>`; };
     $('#empDlgTab').innerHTML = `<table><thead><tr><th class="l">Cierre</th>${C.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${[...ys.keys()].reverse().map((i) => `<tr><td class="l mono">${esc(ys[i])}</td>${C.map(([k]) => cell(k, i)).join('')}</tr>`).join('')}</tbody></table>`;
   }).catch((er) => { $('#empDlgFig').innerHTML = `<div class="empty">No se ha podido cargar la historia (${esc(er.message)}).</div>`; });
+}
+
+// ---------- Ficha de empresa: ingresos por país y cascada del cambio (gei_fichas.json, scripts/build_ficha_esef.py) ----------
+const FI = { lei: null, F: null, iso: null, fx: true, k: 'pais' };
+const sg = (v, d = 1) => (v > 0 ? '+' : '') + fmt(v, d);
+function fiCalc(F, iso, fxOn) {
+  const ys = F.anios, T = F.total, todos = F.areas.flatMap((a) => a.p.map((p) => ({ ...p, area: a.n })));
+  const P = todos.find((p) => p.iso === iso) || todos[0];
+  const dP = P.v[1] - P.v[0], dT = T[1] - T[0], dR = dT - dP;
+  const steps = [{ k: 'ini', n: `Ingresos ${ys[0]}`, t: 'tot', v: T[0], refs: ['geo'], como: `Total de la nota 26 a). Coincide con el importe neto de la cifra de negocios que GEI ya tenía de la cuenta de resultados (${F.gei[0]}).` }];
+  steps.push({ k: 'pais', n: P.n, iso: P.iso, t: 'd', v: dP, refs: [F.refs['geo:' + P.iso] ? 'geo:' + P.iso : 'geo'], como: `Ingresos atribuidos a ${P.n} en la nota 26 a): ${fmt(P.v[1], 3)} en ${ys[1]} menos ${fmt(P.v[0], 3)} en ${ys[0]}.` });
+  const nd = []; let rest = dR;
+  F.adq.forEach((q) => {
+    if (q.pais === P.iso) nd.push({ k: 'adq', n: `Adquisición de ${q.n}`, v: q.v, motivo: `está dentro de ${P.n} (domicilio de la sociedad adquirida): ya cuenta en el paso de ${P.n}, no se suma aparte`, refs: [q.ref, q.ref_pais] });
+    else { steps.push({ k: 'adq', n: 'Adquisición', t: 'd', v: q.v, refs: [q.ref, q.ref_pais], como: `Ventas que aportó ${q.n} desde su incorporación (${q.fecha}) hasta el cierre; en ${ys[0]} no estaba en el grupo. Sociedad domiciliada en ${name(q.pais)}, fuera de ${P.n}.` }); rest -= q.v; }
+  });
+  const fxOk = P.div === F.div, X = F.fx;
+  if (fxOn && fxOk) { steps.push({ k: 'fx', n: 'Tipo de cambio', t: 'est', v: X.v, lo: X.min, hi: X.max, refs: ['fx'], como: `Estimación: ${fmt(T[1], 3)} − ${fmt(T[0], 3)} × (1 ${X.g_cte < 0 ? '−' : '+'} ${fmt(Math.abs(X.g_cte), 1)} %). El informe de gestión da el crecimiento a tipo de cambio constante redondeado a un decimal (± 0,05 puntos): de ahí el intervalo de ${fmt(X.min, 1)} a ${fmt(X.max, 1)}. ${P.n} factura en ${F.div}, así que el efecto es todo del resto del grupo.` }); rest -= X.v; }
+  else if (fxOn) nd.push({ k: 'fx', n: 'Tipo de cambio', v: null, motivo: `${P.n} factura en ${P.div || 'otra moneda'}: el efecto estimado del grupo incluye a ${P.n} y las cuentas no lo separan por país, así que no es aditivo`, refs: ['fx'] });
+  F.ventas.forEach((q, i) => nd.push({ k: 'venta' + i, n: `Venta de ${q.n} (${q.anio})`, v: q.v, motivo: q.motivo, refs: [q.ref, q.ref2].filter(Boolean) }));
+  const fxIn = steps.some((x) => x.k === 'fx');
+  steps.push({ k: 'resto', n: 'Sin explicar', t: 'rest', v: rest, lo: fxIn ? rest - (X.max - X.v) : null, hi: fxIn ? rest + (X.v - X.min) : null, refs: [],
+    como: `Cambio del resto del grupo (${fmt(dR, 3)}) menos los pasos que las cuentas permiten cuantificar. Recoge la evolución de los demás países${fxIn ? ' a tipo de cambio constante' : ', el efecto del tipo de cambio'} y lo que las cuentas no publican (precios, volúmenes, ventas de sociedades sin importe).` });
+  steps.push({ k: 'fin', n: `Ingresos ${ys[1]}`, t: 'tot', v: T[1], refs: ['geo'], como: `Total de la nota 26 a). Coincide con la cuenta de resultados (${F.gei[1]}).` });
+  return { P, dP, dT, dR, steps, nd, fxIn };
+}
+function waterfall(host, steps, onPick) {
+  if (host._ro) host._ro.disconnect();
+  host.innerHTML = '<svg role="img" aria-label="Cascada de la variación de los ingresos"></svg>';
+  const s = host.firstChild;
+  const draw = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+    const small = W < 560;
+    let cum = 0;
+    const bars = steps.map((x) => { let a, b; if (x.t === 'tot') { a = null; b = x.v; cum = x.v; } else { a = cum; b = cum + x.v; cum = b; } return { ...x, a, b }; });
+    const vals = bars.flatMap((b) => (b.t === 'tot' ? [b.b] : [b.a, b.b].concat(b.t === 'est' ? [b.a + b.lo, b.a + b.hi] : [])));
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1, st = niceStep(span / 4);
+    const y0 = Math.floor((lo - span * 0.3) / st) * st, y1 = Math.ceil((hi + span * 0.15) / st) * st;
+    let mxl = 0; for (let v = y0; v <= y1 + 1e-9; v += st) mxl = Math.max(mxl, fmt(v, 0).length);
+    const L = Math.round(mxl * 7.4 + 14), R = 8, T = 22, B = small ? 40 : 34;
+    const n = bars.length, bw = (W - L - R) / n, w = Math.min(64, bw * 0.62);
+    const Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B), Xc = (i) => L + bw * (i + 0.5);
+    const C = { tot: cssv('--bench'), pos: cssv('--pos'), neg: cssv('--neg'), rest: cssv('--muted'), acc: cssv('--accent') };
+    let g = `<defs>${['pos', 'neg', 'rest'].map((k) => `<pattern id="hz-${k}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${C[k]}" opacity=".18"/><line x1="0" y1="0" x2="0" y2="6" stroke="${C[k]}" stroke-width="2.4"/></pattern>`).join('')}</defs>`;
+    for (let v = y0; v <= y1 + 1e-9; v += st) { const yy = Y(v).toFixed(1); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L - 6}" y="${+yy + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${esc(fmt(v, 0))}</text>`; }
+    // Corte del eje: el eje no empieza en cero
+    const yb = H - B; g += `<path d="M${L - 5} ${yb - 3} l10 -4 M${L - 5} ${yb + 3} l10 -4" stroke="var(--muted)" stroke-width="1.5"/>`;
+    bars.forEach((b, i) => {
+      const x = Xc(i) - w / 2, top = b.t === 'tot' ? Y(b.b) : Y(Math.max(b.a, b.b)), bot = b.t === 'tot' ? yb : Y(Math.min(b.a, b.b));
+      const hgt = Math.max(1.5, bot - top), up = b.t !== 'tot' && b.v >= 0;
+      const kc = b.t === 'tot' ? 'tot' : b.t === 'rest' ? 'rest' : up ? 'pos' : 'neg';
+      const fill = b.t === 'tot' ? C.tot : (b.t === 'est' || b.t === 'rest') ? `url(#hz-${kc})` : C[kc];
+      const selx = b.k === FI.k;
+      g += `<rect data-k="${esc(b.k)}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}" fill="${fill}" stroke="${selx ? C.acc : b.t === 'tot' ? 'none' : C[kc]}" stroke-width="${selx ? 2.5 : 1}" ${b.t === 'rest' ? 'stroke-dasharray="4 3"' : ''} rx="2" style="cursor:pointer"/>`;
+      if (b.t === 'est') { const ya = Y(b.a + b.lo), yz = Y(b.a + b.hi), xm = Xc(i); g += `<path d="M${xm} ${ya} V${yz} M${xm - 6} ${ya} h12 M${xm - 6} ${yz} h12" stroke="var(--ink)" stroke-width="1.3" pointer-events="none"/>`; }
+      if (i < n - 1) { const nb = bars[i + 1], yv = Y(b.b); g += `<line x1="${(x + w).toFixed(1)}" x2="${(Xc(i + 1) - w / 2).toFixed(1)}" y1="${yv}" y2="${yv}" stroke="var(--muted)" stroke-dasharray="2 2"/>`; }
+      const lab = b.t === 'tot' ? fmt(b.v, small ? 0 : 1) : sg(b.v, small ? 0 : 1) + (b.t === 'est' || (b.t === 'rest' && b.lo != null) ? '' : '');
+      const ly = b.t === 'tot' || up ? top - 6 : bot + 14;
+      g += `<text x="${Xc(i)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="${small ? 11 : 12.5}" font-family="var(--f-mono)" fill="var(--ink)" pointer-events="none">${b.t === 'est' || (b.t === 'rest' && b.lo != null) ? '≈' : ''}${esc(lab)}</text>`;
+      // Con poco espacio, nombres cortos en dos líneas (el total por su año, el país por su código ISO)
+      const nm = bw >= 92 ? b.n : b.t === 'tot' ? b.n.replace('Ingresos ', 'Ingr. ') : b.k === 'pais' ? (b.iso || b.n) : ({ adq: 'Adqui- sición', fx: 'Tipo cambio', resto: 'Sin explicar' })[b.k] || b.n;
+      const lim = bw >= 92 ? 14 : 6, words = nm.split(' '), l1 = [], l2 = []; words.forEach((wd) => ((l1.join(' ') + ' ' + wd).trim().length <= lim && !l2.length ? l1 : l2).push(wd));
+      g += `<text x="${Xc(i)}" y="${yb + 15}" text-anchor="middle" font-size="${small ? 10.5 : 12}" fill="var(--muted)" pointer-events="none">${esc(l1.join(' '))}</text>`;
+      if (l2.length) g += `<text x="${Xc(i)}" y="${yb + 28}" text-anchor="middle" font-size="${small ? 10.5 : 12}" fill="var(--muted)" pointer-events="none">${esc(l2.join(' ').slice(0, bw >= 92 ? 18 : 9))}</text>`;
+    });
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = g;
+    s.querySelectorAll('rect[data-k]').forEach((r) => {
+      const b = bars.find((q) => q.k === r.dataset.k);
+      r.addEventListener('mousemove', (ev) => showTip(`<div class="ctt-t">${esc(b.n)}</div><div class="ctt-r"><span>${b.t === 'tot' ? 'Total' : 'Cambio'}</span><b>${esc(b.t === 'tot' ? fmt(b.v, 3) : sg(b.v, 3))}</b></div>${b.lo != null ? `<div class="ctt-r"><span>Intervalo</span><b>${esc(fmt(b.lo, 1))} a ${esc(fmt(b.hi, 1))}</b></div>` : ''}<div class="ctt-f">Millones de EUR · pulsa para ver de dónde sale</div>`, ev));
+      r.addEventListener('mouseleave', hideTip);
+      r.addEventListener('click', () => { hideTip(); onPick(b.k); });
+    });
+  };
+  host._ro = new ResizeObserver(draw); host._ro.observe(host); draw();
+}
+function fiRefHTML(F, k) {
+  const r = F.refs[k]; if (!r) return '';
+  return `<div class="ref"><b>${esc(r.nota)}</b><span class="note">Página ${esc(r.pi ?? 'n.d.')} de las cuentas · página ${esc(r.pe)} de ${esc(F.doc.paginas)} del informe ESEF</span><blockquote>${esc(r.cita)}</blockquote>`
+    + `<img loading="lazy" src="${esc(r.img)}" alt="Página ${esc(r.pi)} del informe de ${esc(F.n)} (${esc(r.nota)}), con la línea citada resaltada">`
+    + `<a href="${esc(F.doc.visor)}" target="_blank" rel="noopener">Abrir el informe completo en filings.xbrl.org (ir a la página ${esc(r.pe)} del visor ESEF)</a></div>`;
+}
+function fiShow(F, it) {
+  const box = $('#fiSrc'); if (!it) { box.innerHTML = ''; return; }
+  const val = it.t === 'tot' ? fmt(it.v, 3) : it.v == null ? 'n.d.' : sg(it.v, 3);
+  box.innerHTML = `<p class="h4" style="margin:0">${esc(it.n)}: ${esc(val)} millones de ${esc(F.div)}${it.lo != null ? ` (entre ${esc(fmt(it.lo, 1))} y ${esc(fmt(it.hi, 1))})` : ''}</p><p style="margin:0">${esc(it.como || it.motivo)}</p>`
+    + (it.refs.length ? it.refs.map((k) => fiRefHTML(F, k)).join('') : '<p class="note" style="margin:0">Es un resto: no tiene página propia. Sale de las cifras de los demás pasos, cada uno con su página.</p>');
+}
+function renderFicha() {
+  const F = FI.F; if (!F) return;
+  const Q = fiCalc(F, FI.iso, FI.fx), ys = F.anios, P = Q.P; FI.iso = P.iso;
+  const pc = (a, b) => (a ? 100 * (b / a - 1) : null);
+  const gP = pc(P.v[0], P.v[1]), gT = pc(F.total[0], F.total[1]), gR = pc(F.total[0] - P.v[0], F.total[1] - P.v[1]);
+  const w0 = 100 * P.v[0] / F.total[0], w1 = 100 * P.v[1] / F.total[1];
+  $('#fiPais').innerHTML = F.areas.map((a) => `<optgroup label="${esc(a.n)}">${a.p.map((p) => `<option value="${esc(p.iso)}">${esc(p.n)}</option>`).join('')}</optgroup>`).join(''); $('#fiPais').value = P.iso;
+  $('#fiFx').setAttribute('aria-pressed', String(FI.fx));
+  const adqIn = Q.steps.find((x) => x.k === 'adq'), fxS = Q.steps.find((x) => x.k === 'fx'), rs = Q.steps.find((x) => x.k === 'resto');
+  $('#fiRead').innerHTML = `<b>Lectura.</b> Los ingresos que ${esc(F.n.split(',')[0])} atribuye a ${esc(P.n)} ${gP >= 0 ? 'crecen' : 'caen'} un ${esc(fmt(Math.abs(gP), 1))} % (${esc(sg(Q.dP, 1))} millones de ${esc(F.div)}), mientras los del grupo ${gT >= 0 ? 'crecen' : 'caen'} un ${esc(fmt(Math.abs(gT), 1))} % (${esc(sg(Q.dT, 1))}); sin ${esc(P.n)}, el resto del grupo ${gR >= 0 ? 'crece' : 'cae'} un ${esc(fmt(Math.abs(gR), 1))} % (${esc(sg(Q.dR, 1))}). `
+    + `Del cambio del resto, ${[fxS && `el tipo de cambio explica unos ${esc(fmt(fxS.v, 0))} (estimación entre ${esc(fmt(fxS.lo, 0))} y ${esc(fmt(fxS.hi, 0))})`, adqIn && `la adquisición de ${esc(F.adq[0].n)} suma ${esc(sg(adqIn.v, 1))}`].filter(Boolean).join(' y ') || 'las cuentas no permiten cuantificar ningún paso aditivo'}; quedan ${rs.lo != null ? 'unos ' : ''}${esc(fmt(rs.v, 0))} sin explicar.`;
+  const kp = (v, l) => `<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`;
+  $('#fiKpi').innerHTML = kp(sg(gP, 1) + ' %', `${esc(P.n)}, ${esc(ys[0])}–${esc(ys[1])}`) + kp(sg(gT, 1) + ' %', 'grupo') + kp(sg(gR, 1) + ' %', `resto del grupo (sin ${esc(P.n)})`) + kp(`${fmt(w0, 1)} → ${fmt(w1, 1)} %`, `peso de ${esc(P.n)} en los ingresos`);
+  $('#fiWfT').textContent = `De ${fmt(F.total[0], 1)} a ${fmt(F.total[1], 1)} millones: ${P.n} ${Q.dP >= 0 ? 'suma' : 'resta'} ${fmt(Math.abs(Q.dP), 1)} y el resto del grupo ${Q.dR >= 0 ? 'suma' : 'resta'} ${fmt(Math.abs(Q.dR), 1)}`;
+  $('#fiWfU').innerHTML = `Unidad: <b>millones de ${esc(F.div)}</b> · el eje vertical no empieza en cero, para que se vean los pasos · pulsa una barra o una fila para ver la página de las cuentas`;
+  const all = Q.steps.concat(Q.nd);
+  if (!all.find((x) => x.k === FI.k)) FI.k = 'pais';
+  const pick = (k) => { FI.k = k; renderFicha(); };
+  waterfall($('#fiWf'), Q.steps, pick);
+  $('#fiWfLeg').innerHTML = `<span><i style="background:var(--bench)"></i>Total</span><span><i style="background:var(--pos)"></i>Suma</span><span><i style="background:var(--neg)"></i>Resta</span>${Q.fxIn ? '<span><i style="background:repeating-linear-gradient(45deg,var(--neg) 0 2px,transparent 2px 5px)"></i>Estimación (con su intervalo)</span>' : ''}<span><i style="background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px)"></i>Sin explicar</span>`;
+  const sum = Q.steps.filter((x) => x.t !== 'tot').reduce((a, x) => a + x.v, 0) + F.total[0];
+  const btn = (x) => (x.refs.length ? x.refs.filter((k) => F.refs[k]).map((k) => `<button type="button" class="btn" data-k="${esc(x.k)}">pág. ${esc(F.refs[k].pi)}</button>`).join(' ') : '<span class="note">cálculo</span>');
+  const row = (x, nd) => `<tr data-k="${esc(x.k)}" tabindex="0" aria-selected="${x.k === FI.k}"><td>${esc(x.n)}</td><td class="${x.v < 0 ? 'dn' : ''}">${x.v == null ? 'n.d.' : esc((x.t === 'tot' ? fmt(x.v, 3) : sg(x.v, 3)) + (x.lo != null ? ` (${fmt(x.lo, 1)} a ${fmt(x.hi, 1)})` : ''))}</td><td>${esc(nd ? 'No entra: ' + x.motivo : x.t === 'tot' ? 'Total de la nota 26 a)' : x.k === 'resto' ? 'Resto: cambio del resto del grupo menos los pasos cuantificados' : x.k === 'fx' ? 'Estimación del informe de gestión' : 'Dato de las cuentas')}</td><td>${btn(x)}</td></tr>`;
+  $('#fiSteps').innerHTML = `<thead><tr><th>Paso</th><th>Millones de ${esc(F.div)}</th><th>Cómo se obtiene</th><th>Fuente</th></tr></thead><tbody>${Q.steps.map((x) => row(x, false)).join('')}</tbody>`
+    + (Q.nd.length ? `<tbody><tr><th colspan="4" style="text-align:left;padding-top:12px">Fuera de la cascada (no aditivo o sin importe en las cuentas)</th></tr>${Q.nd.map((x) => row(x, true)).join('')}</tbody>` : '')
+    + `<caption>${Math.abs(sum - F.total[1]) < 5e-4 ? `<span class="okc">✓</span> Los pasos suman el total de ${esc(ys[1])} (${esc(fmt(F.total[1], 3))}).` : `<span class="warn">Los pasos no suman el total de ${esc(ys[1])}.</span>`}</caption>`;
+  fiShow(F, all.find((x) => x.k === FI.k));
+  $('#fiPaisTab').innerHTML = `<table class="mini"><thead><tr><th>País</th><th>${esc(ys[0])}</th><th>${esc(ys[1])}</th><th>Cambio</th><th>%</th></tr></thead><tbody>${F.areas.map((a) => `<tr class="ar"><td>${esc(a.n)}</td><td>${esc(fmt(a.v[0], 1))}</td><td>${esc(fmt(a.v[1], 1))}</td><td>${esc(sg(a.v[1] - a.v[0], 1))}</td><td>${esc(sg(pc(a.v[0], a.v[1]), 1))}</td></tr>`
+    + a.p.map((p) => `<tr data-iso="${esc(p.iso)}" tabindex="0"${p.iso === P.iso ? ' aria-selected="true" style="outline:1px solid var(--accent)"' : ''}><td>&nbsp;&nbsp;${esc(p.n)}</td><td>${esc(fmt(p.v[0], 1))}</td><td>${esc(fmt(p.v[1], 1))}</td><td class="${p.v[1] < p.v[0] ? 'dn' : 'up'}">${esc(sg(p.v[1] - p.v[0], 1))}</td><td>${esc(p.v[0] ? sg(pc(p.v[0], p.v[1]), 1) : 'n.d.')}</td></tr>`).join('')).join('')}<tr class="ar"><td>Total</td><td>${esc(fmt(F.total[0], 1))}</td><td>${esc(fmt(F.total[1], 1))}</td><td>${esc(sg(Q.dT, 1))}</td><td>${esc(sg(gT, 1))}</td></tr></tbody></table>`;
+  $('#fiNote').innerHTML = `Fuente: ${esc(F.doc.t)} de ${esc(F.n)}, informe ESEF depositado en filings.xbrl.org (${esc(F.doc.id)}, publicado el ${esc(F.doc.publicado)}; extraído el ${esc(F.extraido)}): nota 26 a), nota 3, nota 2.b y anexo I de las cuentas, y apartado 1.3 del informe de gestión. Las cuentas están en miles de euros; aquí, millones con tres decimales. La nota no dice si el país es el del cliente o el de la sociedad que factura. Contraste del tipo de cambio: las cinco regiones del informe de gestión suman ${esc(fmt(F.fx.suma_regiones, 1))} (también con porcentajes redondeados). Cálculos del visor: cambios, porcentajes, peso y resto sin explicar.`;
+  if (location.hash.startsWith('#empresas/')) history.replaceState(null, '', `#empresas/${FI.lei}/${P.iso}`);
 }
 
 // ---------- Comparar ----------
@@ -1185,6 +1343,8 @@ function route() {
   document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href').split('/')[0] === '#' + v ? 'page' : 'false'));
   $('#tabPais').setAttribute('href', '#pais/' + state.ent);
   hideTip(); VIEWS[v]();
+  // Ficha de una empresa en la dirección: #empresas/LEI[/ISO3] (p. ej. #empresas/95980020140005484363/DEU)
+  if (v === 'empresas' && /^[0-9A-Z]{20}$/.test(ent || '')) openEmp(ent, /^[A-Z]{3}$/.test(rest[0] || '') ? rest[0] : null);
 }
 // Enlace que se puede copiar y compartir: la radiografía abierta queda en la dirección (#pais/ESP)
 const bilHash = () => (BIL_LINK && state.socP ? `/${state.socP}/${state.bilY0}-${state.bilY1}${state.comF === 'm' ? '/imp' : ''}${state.bilCap ? '/' + state.bilCap : ''}` : '');
@@ -1237,6 +1397,27 @@ function init() {
   const empOpen = (ev) => { const tr = ev.target.closest('tr[data-lei]'); if (!tr) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); openEmp(tr.dataset.lei); };
   ['#emTab', '#empTop'].forEach((s) => { $(s).addEventListener('click', empOpen); $(s).addEventListener('keydown', empOpen); });
   $('#empDlgX').addEventListener('click', () => $('#empDlg').close ? $('#empDlg').close() : $('#empDlg').removeAttribute('open'));
+  $('#empDlg').addEventListener('close', () => { if (location.hash.startsWith('#empresas/')) history.replaceState(null, '', '#empresas'); });
+  // Ficha: país, tipo de cambio, enlace y fuente de cada paso
+  $('#fiPais').addEventListener('change', (ev) => { FI.iso = ev.target.value; renderFicha(); });
+  $('#fiFx').addEventListener('click', () => { FI.fx = !FI.fx; renderFicha(); });
+  $('#fiLink').addEventListener('click', () => {
+    const u = location.href.split('#')[0] + `#empresas/${FI.lei}/${FI.iso}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $('#fiLink').textContent = 'Enlace copiado'; }, () => { $('#fiLink').textContent = u; });
+    setTimeout(() => { $('#fiLink').textContent = 'Copiar enlace'; }, 2500);
+  });
+  const fiPick = (ev) => {
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    const t = ev.target.closest('[data-k]'); if (!t) return; ev.preventDefault();
+    FI.k = t.dataset.k; renderFicha(); $('#fiSrc').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  $('#fiSteps').addEventListener('click', fiPick); $('#fiSteps').addEventListener('keydown', fiPick);
+  const fiPaisPick = (ev) => {
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    const t = ev.target.closest('tr[data-iso]'); if (!t) return; ev.preventDefault();
+    FI.iso = t.dataset.iso; FI.k = 'pais'; renderFicha(); $('#fiBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  $('#fiPaisTab').addEventListener('click', fiPaisPick); $('#fiPaisTab').addEventListener('keydown', fiPaisPick);
   $('#empDlg').addEventListener('click', (ev) => { if (ev.target === $('#empDlg')) $('#empDlg').close(); });
   // Buscador de economías: nombre (con o sin acentos) o código
   const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
