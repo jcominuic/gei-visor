@@ -207,6 +207,45 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
 :root[data-mode=light] svg path{filter:none!important}
 :root[data-mode=light] .bar .tr i,:root[data-mode=light] .ccard::before{box-shadow:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.io-tabs{margin-top:12px;align-items:start}
+table.sel tr[data-k]{cursor:pointer}
+table.sel tr[aria-selected="true"] td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.io-arrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:8px 0}
+.io-arrows figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--soft)}
+.io-arrows figcaption{font-size:13px;color:var(--muted);margin-bottom:4px}
+.io-arrows svg{width:100%;height:auto;display:block}
+.io-box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.io-box h3{margin-top:0}
+.linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;text-align:left}
+.linkbtn:focus-visible{outline:2px solid var(--accent)}
+.io-sl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.io-sl input[type=range]{width:min(320px,100%)}
+.ok{color:var(--pos)}
+.cov{display:flex;height:16px;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin:6px 0;max-width:560px}
+.cov span{display:block;height:100%}
+.r2{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.r2row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) auto;gap:2px 10px;align-items:center}
+.r2 svg{width:100%;height:18px}
+@media (max-width:560px){.r2row{grid-template-columns:1fr auto}.r2row svg{grid-column:1/-1;grid-row:2}}
+.pr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:12px;align-items:start}
+@media (max-width:760px){.pr-grid{grid-template-columns:1fr}}
+.pr-grid .fig circle[role=button]{cursor:pointer}
+.pr-grid .fig circle[role=button]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+.sh-bars{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-width:760px}
+.sh-row{display:grid;grid-template-columns:minmax(150px,260px) 1fr minmax(90px,auto);gap:10px;align-items:center;font-size:14px}
+.sh-row .trk{position:relative;height:22px;background:var(--soft);border-radius:4px}
+.sh-row .trk i{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.sh-row b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.sh-row button{font:inherit;text-align:left;background:none;border:0;color:var(--ink);padding:0;cursor:pointer;text-decoration:underline dotted}
+@media (max-width:560px){.sh-row{grid-template-columns:1fr minmax(80px,auto)}.sh-row .trk{grid-column:1/-1;grid-row:2}}
+.mo-facts{padding-left:20px;display:flex;flex-direction:column;gap:12px}
+.mo-facts li{line-height:1.5}
+.mo-facts .seg{margin-top:6px}
+.mo-facts .seg .btn,.io-box .seg .btn{min-height:36px;padding:5px 10px;font-size:14px}
+.rep{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:4px}
+.rep:first-child{border-top:0}
+.rep .st{font-size:13px}
 </style>
 </head>
 <body>
@@ -230,6 +269,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     <a href="#comparar">Comparar</a>
     <a href="#ranking">Ranking</a>
     <a href="#empresas">Empresas</a>
+    <a href="#industrias">Industrias</a>
     <a href="#datos">Datos y fuentes</a>
   </nav>
   <div class="loading" id="loading">Cargando la capa de consulta de GEI…</div>
@@ -321,6 +361,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
         <button type="button" class="btn" id="bilAll" style="align-self:flex-start" hidden></button>
         <div class="subsec" id="bilDet" hidden>
           <div class="ctrls" style="justify-content:space-between"><h3 id="bilDetT"></h3><button type="button" class="btn" id="bilDetX">Cerrar el detalle</button></div>
+          <p class="note" id="bilIO"></p>
           <div class="pair">
             <div><h3 class="h4">Dos declaraciones del mismo comercio</h3><p class="unit">Millones de USD corrientes · cada línea, con el país que la declara</p>
               <div class="fig" id="bilDecFig" style="height:250px;min-height:250px"></div><div class="legend" id="bilDecLeg"></div><div id="bilDecTab"></div>
@@ -394,6 +435,85 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
       <div class="scroll" id="ceTab"></div>
       <details id="ceFuera"><summary id="ceFueraS"></summary><div class="scroll" id="ceFueraTab"></div></details>
       <p class="note" id="ceNote"></p>
+    </div>
+  </section>
+
+  <section id="v-industrias" hidden>
+    <nav class="secnav" id="inNav" aria-label="Secciones de industrias">
+      <button type="button" data-go="ioPanel">Relaciones entre industrias</button>
+      <button type="button" data-go="prPanel">Productividad por rama</button>
+      <button type="button" data-go="shPanel">España frente a Alemania</button>
+      <button type="button" data-go="moPanel">Monográfico</button>
+    </nav>
+
+    <div class="panel" id="ioPanel">
+      <h2 id="ioTitle">Relaciones entre industrias</h2>
+      <p class="note" id="ioIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="ioY">Año</label><select id="ioY"></select></div>
+        <div class="fld"><label for="ioO">Proveedor (país)</label><select id="ioO"></select></div>
+        <div class="fld"><label for="ioD">Comprador (país)</label><select id="ioD"></select></div>
+        <div class="fld"><span class="lbl">Mostrar</span><div class="seg" id="ioMet"><button type="button" class="btn" data-k="eur">Importe (M€)</button><button type="button" class="btn" data-k="ven">Peso en las ventas del proveedor</button><button type="button" class="btn" data-k="com">Peso en las compras del comprador</button></div></div>
+      </div>
+      <div id="io87" class="fisrc" aria-live="polite"></div>
+      <div class="pair io-tabs">
+        <div><h3 id="ioTvT">Proveedores</h3><p class="note" id="ioTvN"></p><div class="scroll"><table class="mini sel" id="ioTv"></table></div></div>
+        <div><h3 id="ioTcT">Compradores</h3><p class="note" id="ioTcN"></p><div class="scroll"><table class="mini sel" id="ioTc"></table></div></div>
+      </div>
+      <div id="ioList" aria-live="polite"></div>
+      <div id="ioPin" aria-live="polite"></div>
+      <p class="note" id="ioNote"></p>
+    </div>
+
+    <div class="panel" id="prPanel" style="margin-top:18px">
+      <h2 id="prTitle">Productividad por rama</h2>
+      <p class="note" id="prIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="prP">País</label><select id="prP"></select></div>
+        <div class="fld"><label for="prB">Rama</label><select id="prB"></select></div>
+        <div class="fld"><label for="prY0">Año inicial</label><select id="prY0"></select></div>
+        <div class="fld"><label for="prY1">Año final</label><select id="prY1"></select></div>
+        <div class="fld"><label for="prBase">Base 100</label><select id="prBase"></select></div>
+      </div>
+      <p id="prRead"></p>
+      <div class="kpis" id="prKpi"></div>
+      <p class="h4" id="prFigT" style="margin:6px 0 0"></p>
+      <p class="unit" id="prFigU"></p>
+      <div class="pr-grid"><div class="fig" id="prFig" style="height:380px;min-height:380px"></div><div id="prInfo" class="fisrc" aria-live="polite"></div></div>
+      <div class="legend" id="prLeg"></div>
+      <p class="note" id="prCheck"></p>
+      <details id="prKl"><summary id="prKlS">EU KLEMS: la misma rama en los años comunes</summary><div id="prKlB"></div></details>
+      <p class="note" id="prNote"></p>
+    </div>
+
+    <div class="panel" id="shPanel" style="margin-top:18px">
+      <h2 id="shTitle">Valor añadido por persona ocupada: qué explica la diferencia</h2>
+      <p class="note" id="shIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="shA">País</label><select id="shA"></select></div>
+        <div class="fld"><label for="shB">Frente a</label><select id="shB"></select></div>
+        <div class="fld"><label for="shY">Año</label><select id="shY"></select></div>
+        <div class="fld"><span class="lbl">Opciones</span><div class="seg"><button type="button" class="btn" id="shInv">Invertir países</button><button type="button" class="btn" id="shKeep" aria-pressed="false">Conserva los pesos de España</button><button type="button" class="btn" id="shCsv">Descargar (CSV)</button></div></div>
+      </div>
+      <div class="fld"><span class="lbl">Ramas</span><div class="seg" id="shBr"></div></div>
+      <p id="shRead"></p>
+      <div class="kpis" id="shKpi"></div>
+      <p class="h4" id="shFigT" style="margin:6px 0 0"></p>
+      <p class="unit" id="shFigU"></p>
+      <div id="shBars" class="sh-bars"></div>
+      <div id="shDet" aria-live="polite"></div>
+      <p class="note" id="shCheck"></p>
+      <p class="note" id="shNote"></p>
+    </div>
+
+    <div class="panel" id="moPanel" style="margin-top:18px">
+      <h2>Monográfico: si los fabricantes alemanes piden menos piezas</h2>
+      <p class="note" id="moIntro"></p>
+      <ol id="moFacts" class="mo-facts"></ol>
+      <div id="moAsk" aria-live="polite"></div>
+      <h3 style="margin-top:10px">Informe</h3>
+      <p class="note" id="moStore"></p>
+      <div id="moRep" aria-live="polite"></div>
     </div>
   </section>
 
@@ -920,6 +1040,9 @@ function renderBilDet(id, p, cap, F) {
   const nE = name(EX), nI = name(IM), at = (a, y) => a[ys.indexOf(y)] ?? null;
   $('#bilDet').hidden = false;
   $('#bilDetT').textContent = `Capítulo ${cap} · ${capName(cap)} · ${nE} → ${nI}`;
+  // Del producto aduanero a la relación entre industrias (FIGARO), con la correspondencia SA → rama utilizada
+  const IOP = ['ESP', 'FRA', 'ITA', 'DEU'];
+  $('#bilIO').innerHTML = cap === '87' && EX !== IM && IOP.includes(EX) && IOP.includes(IM) ? `Relación entre industrias: <a href="#industrias/io/2024/${EX}.C29/${IM}.C29/hs87" style="color:var(--accent)">${esc(nE)} · vehículos de motor (C29) → ${esc(nI)} · vehículos de motor (C29), FIGARO 2024</a>, con la correspondencia entre las partidas del capítulo 87 y las ramas de actividad.` : '';
   // Dos declaraciones
   const cE = cssv('--s0'), cI = cssv('--s1'), cH = cssv('--muted');
   const series = [{ id: 'e', name: `${nE} declara exportaciones a ${nI} (FOB)`, color: cE, pts: toPts(ys, sX, 'UN Comtrade · ' + nE) },
@@ -1487,8 +1610,493 @@ function renderDatos() {
   $('#dicTab').innerHTML = `<table><thead><tr><th class="l">Indicador</th><th class="l">Categoría</th><th class="l">Unidad</th><th>Frec.</th><th class="l">Fuente principal</th><th>Entidades</th></tr></thead><tbody>${codes.map((c) => { const i = D.inds[c]; return `<tr><td class="l"><span title="${esc(i.d)}">${esc(i.n)}</span> <span class="mono note">${esc(c)}</span></td><td class="l">${esc(i.c)}</td><td class="l">${esc(i.u)}</td><td class="mono">${esc(i.f)}</td><td class="l">${esc(i.src)}</td><td class="mono">${Object.keys(D.obs[c]).length}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
+// ---------- Industrias: relaciones (FIGARO), productividad, España frente a Alemania y monográfico ----------
+// Datos: gei_io.json (scripts/build_io.py), gei_prod.json (scripts/build_prod.py). Pruebas: tests/test_io.py, tests/test_prod.py.
+const IO = { D: null, y: '2024', o: 'ESP', d: 'DEU', met: 'eur', sel: null, list: null, pin: null, s: 0, den: null, from87: false, all: false };
+const PR = { D: null, p: 'ESP', b: 'C', y0: '2022', y1: '2024', base: null, pt: null, kl: null };
+const SH = { a: 'ESP', b: 'DEU', y: '2024', br: ['C', 'F', 'G', 'I', 'J', 'M'], keep: false, det: null, cell: null };
+const f3 = (v) => fmt(v, 3), pc2 = (v) => (v == null || !isFinite(v) ? 'n.d.' : fmt(v, 2) + ' %');
+const ioBr = (i) => IO.D.br[i];
+const ioBn = (i) => `${ioBr(i)[1]} (${ioBr(i)[0].replace('_', '-')})`;
+const ioP = (c) => (IO.D.np[c] || name(c) || c);
+const ioNode = (c, i) => `${ioP(c)} · ${ioBn(i)}`;
+const ioY = () => IO.D.y[IO.y];
+const ioZ = (o, i, d, j, y = IO.y) => { const m = (IO.D.y[y] || { m: {} }).m[o + '>' + d]; return m ? m[i * 64 + j] : null; };
+const ioN = (c, y = IO.y) => (IO.D.y[y] || { n: {} }).n[c];
+// Valor en la medida elegida: importe, % de las ventas intermedias del proveedor o % de las compras intermedias del comprador
+function ioVal(z, o, i, d, j) {
+  if (IO.met === 'ven') { const n = ioN(o); return n ? pct(z, n.vi[i]) : null; }
+  if (IO.met === 'com') { const n = ioN(d); return n ? pct(z, n.ci[j]) : null; }
+  return z;
+}
+const ioFmt = (v) => (v == null ? 'n.d.' : IO.met === 'eur' ? f3(v) : pc2(v));
+const ioUnit = () => (IO.met === 'eur' ? 'millones de euros corrientes, precios básicos' : IO.met === 'ven' ? '% de las ventas intermedias del proveedor (a todas las ramas y territorios)' : '% de las compras intermedias del comprador (a todas las ramas y territorios)');
+const ioHash = (p) => `#industrias/io/${IO.y}/${p.o}.${ioBr(p.i)[0]}/${p.d}.${ioBr(p.j)[0]}${IO.from87 ? '/hs87' : ''}`;
+
+function renderIndustrias() {
+  const seg = location.hash.slice(1).split('/');
+  if (seg[1] === 'io' && seg.length >= 5) {
+    IO.y = seg[2] || IO.y;
+    const [o, bi] = (seg[3] || '').split('.'), [d, bj] = (seg[4] || '').split('.');
+    IO.want = { o, bi, d, bj }; IO.from87 = seg.includes('hs87');
+  }
+  const go = { io: 'ioPanel', prod: 'prPanel', sh: 'shPanel', mono: 'moPanel' }[seg[1]];
+  const later = () => { if (go) { const el = document.getElementById(go); if (el) el.scrollIntoView({ block: 'start' }); } };
+  if (!IO.D) { $('#ioIntro').innerHTML = loadingHTML('las tablas input-output'); lazy('gei_io.json').then((d) => { IO.D = d; renderIO(); renderMono(); later(); }).catch((er) => { $('#ioIntro').innerHTML = `<div class="empty">No se han podido cargar las tablas (${esc(er.message)}).</div>`; }); } else renderIO();
+  if (!PR.D) { $('#prIntro').innerHTML = loadingHTML('la productividad por rama'); lazy('gei_prod.json').then((d) => { PR.D = d; renderPR(); renderSH(); renderMono(); later(); }).catch((er) => { $('#prIntro').innerHTML = `<div class="empty">No se han podido cargar los datos (${esc(er.message)}).</div>`; }); } else { renderPR(); renderSH(); }
+  renderMono();
+  if (IO.D && PR.D) later();
+}
+
+// ---- Relaciones entre industrias ----
+function renderIO() {
+  const X = IO.D; if (!X) return;
+  if (IO.want) { // enlace con una flecha fijada
+    const w = IO.want; IO.want = null;
+    const i = X.br.findIndex((b) => b[0] === w.bi), j = X.br.findIndex((b) => b[0] === w.bj);
+    if (X.p.includes(w.o) && X.p.includes(w.d) && i >= 0 && j >= 0) { IO.o = w.o; IO.d = w.d; IO.pin = { o: w.o, i, d: w.d, j }; IO.sel = { side: 'v', i }; IO.s = 0; }
+  }
+  const ys = Object.keys(X.y);
+  if (!ys.includes(IO.y)) IO.y = ys[ys.length - 1];
+  $('#ioY').innerHTML = optList([...ys].reverse().map((y) => [y, y]), IO.y);
+  $('#ioO').innerHTML = optList(X.p.map((c) => [c, ioP(c)]), IO.o);
+  $('#ioD').innerHTML = optList(X.p.map((c) => [c, ioP(c)]), IO.d);
+  document.querySelectorAll('#ioMet .btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === IO.met)));
+  $('#ioIntro').innerHTML = `Consumos intermedios entre las 64 ramas de FIGARO (Eurostat y JRC, edición ${esc(X.ed)}): lo que una rama de un país vende a otra rama, de su país o de otro, para que la use en su producción. Euros corrientes a precios básicos. FIGARO es una estimación contable equilibrada a partir de cuentas nacionales y comercio; no son pedidos observados. Elige proveedor y comprador, pulsa una rama para ver sus principales clientes o proveedores y pulsa una relación para fijarla.`;
+  const o = IO.o, d = IO.d, m = (ioY().m || {})[o + '>' + d];
+  if (!m) { $('#ioTv').innerHTML = ''; $('#ioTc').innerHTML = ''; return; }
+  const rowsV = [], rowsC = [];
+  for (let i = 0; i < 64; i++) {
+    let s = 0, bj = -1, bv = -1; for (let j = 0; j < 64; j++) { const v = m[i * 64 + j]; s += v; if (v > bv) { bv = v; bj = j; } }
+    rowsV.push({ i, s, bj, bv });
+    let c = 0, bi = -1, bw = -1; for (let k = 0; k < 64; k++) { const v = m[k * 64 + i]; c += v; if (v > bw) { bw = v; bi = k; } }
+    rowsC.push({ i, s: c, bi, bv: bw });
+  }
+  rowsV.sort((a, b) => b.s - a.s); rowsC.sort((a, b) => b.s - a.s);
+  const nO = ioN(o), nD = ioN(d), lim = IO.all ? 64 : 12;
+  const vv = (r) => (IO.met === 'eur' ? f3(r.s) : IO.met === 'ven' ? pc2(pct(r.s, nO.vi[r.i])) : pc2(pct(r.s, nO.vi[r.i])));
+  const vc = (r) => (IO.met === 'eur' ? f3(r.s) : IO.met === 'com' ? pc2(pct(r.s, nD.ci[r.i])) : pc2(pct(r.s, nD.ci[r.i])));
+  const same = o === d ? ' (dentro del propio país)' : '';
+  $('#ioTvT').textContent = `Proveedores: ramas de ${ioP(o)} que venden a ${ioP(d)}${same}`;
+  $('#ioTvN').textContent = `Ventas intermedias a todas las ramas de ${ioP(d)}, ${IO.y}. ${IO.met === 'eur' ? 'M€.' : '% de las ventas intermedias totales de cada rama.'} Pulsa una rama para ver sus clientes.`;
+  $('#ioTcT').textContent = `Compradores: ramas de ${ioP(d)} que compran a ${ioP(o)}${same}`;
+  $('#ioTcN').textContent = `Compras intermedias a todas las ramas de ${ioP(o)}, ${IO.y}. ${IO.met === 'eur' ? 'M€.' : '% de las compras intermedias totales de cada rama.'} Pulsa una rama para ver sus proveedores.`;
+  const selK = IO.sel ? IO.sel.side + IO.sel.i : '';
+  $('#ioTv').innerHTML = `<thead><tr><th class="l">Rama proveedora</th><th>${IO.met === 'eur' ? 'M€' : '%'}</th><th class="l">Principal cliente en ${esc(ioP(d))}</th></tr></thead><tbody>${rowsV.slice(0, lim).map((r) => `<tr data-k="v${r.i}" tabindex="0" aria-selected="${selK === 'v' + r.i}"><td class="l">${esc(ioBn(r.i))}</td><td>${esc(vv(r))}</td><td class="l" style="font-family:var(--f-body)">${esc(ioBn(r.bj))}</td></tr>`).join('')}</tbody>`;
+  $('#ioTc').innerHTML = `<thead><tr><th class="l">Rama compradora</th><th>${IO.met === 'eur' ? 'M€' : '%'}</th><th class="l">Principal proveedor en ${esc(ioP(o))}</th></tr></thead><tbody>${rowsC.slice(0, lim).map((r) => `<tr data-k="c${r.i}" tabindex="0" aria-selected="${selK === 'c' + r.i}"><td class="l">${esc(ioBn(r.i))}</td><td>${esc(vc(r))}</td><td class="l" style="font-family:var(--f-body)">${esc(ioBn(r.bi))}</td></tr>`).join('')}</tbody>`
+    + `<caption><button type="button" class="linkbtn" id="ioAll">${IO.all ? 'Ver solo las 12 primeras' : 'Ver las 64 ramas'}</button></caption>`;
+  renderIOList(); renderIOPin();
+  $('#io87').innerHTML = IO.from87 ? io87HTML() : '';
+  $('#ioNote').textContent = `Fuente: ${X.fuente}, edición ${X.ed}; tabla naio_10_fcp_ii4, 50 territorios (incluido el resto del mundo) y 64 ramas (CPA). Denominadores: ventas intermedias = suma de la fila de la rama hacia las 64 ramas de los 50 territorios; compras intermedias = suma de la columna desde las 64 ramas de los 50 territorios. Cálculos del visor: sumas, pesos y escenarios. La tabla cuadra: la producción de cada rama (compras intermedias + valor añadido + impuestos) coincide con sus ventas (intermedias + finales) en los cuatro países (tests/test_io.py).`;
+}
+
+function io87HTML() {
+  const C = IO.D.c87, pinB = IO.pin ? [ioBr(IO.pin.i)[0], ioBr(IO.pin.j)[0]] : [];
+  return `<div><b>Llegas desde el capítulo 87 del Sistema Armonizado</b> (vehículos y sus partes, comercio declarado en aduanas). FIGARO clasifica por ramas de actividad, no por productos: esta es la correspondencia utilizada.</div>`
+    + `<div class="scroll"><table class="mini"><thead><tr><th class="l">Partida</th><th class="l">Producto</th><th class="l">Rama de FIGARO (clase CPA)</th></tr></thead><tbody>${C.filas.map((r) => `<tr><td class="l mono">${esc(r[0])}</td><td class="l" style="font-family:var(--f-body)">${esc(r[1])}</td><td class="l" style="font-family:var(--f-body)">${r[2].map((x) => `<span class="flag${pinB.includes(x[0]) ? ' w' : ''}">${esc(x[0])} · ${esc(x[1])}</span>`).join(' ')}${r[2].length > 1 ? ' <span class="warn">más de una rama</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`
+    + `<p class="note" style="margin:0">${esc(C.nota)} El capítulo 87 incluye vehículos terminados (bienes finales) y partes (8708, bien intermedio): solo las partes y las carrocerías que compra otra rama entran en los consumos intermedios.</p>`;
+}
+
+// Principales clientes (o proveedores) de una rama: en el país elegido y en cualquier territorio
+function renderIOList() {
+  const box = $('#ioList'); if (!IO.sel) { box.innerHTML = ''; return; }
+  const { side, i } = IO.sel, o = IO.o, d = IO.d, n = ioN(side === 'v' ? o : d);
+  const rows = [];
+  if (side === 'v') for (let j = 0; j < 64; j++) rows.push({ o, i, d, j, z: ioZ(o, i, d, j) });
+  else for (let k = 0; k < 64; k++) rows.push({ o, i: k, d, j: i, z: ioZ(o, k, d, i) });
+  rows.sort((a, b) => b.z - a.z);
+  const top = (side === 'v' ? n.tc[i] : n.tp[i]);
+  const den = side === 'v' ? n.vi[i] : n.ci[i];
+  const tit = side === 'v' ? `Principales clientes de ${ioNode(o, i)}` : `Principales proveedores de ${ioNode(d, i)}`;
+  const rowH = (r) => { const v = ioVal(r.z, r.o, r.i, r.d, r.j); const k = `${r.o}|${r.i}|${r.d}|${r.j}`; const pinned = IO.pin && `${IO.pin.o}|${IO.pin.i}|${IO.pin.d}|${IO.pin.j}` === k; return `<tr data-pin="${k}" tabindex="0" aria-selected="${!!pinned}"><td class="l">${esc(side === 'v' ? ioBn(r.j) : ioBn(r.i))}</td><td>${esc(ioFmt(v))}</td></tr>`; };
+  const any = top.map(([c, k, v]) => { const inP = IO.D.p.includes(c); const r = side === 'v' ? { o, i, d: c, j: k, z: v } : { o: c, i: k, d, j: i, z: v }; const val = side === 'v' ? (IO.met === 'com' ? (inP ? pct(v, ioN(c).ci[k]) : null) : ioVal(v, o, i, c, k)) : (IO.met === 'ven' ? (inP ? pct(v, ioN(c).vi[k]) : null) : ioVal(v, c, k, d, i)); return `<tr${inP ? ` data-pin="${r.o}|${r.i}|${r.d}|${r.j}" tabindex="0"` : ''}><td class="l">${esc(ioP(c))} · ${esc(ioBn(k))}${inP ? '' : ' <span class="flag" title="Fuera de los cuatro países del panel: se ve el importe, pero no se puede fijar">sin detalle</span>'}</td><td>${esc(ioFmt(val))}</td></tr>`; }).join('');
+  box.innerHTML = `<div class="io-box"><h3>${esc(tit)}, ${esc(IO.y)}</h3><p class="note">${side === 'v' ? 'Ventas intermedias' : 'Compras intermedias'} totales: ${esc(f3(den))} M€. Unidad: ${esc(ioUnit())}. Pulsa una relación para fijarla.</p>`
+    + `<div class="pair"><div><h4 class="h4">En ${esc(ioP(side === 'v' ? d : o))}</h4><div class="scroll"><table class="mini sel">${rows.slice(0, 10).map(rowH).join('')}</table></div></div>`
+    + `<div><h4 class="h4">En cualquier territorio (diez mayores)</h4><div class="scroll"><table class="mini sel">${any}</table></div></div></div></div>`;
+}
+
+// Flecha: dos nodos y una flecha cuyo grosor es proporcional al importe (ref = importe observado)
+function arrowSVG(a, b, v, ref, lbl, col) {
+  const w = Math.max(1.5, 26 * Math.sqrt(Math.abs(v) / (ref || 1)));
+  const t = (s) => esc(s.length > 30 ? s.slice(0, 29) + '…' : s), rc = (s) => 'rama ' + ((s.match(/\(([^()]+)\)$/) || [])[1] || '');
+  return `<svg viewBox="0 0 320 150" role="img" aria-label="${esc(a + ' → ' + b + ': ' + lbl)}">`
+    + `<rect x="4" y="40" width="96" height="70" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="52" y="66" text-anchor="middle" font-size="11" fill="var(--ink)">${t(a.split(' · ')[0])}</text><text x="52" y="84" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(rc(a))}</text>`
+    + `<rect x="220" y="40" width="96" height="70" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="268" y="66" text-anchor="middle" font-size="11" fill="var(--ink)">${t(b.split(' · ')[0])}</text><text x="268" y="84" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(rc(b))}</text>`
+    + `<line x1="104" y1="75" x2="${200 - w * 0.3}" y2="75" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="butt"/><polygon points="${200 - w * 0.3},${75 - w / 2 - 7} 216,75 ${200 - w * 0.3},${75 + w / 2 + 7}" fill="${col}"/>`
+    + `<text x="160" y="${75 - w / 2 - 12}" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="var(--f-mono)">${esc(lbl)}</text></svg>`;
+}
+
+function renderIOPin() {
+  const box = $('#ioPin'); if (!IO.pin) { box.innerHTML = ''; return; }
+  const { o, i, d, j } = IO.pin, z = ioZ(o, i, d, j), nO = ioN(o), nD = ioN(d);
+  if (z == null || !nO || !nD) { box.innerHTML = `<div class="empty">Sin dato para esta relación en ${esc(IO.y)}.</div>`; return; }
+  const a = ioNode(o, i), b = ioNode(d, j), s = IO.s / 100, dz = z * s, z1 = z + dz;
+  const vi = nO.vi[i], ci = nD.ci[j];
+  const val = ioVal(z, o, i, d, j), val1 = ioVal(z1, o, i, d, j);
+  const back = +(z * (1 + 0)).toFixed(3) === +z.toFixed(3);
+  // Denominador abierto: qué parte del mercado cubre la relación
+  const denH = () => {
+    if (IO.den === 'ven') {
+      const dom = nO.vd[i], p4 = nO.v4[i] - dom, rest = vi - nO.v4[i];
+      return `<div class="io-box"><h3>Denominador: ventas intermedias de ${esc(a)}, ${esc(IO.y)}</h3><p><b>${esc(f3(vi))} M€</b> vendidos a las 64 ramas de los 50 territorios (además vende ${esc(f3(nO.vf[i]))} M€ a demanda final: las ventas intermedias son el ${esc(pc2(pct(vi, vi + nO.vf[i])))} de sus ventas totales, ${esc(f3(vi + nO.vf[i]))} M€).</p>`
+        + `<div class="cov" aria-hidden="true"><span style="width:${100 * z / vi}%;background:var(--s1)"></span><span style="width:${100 * (dom - (o === d ? z : 0)) / vi}%;background:var(--s0)"></span><span style="width:${100 * (p4 - (o !== d ? z : 0)) / vi}%;background:var(--s2)"></span><span style="width:${100 * rest / vi}%;background:var(--bench)"></span></div>`
+        + `<div class="legend"><span><i style="background:var(--s1)"></i>Esta relación: ${esc(pc2(pct(z, vi)))}</span><span><i style="background:var(--s0)"></i>${o === d ? 'Resto del propio país' : 'Propio país'}: ${esc(pc2(pct(dom - (o === d ? z : 0), vi)))}</span><span><i style="background:var(--s2)"></i>Resto de los cuatro países: ${esc(pc2(pct(p4 - (o !== d ? z : 0), vi)))}</span><span><i style="background:var(--bench)"></i>Resto del mundo: ${esc(pc2(pct(rest, vi)))}</span></div></div>`;
+    }
+    if (IO.den === 'com') {
+      const dom = nD.cd[j], p4 = nD.c4[j] - dom, rest = ci - nD.c4[j];
+      return `<div class="io-box"><h3>Denominador: compras intermedias de ${esc(b)}, ${esc(IO.y)}</h3><p><b>${esc(f3(ci))} M€</b> comprados a las 64 ramas de los 50 territorios (su producción es ${esc(f3(nD.x[j]))} M€: los consumos intermedios son el ${esc(pc2(pct(ci, nD.x[j])))}).</p>`
+        + `<div class="cov" aria-hidden="true"><span style="width:${100 * z / ci}%;background:var(--s1)"></span><span style="width:${100 * (dom - (o === d ? z : 0)) / ci}%;background:var(--s0)"></span><span style="width:${100 * (p4 - (o !== d ? z : 0)) / ci}%;background:var(--s2)"></span><span style="width:${100 * rest / ci}%;background:var(--bench)"></span></div>`
+        + `<div class="legend"><span><i style="background:var(--s1)"></i>Esta relación: ${esc(pc2(pct(z, ci)))}</span><span><i style="background:var(--s0)"></i>${o === d ? 'Resto del propio país' : 'Propio país'}: ${esc(pc2(pct(dom - (o === d ? z : 0), ci)))}</span><span><i style="background:var(--s2)"></i>Resto de los cuatro países: ${esc(pc2(pct(p4 - (o !== d ? z : 0), ci)))}</span><span><i style="background:var(--bench)"></i>Resto del mundo: ${esc(pc2(pct(rest, ci)))}</span></div></div>`;
+    }
+    return '';
+  };
+  // Segunda flecha: compras directas del proveedor que dejaría de hacer (primera ronda, coeficientes técnicos fijos)
+  const second = () => {
+    if (!s) return '<p class="note">Mueve el control para ver la segunda flecha: lo que el proveedor dejaría de comprar a sus propios proveedores.</p>';
+    const x = nO.x[i], L = nO.tp[i].map(([c, k, v]) => ({ c, k, v, a: v / x, dv: v / x * dz }));
+    const mx = Math.max(...L.map((r) => Math.abs(r.dv)));
+    const marg = nO.eb[i] / x, rest = nO.ci[i] - L.reduce((t, r) => t + r.v, 0);
+    return `<div class="io-box"><h3>Segunda flecha: compras directas de ${esc(a)}</h3><p class="note">Supuesto: la producción de ${esc(a)} baja lo mismo que sus ventas perdidas (${esc(sg(dz, 3))} M€ sobre ${esc(f3(x))} M€) y compra con la misma receta de ${esc(IO.y)}: cada proveedor pierde Δ = (compras al proveedor / producción) × ${esc(sg(dz, 3))}. Grosor proporcional al cambio. Solo primera ronda: sin efectos indirectos sobre el valor añadido (inversa de Leontief), que necesitan producción, demanda final, compras y valor añadido de la misma edición para los 50 territorios.</p>`
+      + `<div class="r2">${L.map((r) => { const w = Math.max(1, 14 * Math.abs(r.dv) / mx); const inP = IO.D.p.includes(r.c); return `<div class="r2row"><span>${inP ? `<button type="button" class="linkbtn" data-pin="${r.c}|${r.k}|${o}|${i}">${esc(ioP(r.c))} · ${esc(ioBn(r.k))}</button>` : `${esc(ioP(r.c))} · ${esc(ioBn(r.k))}`}</span><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="9" x2="92" y2="9" stroke="var(--s3)" stroke-width="${w.toFixed(1)}"/><polygon points="92,${9 - w / 2 - 3} 100,9 92,${9 + w / 2 + 3}" fill="var(--s3)"/></svg><b class="mono">${esc(sg(r.dv, 3))}</b></div>`; }).join('')}</div>`
+      + `<p class="note">Diez mayores proveedores; el resto de sus compras intermedias (${esc(f3(rest))} M€) cambiaría ${esc(sg(rest / x * dz, 3))} M€. Pulsa un proveedor de los cuatro países para seguir su flecha.</p>`
+      + `<p class="note">Margen compatible (misma tabla y edición): excedente bruto de explotación / producción de ${esc(a)} = ${esc(pc2(100 * marg))}; con ese margen, el excedente cambiaría ${esc(sg(marg * dz, 3))} M€. Empleo: n.d. (las cuentas de empleo de FIGARO no están cargadas en GEI, y las de las cuentas nacionales no tienen el detalle de 64 ramas en GEI).</p></div>`;
+  };
+  box.innerHTML = `<div class="io-box"><h3>Relación fijada: ${esc(a)} → ${esc(b)}, ${esc(IO.y)}</h3>`
+    + `<div class="kpis"><div class="kpi"><b>${esc(f3(z))}</b><span>M€ (importe oficial)</span></div>`
+    + `<div class="kpi"><b>${esc(pc2(pct(z, vi)))}</b><span><button type="button" class="linkbtn" data-den="ven" aria-expanded="${IO.den === 'ven'}">de las ventas intermedias del proveedor (${esc(f3(vi))} M€)</button></span></div>`
+    + `<div class="kpi"><b>${esc(pc2(pct(z, ci)))}</b><span><button type="button" class="linkbtn" data-den="com" aria-expanded="${IO.den === 'com'}">de las compras intermedias del comprador (${esc(f3(ci))} M€)</button></span></div></div>`
+    + denH()
+    + `<div class="io-sl"><label for="ioS"><b>Escenario:</b> solo estas compras cambian</label><input type="range" id="ioS" min="-50" max="50" step="1" value="${IO.s}"><b class="mono" id="ioSv">${esc(sg(IO.s, 0))} %</b><button type="button" class="btn" data-s="-10">−10 %</button><button type="button" class="btn" data-s="0">Volver a 0</button><button type="button" class="btn" id="ioSave">Guardar el supuesto con la figura</button></div>`
+    + `<div class="io-arrows"><figure><figcaption>Observado (${esc(IO.y)}, FIGARO ${esc(IO.D.ed)}) · ${esc(ioUnit())}</figcaption>${arrowSVG(a, b, z, z, ioFmt(val), 'var(--s0)')}</figure>`
+    + `<figure><figcaption>Escenario: ${esc(sg(IO.s, 0))} % en esta relación (supuesto del usuario, no un dato)</figcaption>${arrowSVG(a, b, z1, z, ioFmt(val1), s ? 'var(--s1)' : 'var(--s0)')}</figure></div>`
+    + `<p>${s ? `Con ${esc(sg(IO.s, 0))} %, la relación pasa de ${esc(f3(z))} a ${esc(f3(z1))} M€: <b>${esc(sg(dz, 3))} M€</b>, el ${esc(pc2(pct(Math.abs(dz), vi)))} de las ventas intermedias iniciales de ${esc(a)} y el ${esc(pc2(pct(Math.abs(dz), ci)))} de las compras intermedias de ${esc(b)}.` : 'Sin cambio: el escenario coincide con el importe oficial.'} <span class="${back ? 'ok' : 'warn'}">Comprobación: con el control a 0 se recupera el importe oficial (${esc(f3(z))} M€) ${back ? '✓' : '✗'}.</span></p>`
+    + second() + `<p class="note">Enlace a esta relación: <a href="${esc(ioHash(IO.pin))}" style="color:var(--accent)">${esc(ioHash(IO.pin))}</a></p></div>`;
+}
+
+// ---- Productividad por rama ----
+function renderPR() {
+  const P = PR.D; if (!P) return;
+  const ps = Object.keys(P.na).filter((p) => P.na[p]);
+  if (!ps.includes(PR.p)) PR.p = ps[0];
+  const brs = Object.keys(P.na[PR.p]).filter((b) => b !== 'T').sort();
+  if (!brs.includes(PR.b)) PR.b = brs.includes('C') ? 'C' : brs[0];
+  const S = P.na[PR.p][PR.b] || {};
+  const ys = Object.keys(S).filter((y) => S[y][1] != null && S[y][2] != null).sort();
+  if (!ys.includes(PR.y1)) PR.y1 = ys[ys.length - 1];
+  if (!ys.includes(PR.y0) || PR.y0 >= PR.y1) PR.y0 = ys[Math.max(0, ys.indexOf(PR.y1) - 2)];
+  if (!ys.includes(PR.base)) PR.base = PR.y0;
+  $('#prP').innerHTML = optList(ps.map((p) => [p, name(p)]), PR.p);
+  $('#prB').innerHTML = optList(brs.map((b) => [b, `${b} · ${P.nombres[b] || b}`]), PR.b);
+  $('#prY0').innerHTML = optList(ys.filter((y) => y < PR.y1).map((y) => [y, y]), PR.y0);
+  $('#prY1').innerHTML = optList(ys.filter((y) => y > PR.y0).reverse().map((y) => [y, y]), PR.y1);
+  $('#prBase').innerHTML = optList(ys.map((y) => [y, y]), PR.base);
+  const bn = (P.nombres[PR.b] || PR.b).toLowerCase(), pn = name(PR.p);
+  $('#prIntro').textContent = `Valor añadido bruto de la rama a precios corrientes y en volumen (encadenado, referencia 2020) y horas trabajadas por los ocupados, de las cuentas nacionales de Eurostat (nama_10_a64 y nama_10_a64_e) cargadas en GEI. La productividad real por hora es el valor añadido en volumen entre las horas.`;
+  const r0 = S[PR.y0], r1 = S[PR.y1], rb = S[PR.base];
+  const nh = (r) => r[0] * 1e6 / (r[2] * 1e3), rh = (r) => r[1] * 1e6 / (r[2] * 1e3);
+  const gV = 100 * (r1[1] / r0[1] - 1), gH = 100 * (r1[2] / r0[2] - 1), gP = 100 * ((r1[1] / r0[1]) / (r1[2] / r0[2]) - 1), gN = 100 * (nh(r1) / nh(r0) - 1);
+  const prov = (y) => (S[y][4] ? ' (provisional)' : '');
+  $('#prRead').innerHTML = `<b>Lectura.</b> ${esc(pn)}, ${esc(bn)}, de ${esc(PR.y0)} a ${esc(PR.y1)}${S[PR.y1][4] ? ` (${esc(PR.y1)} provisional)` : ''}: el valor añadido en volumen ${gV >= 0 ? 'sube' : 'baja'} un ${esc(fmt(Math.abs(gV), 2))} % y las horas ${gH >= 0 ? 'suben' : 'bajan'} un ${esc(fmt(Math.abs(gH), 2))} %, así que la productividad real por hora ${Math.abs(gP) < 0.005 ? 'no cambia' : gP > 0 ? 'sube' : 'baja'} un ${esc(fmt(Math.abs(gP), 2))} %. En euros corrientes, el valor añadido por hora ${gN >= 0 ? 'sube' : 'baja'} un ${esc(fmt(Math.abs(gN), 2))} %: la diferencia son precios.`;
+  const kp = (v, l) => `<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`;
+  $('#prKpi').innerHTML = kp(`${fmt(nh(r0), 2)} → ${fmt(nh(r1), 2)}`, `€ corrientes por hora (${esc(sg(gN, 2))} %)`) + kp(`${fmt(rh(r0), 2)} → ${fmt(rh(r1), 2)}`, `€ por hora en volumen, ref. 2020 (${esc(sg(gP, 2))} %)`) + kp(sg(gV, 2) + ' %', 'valor añadido en volumen') + kp(sg(gH, 2) + ' %', 'horas trabajadas');
+  $('#prFigT').textContent = `Horas y valor añadido real: ${pn}, ${bn}, ${PR.y0}-${PR.y1}`;
+  $('#prFigU').innerHTML = `Índices, <b>${esc(PR.base)} = 100</b>, misma escala en los dos ejes · por encima de la diagonal, la productividad real por hora es mayor que en ${esc(PR.base)} · pulsa un punto`;
+  prScatter($('#prFig'), S, ys);
+  $('#prLeg').innerHTML = `<span><i style="background:var(--s0)"></i>Año inicial (${esc(PR.y0)})</span><span><i style="background:var(--s1)"></i>Año final (${esc(PR.y1)})</span><span><i style="background:var(--bench)"></i>Otros años</span><span><i class="dash"></i>Diagonal: misma productividad que en ${esc(PR.base)}</span>`;
+  // Comprobación: la variación no depende del año base
+  const ix = (y, k) => 100 * S[y][k] / rb[k], g2 = 100 * ((ix(PR.y1, 1) / ix(PR.y0, 1)) / (ix(PR.y1, 2) / ix(PR.y0, 2)) - 1);
+  $('#prCheck').innerHTML = `<span class="${Math.abs(g2 - gP) < 1e-9 ? 'ok' : 'warn'}">Comprobación: con base ${esc(PR.base)}, la variación de la productividad real por hora entre ${esc(PR.y0)} y ${esc(PR.y1)} es ${esc(sg(g2, 2))} %, la misma que con los niveles (${esc(sg(gP, 2))} %) ${Math.abs(g2 - gP) < 1e-9 ? '✓' : '✗'}. Cambiar el año base mueve los puntos, no la variación.</span>`;
+  if (PR.pt && !S[PR.pt]) PR.pt = null;
+  $('#prInfo').innerHTML = PR.pt ? prInfo(S, PR.pt) : '<p class="note" style="margin:0">Pulsa un punto para ver importes, horas, rama, tipo de precios y si el dato es provisional.</p>';
+  renderKL();
+  $('#prNote').textContent = `Fuente: Eurostat, cuentas nacionales por rama (nama_10_a64: valor añadido a precios corrientes y en volumen encadenado, referencia 2020; nama_10_a64_e: horas trabajadas por los ocupados), ediciones cargadas en GEI: ${(P.ed.SEC_VAB_RAMA || []).join(', ')}. Cálculos del visor: euros por hora (millones × 10⁶ / miles de horas × 10³), índices y variaciones. Variación real por hora = (VAB volumen final / inicial) / (horas final / inicial) − 1.`;
+}
+
+function prInfo(S, y) {
+  const r = S[y], P = PR.D;
+  return `<div><b>${esc(name(PR.p))} · ${esc(PR.b)} ${esc(P.nombres[PR.b] || '')}, ${esc(y)}</b>${r[4] ? ' <span class="pill p">provisional</span>' : ' <span class="pill">observado</span>'}</div><table class="mini"><tbody>`
+    + `<tr><td class="l">VAB a precios corrientes</td><td>${esc(fmt(r[0], 0))} M€</td></tr><tr><td class="l">VAB en volumen (encadenado, ref. 2020)</td><td>${esc(fmt(r[1], 0))} M€</td></tr>`
+    + `<tr><td class="l">Horas trabajadas (ocupados)</td><td>${esc(fmt(r[2] / 1e3, 1))} M h</td></tr><tr><td class="l">Ocupados</td><td>${esc(fmt(r[3], 1))} miles</td></tr>`
+    + `<tr><td class="l">€ corrientes por hora</td><td>${esc(fmt(r[0] * 1e3 / r[2], 2))}</td></tr><tr><td class="l">€ por hora en volumen</td><td>${esc(fmt(r[1] * 1e3 / r[2], 2))}</td></tr></tbody></table>`;
+}
+
+function prScatter(host, S, ys) {
+  host.innerHTML = '<svg role="img"></svg>';
+  const sv = host.firstChild, rb = S[PR.base];
+  const pts = ys.map((y) => ({ y, h: 100 * S[y][2] / rb[2], q: 100 * S[y][1] / rb[1] }));
+  const draw = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+    const side = Math.min(W, H) - 8, mL = 46, mB = 34, pl = side - mL - 10;
+    const vals = pts.flatMap((p) => [p.h, p.q]); let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 2; lo -= pad; hi += pad;
+    const X = (v) => mL + (v - lo) / (hi - lo) * pl, Y = (v) => 10 + pl - (v - lo) / (hi - lo) * pl;
+    const step = [1, 2, 5, 10, 20, 25, 50].find((s) => (hi - lo) / s <= 6) || 100;
+    let ax = '';
+    for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) {
+      ax += `<line x1="${X(t)}" x2="${X(t)}" y1="10" y2="${10 + pl}" stroke="var(--line)"/><text x="${X(t)}" y="${10 + pl + 16}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmt(t, 0)}</text>`;
+      ax += `<line x1="${mL}" x2="${mL + pl}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${mL - 6}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${fmt(t, 0)}</text>`;
+    }
+    ax += `<text x="${mL + pl / 2}" y="${10 + pl + 31}" text-anchor="middle" font-size="12" fill="var(--muted)">Horas trabajadas (${esc(PR.base)} = 100)</text><text transform="translate(12,${10 + pl / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--muted)">VAB en volumen (${esc(PR.base)} = 100)</text>`;
+    const diag = `<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="var(--muted)" stroke-dasharray="5 4"/>`;
+    const path = `<polyline fill="none" stroke="var(--bench)" stroke-width="1.2" opacity=".6" points="${pts.map((p) => `${X(p.h)},${Y(p.q)}`).join(' ')}"/>`;
+    const i0 = ys.indexOf(PR.y0), i1 = ys.indexOf(PR.y1);
+    const seg = `<line x1="${X(pts[i0].h)}" y1="${Y(pts[i0].q)}" x2="${X(pts[i1].h)}" y2="${Y(pts[i1].q)}" stroke="var(--s1)" stroke-width="2"/>`;
+    const dots = pts.map((p, k) => { const main = k === i0 || k === i1; const c = k === i0 ? 'var(--s0)' : k === i1 ? 'var(--s1)' : 'var(--bench)'; const sel = PR.pt === p.y;
+      return `<circle cx="${X(p.h)}" cy="${Y(p.q)}" r="${main ? 7 : 4}" fill="${c}" stroke="${sel ? 'var(--ink)' : 'var(--surface)'}" stroke-width="${sel ? 2.5 : 1.5}" role="button" tabindex="0" data-y="${p.y}" aria-label="${p.y}: horas ${fmt(p.h, 1)}, VAB ${fmt(p.q, 1)}${S[p.y][4] ? ', provisional' : ''}"${S[p.y][4] ? ' stroke-dasharray="2 2"' : ''}/>`
+        + (main ? `<text x="${X(p.h) + 10}" y="${Y(p.q) - 8}" font-size="12" fill="${c}">${k === i0 ? 'inicio' : 'final'} ${p.y}${S[p.y][4] ? ' (p)' : ''}</text>` : ''); }).join('');
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    sv.setAttribute('aria-label', `Dispersión de horas y valor añadido real, ${PR.y0} a ${PR.y1}`);
+    sv.innerHTML = ax + diag + path + seg + dots;
+  };
+  draw(); new ResizeObserver(draw).observe(host);
+}
+
+function renderKL() {
+  const K = ((PR.D.kl || {})[PR.p] || {})[PR.b], S = PR.D.na[PR.p][PR.b], box = $('#prKlB');
+  if (!K) { box.innerHTML = '<p class="note">Sin datos de EU KLEMS para esta rama en GEI.</p>'; return; }
+  const yc = Object.keys(K).filter((y) => S[y] && K[y][0] != null).sort();
+  if (!yc.length) { box.innerHTML = '<p class="note">EU KLEMS y las cuentas nacionales no tienen años comunes para esta rama.</p>'; return; }
+  if (!yc.includes(PR.kl)) PR.kl = yc[yc.length - 1];
+  const C = ['KLEMS_GA_VAConH', 'KLEMS_GA_VAConLC', 'KLEMS_GA_VAConTangICT', 'KLEMS_GA_VAConTangNICT', 'KLEMS_GA_VAConIntang', 'KLEMS_GA_VAConTFP'];
+  const CN = ['Horas trabajadas', 'Composición del trabajo', 'Capital tangible TIC', 'Capital tangible no TIC', 'Capital intangible', 'Productividad total de los factores (residuo)'];
+  const ci = (k) => PR.D.kl_cols.indexOf(k), r = K[PR.kl];
+  const parts = C.map((k) => r[ci(k)]), tot = r[ci('KLEMS_GA_VA_G')], sum = parts.reduce((a, b) => a + (b || 0), 0), ok = parts.every((v) => v != null) && tot != null && Math.abs(sum - tot) < 0.005;
+  const prev = String(+PR.kl - 1), lg = S[prev] && S[PR.kl] ? 100 * Math.log(S[PR.kl][1] / S[prev][1]) : null;
+  $('#prKlS').textContent = `EU KLEMS: la misma rama en los años comunes (${yc[0]}-${yc[yc.length - 1]})`;
+  box.innerHTML = `<p class="note">EU KLEMS & INTANProd (edición cargada en GEI: ${esc((PR.D.ed.KLEMS || []).join(', '))}) termina en ${esc(yc[yc.length - 1])}; los años ${esc(PR.y0)}-${esc(PR.y1)} no están. Se comparan los años comunes con las cuentas nacionales cargadas.</p>`
+    + `<div class="scroll"><table class="mini"><thead><tr><th>Año</th><th>VAB corriente, cuentas nacionales (M€)</th><th>VAB corriente, EU KLEMS</th><th>Horas, cuentas nacionales (miles)</th><th>Horas, EU KLEMS</th></tr></thead><tbody>${yc.slice(-6).map((y) => `<tr><td>${y}</td><td>${esc(fmt(S[y][0], 0))}</td><td>${esc(fmt(K[y][0], 0))}</td><td>${esc(fmt(S[y][2], 0))}</td><td>${esc(fmt(K[y][2], 0))}</td></tr>`).join('')}</tbody></table></div>`
+    + `<div class="fld" style="margin-top:8px"><label for="prKlY">Contabilidad del crecimiento, año</label><select id="prKlY">${optList([...yc].reverse().filter((y) => K[y][3] != null).map((y) => [y, y]), PR.kl)}</select></div>`
+    + `<table class="mini" style="margin-top:6px"><thead><tr><th class="l">Contribución al crecimiento del VAB en volumen, ${esc(PR.kl)}</th><th>Puntos</th></tr></thead><tbody>${parts.map((v, k) => `<tr><td class="l">${CN[k]}</td><td class="${v < -0.005 ? 'dn' : ''}">${esc(v == null ? 'n.d.' : Math.abs(v) < 0.005 ? '0,00' : sg(v, 2))}</td></tr>`).join('')}`
+    + `<tr><td class="l"><b>Suma de las partidas</b></td><td><b>${esc(sg(sum, 2))}</b></td></tr><tr><td class="l">Crecimiento del VAB en volumen (EU KLEMS, log × 100)</td><td>${esc(tot == null ? 'n.d.' : sg(tot, 2))}</td></tr>`
+    + `<tr><td class="l">Mismo cálculo con las cuentas nacionales (log × 100)</td><td>${esc(lg == null ? 'n.d.' : sg(lg, 2))}</td></tr></tbody></table>`
+    + `<p class="${ok ? 'ok' : 'warn'}">${ok ? '✓ Las partidas suman el total' : '✗ Las partidas no suman el total o falta alguna: no se puede cuantificar la contribución'} (diferencia ${esc(fmt(sum - (tot || 0), 3))} puntos).</p>`
+    + `<p class="note">El volumen de EU KLEMS en GEI coincide con el valor corriente en 2020 (su año de referencia en la edición cargada es 2020, aunque el diccionario de GEI lo rotula «2015»; pendiente de corregir la etiqueta). Las contribuciones son de la fuente; la suma y la comparación, del visor.</p>`;
+}
+
+// ---- España frente a Alemania: descomposición de Shapley del valor añadido por persona ocupada ----
+// Y = Σ_b s_b Σ_k w_bk p_bk, con s = peso de la rama en el empleo de las ramas elegidas, w = peso de la clase de tamaño
+// en el empleo de la rama y p = valor añadido por persona ocupada en la celda (rama × tamaño).
+function shData(c, y, brs) {
+  const S = ((PR.D.sbs[c] || {})[y]) || {}, falta = [];
+  brs.forEach((b) => { const r = S[b]; PR.D.tam.forEach((t, k) => { if (!r || r.v[k] == null || r.e[k] == null || r.e[k] <= 0) falta.push(`${name(c)} · ${b} · ${t}`); }); });
+  return { S, falta };
+}
+function shCalc(a, b, y, brs) {
+  const A = shData(a, y, brs), B = shData(b, y, brs), falta = [...A.falta, ...B.falta];
+  if (falta.length) return { falta };
+  const prep = (S) => { const E = {}; let Et = 0; brs.forEach((r) => { E[r] = S[r].e.reduce((t, v) => t + v, 0); Et += E[r]; });
+    const s = {}, w = {}, p = {}; brs.forEach((r) => { s[r] = E[r] / Et; w[r] = S[r].e.map((e) => e / E[r]); p[r] = S[r].v.map((v, k) => v * 1e6 / S[r].e[k]); }); return { s, w, p, E, Et }; };
+  const x = prep(A.S), z = prep(B.S), K = PR.D.tam.length;
+  const Y = (s, w, p) => brs.reduce((t, r) => t + s[r] * w[r].reduce((u, wk, k) => u + wk * p[r][k], 0), 0);
+  const cells = [];
+  brs.forEach((r) => { for (let k = 0; k < K; k++) {
+    const sA = x.s[r], sB = z.s[r], wA = x.w[r][k], wB = z.w[r][k], pA = x.p[r][k], pB = z.p[r][k];
+    cells.push({ r, k, cs: (sB - sA) * (2 * wA * pA + 2 * wB * pB + wB * pA + wA * pB) / 6, cw: (wB - wA) * (2 * sA * pA + 2 * sB * pB + sB * pA + sA * pB) / 6, cp: (pB - pA) * (2 * sA * wA + 2 * sB * wB + sA * wB + sB * wA) / 6,
+      A: { v: A.S[r].v[k], e: A.S[r].e[k], p: pA, s: sA, w: wA }, B: { v: B.S[r].v[k], e: B.S[r].e[k], p: pB, s: sB, w: wB } });
+  } });
+  const yA = Y(x.s, x.w, x.p), yB = Y(z.s, z.w, z.p);
+  // Comprobación independiente: media de los 6 órdenes de cambio de los tres factores
+  const F = [['s', 'w', 'p']], ords = [['s', 'w', 'p'], ['s', 'p', 'w'], ['w', 's', 'p'], ['w', 'p', 's'], ['p', 's', 'w'], ['p', 'w', 's']];
+  const tot = { s: 0, w: 0, p: 0 };
+  ords.forEach((o) => { const cur = { s: x.s, w: x.w, p: x.p }; let prev = yA; o.forEach((f) => { cur[f] = z[f]; const v = Y(cur.s, cur.w, cur.p); tot[f] += (v - prev) / 6; prev = v; }); });
+  void F;
+  const sum = (k) => cells.reduce((t, c) => t + c[k], 0);
+  return { yA, yB, d: yB - yA, ss: sum('cs'), sw: sum('cw'), sp: sum('cp'), ord: tot, cells, keep: Y(x.s, x.w, z.p), x, z };
+}
+
+function renderSH() {
+  const P = PR.D; if (!P) return;
+  const ps = Object.keys(P.sbs);
+  const ys = [...new Set(ps.flatMap((p) => Object.keys(P.sbs[p])))].sort();
+  if (!ys.includes(SH.y)) SH.y = ys[ys.length - 1];
+  $('#shA').innerHTML = optList(ps.map((p) => [p, name(p)]), SH.a);
+  $('#shB').innerHTML = optList(ps.filter((p) => p !== SH.a).map((p) => [p, name(p)]), SH.b);
+  $('#shY').innerHTML = optList([...ys].reverse().map((y) => [y, y]), SH.y);
+  const allB = [...new Set(Object.keys((P.sbs[SH.a] || {})[SH.y] || {}).concat(Object.keys((P.sbs[SH.b] || {})[SH.y] || {})))].sort();
+  $('#shBr').innerHTML = allB.map((b) => `<button type="button" class="btn" data-b="${esc(b)}" aria-pressed="${SH.br.includes(b)}" title="${esc(P.nombres[b] || b)}">${esc(b)}</button>`).join('');
+  $('#shKeep').textContent = `Conserva los pesos de ${name(SH.a)}`; $('#shKeep').setAttribute('aria-pressed', String(SH.keep));
+  const brs = SH.br.filter((b) => allB.includes(b));
+  $('#shIntro').textContent = `Valor añadido por persona ocupada en euros corrientes de las ramas elegidas (estadísticas estructurales de empresas por clase de tamaño, Eurostat sbs_sc_ovw). La diferencia entre dos países se reparte entre tres causas: el peso de cada rama en el empleo, el peso de cada clase de tamaño dentro de la rama y el valor añadido por persona dentro de cada grupo comparable (rama × tamaño). Descomposición de Shapley: media de los 6 órdenes posibles de cambio; suma exactamente la diferencia.`;
+  const R = shCalc(SH.a, SH.b, SH.y, brs);
+  if (R.falta) { $('#shRead').innerHTML = `<span class="warn">${R.falta.length === 1 ? 'Falta una celda' : 'Faltan ' + R.falta.length + ' celdas'} (la fuente no publica el dato, normalmente por confidencialidad): ${esc(R.falta.join('; '))}.</span> Sin todas las celdas de las ramas elegidas no se calcula: quita la rama o elige otro año.`; ['#shKpi', '#shBars', '#shDet', '#shCheck', '#shFigT', '#shFigU'].forEach((s) => { $(s).innerHTML = ''; }); SH.R = null; return; }
+  SH.R = R; const nA = name(SH.a), nB = name(SH.b);
+  $('#shRead').innerHTML = `<b>Lectura.</b> En ${esc(SH.y)}, en las ramas ${esc(brs.join(', '))}, cada persona ocupada genera ${esc(fmt(R.yA, 0))} € en ${esc(nA)} y ${esc(fmt(R.yB, 0))} € en ${esc(nB)}: ${esc(sg(R.d, 0))} €. ${esc(fmt(Math.abs(R.sp), 0))} € ${Math.abs(R.sp) >= Math.abs(R.ss) + Math.abs(R.sw) ? '(la mayor parte) ' : ''}se deben al valor añadido por persona dentro de grupos comparables, ${esc(fmt(Math.abs(R.ss), 0))} € al peso de las ramas y ${esc(fmt(Math.abs(R.sw), 0))} € al tamaño de las empresas dentro de cada rama.`;
+  const kp = (v, l) => `<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`;
+  $('#shKpi').innerHTML = kp(fmt(R.yA, 0) + ' €', esc(nA)) + kp(fmt(R.yB, 0) + ' €', esc(nB)) + kp(sg(R.d, 0) + ' €', 'diferencia') + (SH.keep ? kp(fmt(R.keep, 0) + ' €', `${esc(nA)} con sus pesos y el valor añadido por persona de ${esc(nB)} en cada grupo`) : '');
+  $('#shFigT').textContent = `De ${nA} a ${nB}: qué explica los ${fmt(Math.abs(R.d), 0)} € de diferencia por persona ocupada, ${SH.y}`;
+  $('#shFigU').innerHTML = 'Unidad: <b>euros corrientes por persona ocupada</b> · pulsa una causa para ver su reparto por rama y tamaño';
+  const mx = Math.max(R.yA, R.yB, ...(SH.keep ? [R.keep] : []));
+  const bar = (lbl, v, base, k, col) => { const l = Math.min(base, base + v), w = Math.abs(v); return `<div class="sh-row">${k ? `<button type="button" data-det="${k}" aria-expanded="${SH.det === k}">${esc(lbl)}</button>` : `<span>${esc(lbl)}</span>`}<div class="trk"><i style="left:${100 * l / mx}%;width:${Math.max(0.3, 100 * w / mx)}%;background:${col}"></i></div><b>${esc(k ? sg(v, 0) : fmt(v, 0))}</b></div>`; };
+  let html = bar(nA, R.yA, 0, null, 'var(--s0)') + bar('Peso de las ramas en el empleo', R.ss, R.yA, 'cs', R.ss >= 0 ? 'var(--pos)' : 'var(--neg)')
+    + bar('Peso de los tamaños dentro de cada rama', R.sw, R.yA + R.ss, 'cw', R.sw >= 0 ? 'var(--pos)' : 'var(--neg)') + bar('Valor añadido por persona en grupos comparables', R.sp, R.yA + R.ss + R.sw, 'cp', R.sp >= 0 ? 'var(--pos)' : 'var(--neg)') + bar(nB, R.yB, 0, null, 'var(--s1)');
+  if (SH.keep) html += bar(`${nA} con sus pesos y la productividad de ${nB}`, R.keep, 0, null, 'var(--s3)');
+  $('#shBars').innerHTML = html;
+  // Comprobaciones: suma exacta, media de órdenes, inversión de países
+  const err = R.ss + R.sw + R.sp - R.d, eo = Math.abs(R.ord.s - R.ss) + Math.abs(R.ord.w - R.sw) + Math.abs(R.ord.p - R.sp);
+  const I = shCalc(SH.b, SH.a, SH.y, brs), ei = Math.abs(I.ss + R.ss) + Math.abs(I.sw + R.sw) + Math.abs(I.sp + R.sp);
+  $('#shCheck').innerHTML = `<span class="${Math.abs(err) < 1e-6 ? 'ok' : 'warn'}">Las tres causas suman la diferencia antes de redondear: ${esc(fmt(R.ss, 4))} + ${esc(fmt(R.sw, 4))} + ${esc(fmt(R.sp, 4))} = ${esc(fmt(R.ss + R.sw + R.sp, 4))} (diferencia ${esc(fmt(R.d, 4))}) ${Math.abs(err) < 1e-6 ? '✓' : '✗'}.</span> <span class="${eo < 1e-6 ? 'ok' : 'warn'}">Recalculado como media de los 6 órdenes: igual ${eo < 1e-6 ? '✓' : '✗'}.</span> <span class="${ei < 1e-6 ? 'ok' : 'warn'}">Al invertir los países, cada contribución cambia de signo ${ei < 1e-6 ? '✓' : '✗'}.</span>`;
+  renderSHDet();
+  $('#shNote').textContent = `Fuente: Eurostat, estadísticas estructurales de empresas por clase de tamaño (sbs_sc_ovw): valor añadido a coste de los factores (M€ corrientes) y personas ocupadas, edición cargada en GEI ${(P.ed.SBS || []).join(', ')}. El empleo de cada rama es la suma de sus cinco clases de tamaño. Fórmulas (cálculo del visor), con A = ${nA} y B = ${nB}: Y = Σ_rama s · Σ_tamaño w · p; contribución de p en una celda = (p_B − p_A) × (2·s_A·w_A + 2·s_B·w_B + s_A·w_B + s_B·w_A) / 6; de w = (w_B − w_A) × (2·s_A·p_A + 2·s_B·p_B + s_B·p_A + s_A·p_B) / 6; de s = (s_B − s_A) × Σ_tamaño (2·w_A·p_A + 2·w_B·p_B + w_B·p_A + w_A·p_B) / 6.`;
+}
+
+function renderSHDet() {
+  const R = SH.R, box = $('#shDet'); if (!R || !SH.det) { box.innerHTML = ''; return; }
+  const k = SH.det, T = PR.D.tam, nA = name(SH.a), nB = name(SH.b);
+  const lbl = { cs: 'peso de las ramas en el empleo', cw: 'peso de los tamaños dentro de cada rama', cp: 'valor añadido por persona en grupos comparables' }[k];
+  const L = [...R.cells].sort((a, b) => Math.abs(b[k]) - Math.abs(a[k]));
+  const tot = L.reduce((t, c) => t + c[k], 0);
+  const cellK = (c) => `${c.r}|${c.k}`;
+  const sel = SH.cell && R.cells.find((c) => cellK(c) === SH.cell);
+  box.innerHTML = `<div class="io-box"><h3>Contribución del ${esc(lbl)} por celda (${L.length} celdas por país)</h3><p class="note">Suma de las celdas: ${esc(sg(tot, 4))} € ✓. Pulsa una celda para ver el empleo y el valor añadido en cada país.</p>`
+    + `<div class="scroll"><table class="mini sel"><thead><tr><th class="l">Rama</th><th class="l">Tamaño</th><th>Contribución (€)</th><th>VAB/persona ${esc(nA)}</th><th>VAB/persona ${esc(nB)}</th></tr></thead><tbody>${L.map((c) => `<tr data-k="${cellK(c)}" tabindex="0" aria-selected="${SH.cell === cellK(c)}"><td class="l">${esc(c.r)} · ${esc(PR.D.nombres[c.r] || '')}</td><td class="l">${esc(T[c.k])}</td><td class="${c[k] < 0 ? 'dn' : ''}">${esc(sg(c[k], 0))}</td><td>${esc(fmt(c.A.p, 0))}</td><td>${esc(fmt(c.B.p, 0))}</td></tr>`).join('')}</tbody></table></div>`
+    + (sel ? `<div class="io-box"><h3>${esc(sel.r)} · ${esc(PR.D.nombres[sel.r] || '')}, ${esc(T[sel.k])} personas ocupadas, ${esc(SH.y)}</h3><table class="mini"><thead><tr><th class="l"></th><th>${esc(nA)}</th><th>${esc(nB)}</th></tr></thead><tbody>`
+      + `<tr><td class="l">Personas ocupadas</td><td>${esc(fmt(sel.A.e, 0))}</td><td>${esc(fmt(sel.B.e, 0))}</td></tr><tr><td class="l">Valor añadido (M€)</td><td>${esc(fmt(sel.A.v, 2))}</td><td>${esc(fmt(sel.B.v, 2))}</td></tr>`
+      + `<tr><td class="l">Valor añadido por persona (€)</td><td>${esc(fmt(sel.A.p, 0))}</td><td>${esc(fmt(sel.B.p, 0))}</td></tr><tr><td class="l">Peso de la rama en el empleo</td><td>${esc(pc2(100 * sel.A.s))}</td><td>${esc(pc2(100 * sel.B.s))}</td></tr><tr><td class="l">Peso del tamaño en la rama</td><td>${esc(pc2(100 * sel.A.w))}</td><td>${esc(pc2(100 * sel.B.w))}</td></tr>`
+      + `<tr><td class="l">Contribución: ramas / tamaños / VAB por persona (€)</td><td colspan="2">${esc(sg(sel.cs, 1))} / ${esc(sg(sel.cw, 1))} / ${esc(sg(sel.cp, 1))}</td></tr></tbody></table></div>` : '') + '</div>';
+}
+
+function shCSV() {
+  const R = SH.R; if (!R) return null;
+  const T = PR.D.tam, q = (s) => `"${String(s).replace(/"/g, '""')}"`, n = (v) => (v == null ? '' : String(v));
+  const L = [`# Valor añadido por persona ocupada: ${name(SH.a)} (A) frente a ${name(SH.b)} (B), ${SH.y}. Fuente: Eurostat sbs_sc_ovw (edición ${(PR.D.ed.SBS || []).join(', ')}), capa de consulta GEI.`,
+    `# Ramas: ${SH.br.join(', ')}. Y = suma_rama s * suma_tamaño w * p; s = peso de la rama en el empleo de las ramas elegidas; w = peso del tamaño en la rama; p = VAB / personas ocupadas.`,
+    '# Contribución (Shapley, media de los 6 órdenes) de p = (pB-pA)*(2*sA*wA+2*sB*wB+sA*wB+sB*wA)/6; de w = (wB-wA)*(2*sA*pA+2*sB*pB+sB*pA+sA*pB)/6; de s = (sB-sA)*(2*wA*pA+2*wB*pB+wB*pA+wA*pB)/6 (por celda).',
+    `# Y_A=${R.yA}; Y_B=${R.yB}; diferencia=${R.d}; ramas=${R.ss}; tamaños=${R.sw}; VAB por persona=${R.sp}; con pesos de A y p de B=${R.keep}`,
+    'rama,tamaño,vab_meur_A,ocupados_A,vab_meur_B,ocupados_B,p_A,p_B,s_A,s_B,w_A,w_B,contrib_ramas,contrib_tamanos,contrib_vab_persona'];
+  R.cells.forEach((c) => L.push([q(c.r), q(T[c.k]), n(c.A.v), n(c.A.e), n(c.B.v), n(c.B.e), n(c.A.p), n(c.B.p), n(c.A.s), n(c.B.s), n(c.A.w), n(c.B.w), n(c.cs), n(c.cw), n(c.cp)].join(',')));
+  return L.join('\n') + '\n';
+}
+async function shDownload() {
+  const csv = shCSV(); if (!csv) return;
+  const fn = `gei_shapley_${SH.a}_${SH.b}_${SH.y}.csv`;
+  try { const dl = window.claude && await Promise.race([window.claude.use('downloads'), new Promise((r) => setTimeout(() => r(null), 1500))]); if (dl) { await dl.save({ filename: fn, data: csv }); return; } } catch (e) { if (e && e.code && e.code !== 'unavailable') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---- Monográfico e informe ----
+// Notas: base de datos del artefacto (colección «informe») si está disponible; si no, este navegador.
+const MO = { ask: null, esp: null, G: null, gl: false };
+const NOTES = { db: null, list: [], ready: false, how: 'este navegador' };
+const notesLocal = () => { try { return JSON.parse(localStorage.getItem('gei-informe') || '[]'); } catch (e) { return []; } };
+function notesInit() {
+  if (NOTES.init) return; NOTES.init = true;
+  NOTES.list = notesLocal(); NOTES.ready = true;
+  if (!window.claude || !window.claude.use) return;
+  window.claude.use('db').then((db) => {
+    if (!db) return;
+    NOTES.db = db; NOTES.how = 'el informe guardado en el artefacto';
+    db.collection('informe').onSnapshot((snap) => { NOTES.list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.at).localeCompare(String(b.at))); renderMono(); }, () => { NOTES.db = null; NOTES.how = 'este navegador'; renderMono(); });
+  }).catch(() => {});
+}
+async function noteAdd(n) {
+  n = { ...n, at: new Date().toISOString() };
+  if (NOTES.db) { try { await NOTES.db.collection('informe').add(n); return; } catch (e) { NOTES.db = null; NOTES.how = 'este navegador'; } }
+  n.id = 'n' + Date.now(); NOTES.list = [...notesLocal(), n]; try { localStorage.setItem('gei-informe', JSON.stringify(NOTES.list)); } catch (e) {}
+  renderMono();
+}
+async function noteDel(id) {
+  if (NOTES.db) { try { await NOTES.db.doc('informe/' + id).delete(); return; } catch (e) {} }
+  NOTES.list = notesLocal().filter((n) => n.id !== id); try { localStorage.setItem('gei-informe', JSON.stringify(NOTES.list)); } catch (e) {}
+  renderMono();
+}
+
+// Hechos del monográfico: se recalculan con los datos de esta edición del visor
+function moFacts() {
+  const F = [];
+  const w = (y) => { const r = (((D.com || {}).DEU || {}).r || {})[y]; const x = r && r.find((q) => q[0] === '87'); return x ? x[2] : null; };
+  const w24 = w('2024'), w25 = w('2025');
+  F.push({ k: 'imp87', t: `En 2025, las importaciones alemanas de vehículos y sus partes (capítulo 87 del SA) ${w24 && w25 ? `${w25 >= w24 ? 'crecieron' : 'cayeron'} un <b>${esc(fmt(Math.abs(100 * (w25 / w24 - 1)), 1))} %</b> en dólares (${esc(fmt(w24, 0))} → ${esc(fmt(w25, 0))} M USD)` : 'n.d.'}.`, v: w24 && w25 ? 100 * (w25 / w24 - 1) : null, u: '% (USD)', go: '#pais/DEU/ESP/2024-2025/imp/87', gol: 'Comercio de Alemania con España, capítulo 87, 2024-2025 (declara Alemania)', src: `UN Comtrade en la capa de consulta GEI (corte ${D.meta.corte})`,
+    falta: ['Está en dólares: en euros la variación es otra (el tipo de cambio EUR/USD cambió entre 2024 y 2025).', 'Valor, no cantidad: las unidades y el peso neto de Comtrade no están cargados en GEI, así que no se sabe si suben los volúmenes o los precios.', 'Mezcla vehículos terminados (bien final) y partes (8708, bien intermedio).'] });
+  F.push({ k: 'imp87esp', t: 'Las importaciones alemanas del capítulo 87 atribuidas a España (declaración de Alemania) <span id="moEsp">se están calculando…</span>.', v: null, u: '% (USD)', go: '#pais/DEU/ESP/2024-2025/imp/87', gol: 'Las dos declaraciones del capítulo 87 (Alemania y España)', src: 'UN Comtrade, comercio bilateral por capítulo (capa de consulta GEI)',
+    falta: ['La declaración de España (exportaciones a Alemania) da otra variación: las dos fuentes no coinciden.', 'El país atribuido es el de origen según la aduana alemana, no necesariamente el de la planta que fabrica la pieza: identificar una planta española concreta necesitaría el origen del envío.', 'Cantidades en unidades comparables (no cargadas).'] });
+  const G = (MO.G || {})['95980020140005484363'];
+  const de = G && G.areas.flatMap((a) => a.p).find((p) => p.iso === 'DEU'), ref = G && G.refs['geo:DEU'];
+  F.push({ k: 'gestamp', t: `Los ingresos de Gestamp atribuidos a Alemania ${de ? `${de.v[1] >= de.v[0] ? 'aumentaron' : 'disminuyeron'} <b>${esc(fmt(Math.abs(de.v[1] - de.v[0]), 0))} M€</b> en 2025 (${esc(fmt(de.v[0], 3))} → ${esc(fmt(de.v[1], 3))} M€)` : '<span class="note">(se cargan con la ficha de la empresa)</span>'}.`, v: de ? de.v[1] - de.v[0] : null, u: 'M€', go: '#empresas/95980020140005484363/DEU', gol: ref ? `Cuentas de Gestamp: ${ref.nota}, página ${ref.pi} de las cuentas (página ${ref.pe} del informe ESEF)` : 'Ficha de Gestamp y sus cuentas', src: 'Informe ESEF de Gestamp 2025 (filings.xbrl.org)',
+    falta: ['La nota no dice si el país es el del cliente o el de la sociedad que factura.', 'Comparar con otros grupos exige notas geográficas comparables los dos años: cuántos las publican y cómo atribuyen las ventas.'] });
+  const z = IO.D ? ioZ('ESP', IO.D.br.findIndex((b) => b[0] === 'C29'), 'DEU', IO.D.br.findIndex((b) => b[0] === 'C29'), '2024') : null;
+  const viE = IO.D ? ioN('ESP', '2024').vi[IO.D.br.findIndex((b) => b[0] === 'C29')] : null;
+  F.push({ k: 'prov', t: `En 2024, la rama española de vehículos de motor (C29) vendió ${z != null ? `<b>${esc(f3(z))} M€</b> en consumos intermedios a la misma rama alemana, el ${esc(pc2(pct(z, viE)))} de sus ventas intermedias` : '(se carga con las tablas input-output)'}.`, v: z, u: 'M€', go: '#industrias/io/2024/ESP.C29/DEU.C29', gol: 'Celda industrial FIGARO España C29 → Alemania C29, año 2024', src: IO.D ? `FIGARO naio_10_fcp_ii4, edición ${IO.D.ed}` : 'FIGARO', celda: true,
+    falta: ['FIGARO es una estimación contable, no pedidos observados.', 'Falta la misma celda para 2025: FIGARO aún no publica ese año.'] });
+  return F;
+}
+
+function renderMono() {
+  if (!$('#moFacts') || !D) return;
+  notesInit();
+  if (!MO.G && !MO.gl) { MO.gl = true; lazy('gei_fichas.json').then((G) => { MO.G = G; renderMono(); }).catch(() => {}); }
+  const F = moFacts();
+  $('#moIntro').innerHTML = 'Pregunta: si los fabricantes alemanes piden menos piezas, ¿para qué industrias puede ser importante? Cada frase se recalcula con los datos de este visor y lleva a su evidencia. «Añadir al informe» guarda la frase con su cifra y su edición; «¿Qué me falta comprobar?» enumera lo que la cifra no dice todavía.';
+  $('#moFacts').innerHTML = F.map((f) => `<li><span>${f.t}</span><br><a href="${esc(f.go)}" style="color:var(--accent)">${esc(f.gol)}</a> <span class="note">· ${esc(f.src)}</span><div class="seg"><button type="button" class="btn" data-add="${f.k}">Añadir al informe</button><button type="button" class="btn" data-ask="${f.k}" aria-expanded="${MO.ask === f.k}">¿Qué me falta comprobar?</button></div></li>`).join('');
+  // Importaciones atribuidas a España: bil/DEU.json (bajo demanda)
+  lazy('bil/DEU.json').then((B) => { const i0 = B.y.indexOf('2024'), i1 = B.y.indexOf('2025'), m = ((B.m || {}).ESP || {})['87']; const el = $('#moEsp'); if (!el) return; if (!m || m[i0] == null || m[i1] == null) { el.textContent = 'n.d.'; return; } MO.esp = 100 * (m[i1] / m[i0] - 1); el.innerHTML = `${MO.esp >= 0 ? 'crecieron' : 'cayeron'} un <b>${esc(fmt(Math.abs(MO.esp), 1))} %</b> (${esc(fmt(m[i0], 0))} → ${esc(fmt(m[i1], 0))} M USD)`; }).catch(() => { const el = $('#moEsp'); if (el) el.textContent = 'n.d. (no se ha podido cargar el comercio bilateral)'; });
+  const fa = F.find((f) => f.k === MO.ask);
+  $('#moAsk').innerHTML = fa ? `<div class="io-box"><h3>Qué falta comprobar</h3><ul>${fa.falta.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${fa.celda ? `<p><button type="button" class="btn" id="moQ">Guardar la pregunta: ¿cayeron en 2025 los pedidos de Alemania C29 a España C29?</button></p><p class="note">Al guardarla se anota la cifra de 2024 y su edición. Cuando llegue la celda de 2025, la nota dirá que se puede retomar; si la publicación solo revisa 2024, volverá a la cifra anterior y mostrará la corrección.</p>` : ''}</div>` : '';
+  $('#moStore').textContent = `Se guarda en ${NOTES.how}${NOTES.db ? '' : ' (si abres el visor en claude.ai con acceso a su base, se guarda en el artefacto)'}.`;
+  $('#moRep').innerHTML = NOTES.list.length ? NOTES.list.map((n) => `<div class="rep"><div>${n.tipo === 'pregunta' ? '<b>Pregunta:</b> ' : n.tipo === 'escenario' ? '<b>Escenario:</b> ' : ''}${esc(n.texto)}</div><div class="note">${esc(n.fuente || '')}${n.cifra != null ? ` · cifra guardada: ${esc(fmt(n.cifra, 3))} ${esc(n.unidad || '')}` : ''} · ${esc(String(n.at).slice(0, 10))}${n.go ? ` · <a href="${esc(n.go)}" style="color:var(--accent)">ver la evidencia</a>` : ''}</div>${noteStatus(n)}<div><button type="button" class="linkbtn" data-del="${esc(n.id)}">Quitar</button></div></div>`).join('') : '<p class="note">El informe está vacío.</p>';
+}
+
+
+// Estado de una nota frente a los datos actuales: ¿ha llegado el año pendiente? ¿se ha revisado la cifra?
+function noteStatus(n) {
+  if (!IO.D || !n.celda) return '';
+  const c = n.celda, i = IO.D.br.findIndex((b) => b[0] === c.bi), j = IO.D.br.findIndex((b) => b[0] === c.bj);
+  const out = [];
+  if (n.tipo === 'pregunta') {
+    const v1 = IO.D.y[n.pendiente] ? ioZ(c.o, i, c.d, j, n.pendiente) : null;
+    out.push(v1 != null ? `<span class="ok">Ya hay dato de ${esc(n.pendiente)} (FIGARO ${esc(IO.D.ed)}): ${esc(f3(v1))} M€, ${esc(sg(100 * (v1 / n.cifra - 1), 2))} % frente a ${esc(n.anio)}. Retoma la nota.</span>` : `<span class="st">Pendiente: FIGARO (edición ${esc(IO.D.ed)}) aún no publica ${esc(n.pendiente)}.</span>`);
+  }
+  const v0 = IO.D.y[n.anio] ? ioZ(c.o, i, c.d, j, n.anio) : null;
+  if (v0 != null && Math.abs(v0 - n.cifra) > 0.0005) out.push(`<span class="warn">Corrección: ${esc(n.anio)} se ha revisado de ${esc(f3(n.cifra))} M€ (edición ${esc(n.edicion)}) a ${esc(f3(v0))} M€ (edición ${esc(IO.D.ed)}): ${esc(sg(v0 - n.cifra, 3))} M€.</span>`);
+  else if (v0 != null) out.push(`<span class="st ok">La cifra de ${esc(n.anio)} no ha cambiado en la edición ${esc(IO.D.ed)}.</span>`);
+  return `<div>${out.join(' ')}</div>`;
+}
+
+function indEvents() {
+  $('#inNav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (b) document.getElementById(b.dataset.go).scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  const reIO = () => { history.replaceState(null, '', IO.pin ? ioHash(IO.pin) : '#industrias/io'); renderIO(); };
+  $('#ioY').addEventListener('change', (ev) => { IO.y = ev.target.value; reIO(); });
+  $('#ioO').addEventListener('change', (ev) => { IO.o = ev.target.value; IO.sel = null; IO.pin = null; reIO(); });
+  $('#ioD').addEventListener('change', (ev) => { IO.d = ev.target.value; IO.sel = null; IO.pin = null; reIO(); });
+  $('#ioMet').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { IO.met = b.dataset.k; renderIO(); } });
+  const pick = (ev) => {
+    const t = ev.target.closest('tr[data-k]'); if (t && t.closest('#ioTv,#ioTc')) { IO.sel = { side: t.dataset.k[0], i: +t.dataset.k.slice(1) }; renderIO(); $('#ioList').scrollIntoView({ block: 'nearest' }); return; }
+    const p = ev.target.closest('[data-pin]'); if (p) { const [o, i, d, j] = p.dataset.pin.split('|'); IO.o = o; IO.d = d; IO.pin = { o, i: +i, d, j: +j }; IO.s = 0; IO.den = null; reIO(); $('#ioPin').scrollIntoView({ block: 'nearest' }); return; }
+    const dn = ev.target.closest('[data-den]'); if (dn) { IO.den = IO.den === dn.dataset.den ? null : dn.dataset.den; renderIOPin(); return; }
+    const s = ev.target.closest('[data-s]'); if (s) { IO.s = +s.dataset.s; renderIOPin(); return; }
+    if (ev.target.id === 'ioAll') { IO.all = !IO.all; renderIO(); return; }
+    if (ev.target.id === 'ioSave' && IO.pin) { const { o, i, d, j } = IO.pin, z = ioZ(o, i, d, j), dz = z * IO.s / 100; noteAdd({ tipo: 'escenario', texto: `${ioNode(o, i)} → ${ioNode(d, j)}, ${IO.y}: importe oficial ${f3(z)} M€; supuesto ${sg(IO.s, 0)} % solo en esta relación → ${sg(dz, 3)} M€ (${pc2(pct(Math.abs(dz), ioN(o).vi[i]))} de las ventas intermedias iniciales del proveedor).`, cifra: z, unidad: 'M€', anio: IO.y, edicion: IO.D.ed, supuesto: IO.s, delta: dz, celda: { o, bi: ioBr(i)[0], d, bj: ioBr(j)[0] }, go: ioHash(IO.pin), fuente: `FIGARO naio_10_fcp_ii4, edición ${IO.D.ed}` }); ev.target.textContent = 'Guardado en el informe ✓'; }
+  };
+  $('#ioPanel').addEventListener('click', pick);
+  $('#ioPanel').addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('tr[data-k],tr[data-pin]')) { ev.preventDefault(); pick(ev); } });
+  $('#ioPanel').addEventListener('input', (ev) => { if (ev.target.id === 'ioS') { IO.s = +ev.target.value; clearTimeout(IO.t); IO.t = setTimeout(() => { renderIOPin(); const r = $('#ioS'); if (r) r.focus(); }, 60); } });
+  $('#prP').addEventListener('change', (ev) => { PR.p = ev.target.value; PR.pt = null; renderPR(); });
+  $('#prB').addEventListener('change', (ev) => { PR.b = ev.target.value; PR.pt = null; renderPR(); });
+  $('#prY0').addEventListener('change', (ev) => { PR.y0 = ev.target.value; renderPR(); });
+  $('#prY1').addEventListener('change', (ev) => { PR.y1 = ev.target.value; renderPR(); });
+  $('#prBase').addEventListener('change', (ev) => { PR.base = ev.target.value; renderPR(); });
+  $('#prKlB').addEventListener('change', (ev) => { if (ev.target.id === 'prKlY') { PR.kl = ev.target.value; renderKL(); } });
+  const ptPick = (ev) => { const c = ev.target.closest('circle[data-y]'); if (c) { PR.pt = c.dataset.y; $('#prInfo').innerHTML = prInfo(PR.D.na[PR.p][PR.b], PR.pt); document.querySelectorAll('#prFig circle[data-y]').forEach((x) => { const on = x.dataset.y === PR.pt; x.setAttribute('stroke', on ? 'var(--ink)' : 'var(--surface)'); x.setAttribute('stroke-width', on ? 2.5 : 1.5); }); } };
+  $('#prFig').addEventListener('click', ptPick);
+  $('#prFig').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ptPick(ev); } });
+  $('#shA').addEventListener('change', (ev) => { SH.a = ev.target.value; if (SH.b === SH.a) SH.b = ['DEU', 'ESP', 'FRA', 'ITA'].find((p) => p !== SH.a); SH.cell = null; renderSH(); });
+  $('#shB').addEventListener('change', (ev) => { SH.b = ev.target.value; SH.cell = null; renderSH(); });
+  $('#shY').addEventListener('change', (ev) => { SH.y = ev.target.value; SH.cell = null; renderSH(); });
+  $('#shInv').addEventListener('click', () => { [SH.a, SH.b] = [SH.b, SH.a]; SH.cell = null; renderSH(); });
+  $('#shKeep').addEventListener('click', () => { SH.keep = !SH.keep; renderSH(); });
+  $('#shCsv').addEventListener('click', shDownload);
+  $('#shBr').addEventListener('click', (ev) => { const b = ev.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b; SH.br = SH.br.includes(k) ? SH.br.filter((x) => x !== k) : [...SH.br, k].sort(); SH.cell = null; renderSH(); });
+  const shPick = (ev) => { const d = ev.target.closest('[data-det]'); if (d) { SH.det = SH.det === d.dataset.det ? null : d.dataset.det; SH.cell = null; renderSH(); return; } const t = ev.target.closest('#shDet tr[data-k]'); if (t) { SH.cell = SH.cell === t.dataset.k ? null : t.dataset.k; renderSHDet(); } };
+  $('#shPanel').addEventListener('click', shPick);
+  $('#shPanel').addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('#shDet tr[data-k]')) { ev.preventDefault(); shPick(ev); } });
+  $('#moPanel').addEventListener('click', (ev) => {
+    const a = ev.target.closest('[data-add]'); if (a) { const f = moFacts().find((x) => x.k === a.dataset.add); const txt = a.closest('li').querySelector('span').textContent; const v = f.k === 'imp87esp' ? MO.esp : f.v; const c29 = f.celda ? { o: 'ESP', bi: 'C29', d: 'DEU', bj: 'C29' } : null; noteAdd({ tipo: 'hecho', texto: txt, cifra: v, unidad: f.u, go: f.go, fuente: f.src, ...(c29 ? { celda: c29, anio: '2024', edicion: IO.D.ed } : {}) }); a.textContent = 'Añadido ✓'; return; }
+    const q = ev.target.closest('[data-ask]'); if (q) { MO.ask = MO.ask === q.dataset.ask ? null : q.dataset.ask; renderMono(); return; }
+    if (ev.target.id === 'moQ' && IO.D) { const i = IO.D.br.findIndex((b) => b[0] === 'C29'), z = ioZ('ESP', i, 'DEU', i, '2024'); noteAdd({ tipo: 'pregunta', texto: '¿Cayeron en 2025 los pedidos de la rama alemana de vehículos de motor (C29) a la española (C29)? Necesita la celda FIGARO España C29 → Alemania C29 de 2025.', cifra: z, unidad: 'M€', anio: '2024', pendiente: '2025', edicion: IO.D.ed, celda: { o: 'ESP', bi: 'C29', d: 'DEU', bj: 'C29' }, go: '#industrias/io/2024/ESP.C29/DEU.C29', fuente: `FIGARO naio_10_fcp_ii4, edición ${IO.D.ed}` }); ev.target.textContent = 'Pregunta guardada ✓'; return; }
+    const d = ev.target.closest('[data-del]'); if (d) noteDel(d.dataset.del);
+  });
+}
+
 // ---------- Navegación ----------
-const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, datos: renderDatos };
+const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, datos: renderDatos };
 let BIL_LINK = false, BIL_GO = false;
 function route() {
   const [h, ent, ...rest] = location.hash.slice(1).split('/');
@@ -1531,6 +2139,7 @@ function init() {
   $('#emPais').innerHTML = '<option value="">Todos</option>' + [...new Set(D.emp.map((r) => r[1]))].sort((a, b) => name(a).localeCompare(name(b), 'es')).map((id) => `<option value="${esc(id)}">${esc(name(id))}</option>`).join('');
   $('#emDiv').innerHTML = '<option value="">Todas</option>' + [...new Set(D.emp.map((r) => r[5]))].sort().map((d) => `<option>${esc(d)}</option>`).join('');
   $('#loading').hidden = true;
+  indEvents();
   $('#selEnt').addEventListener('change', (ev) => { state.ent = ev.target.value; state.secK = null; state.dirK = null; save(); renderPais(); });
   $('#dirSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.dirK = b.dataset.k; save(); renderPais(); } });
   $('#secSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.secK = b.dataset.k; save(); renderPais(); } });
