@@ -69,7 +69,19 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .panel h2{font-size:17px;margin:0;font-weight:600}
 .panel h3{font-size:14px;margin:0;color:var(--accent);font-weight:600}
 .unit{margin:-4px 0 0;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
-.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:13px;color:var(--muted)}
+.h4{font-size:14px;color:var(--ink)!important}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.mini{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.mini th,.mini td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.mini th:first-child,.mini td:first-child{text-align:left;white-space:normal}
+.mini td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.mini td:first-child{font-family:var(--f-body)}
+.mini caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:12.5px;padding-top:6px}
+.okc{color:var(--pos)}
+#bilBars .bar{grid-template-columns:minmax(90px,220px) minmax(0,1fr) auto}
+#bilBars .bar em{min-width:64px}.warn{color:var(--s5)}
+.subsec{margin-top:8px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .sbs-cols{margin-top:14px;align-items:start}
 .sbs-cols>div{display:flex;flex-direction:column;gap:10px}
 .sbs-cols .unit{margin:0}
@@ -234,11 +246,11 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
     </div>
     <div class="pair" style="margin-top:18px">
       <div class="panel" id="secPanel"><div class="ctrls" style="justify-content:space-between"><h2>Estructura productiva</h2><div class="mode-switch" id="secSw" role="group" aria-label="Clasificación de ramas" hidden></div></div><p class="note" id="secNote"></p><div class="bars" id="secBars"></div><div class="legend" id="secLeg"></div>
-        <div class="sub" id="secEvo" hidden><div class="ctrls" style="justify-content:space-between"><h3 id="secEvoTitle">Evolución de una rama</h3>
+        <div class="subsec" id="secEvo" hidden><div class="ctrls" style="justify-content:space-between"><h3 id="secEvoTitle">Evolución de una rama</h3>
           <div class="ctrls"><div class="fld"><label for="secRama">Rama</label><select id="secRama"></select></div><div class="fld"><label for="secMet">Medida</label><select id="secMet"></select></div></div></div>
           <p class="unit" id="secEvoUnit"></p><div class="fig" id="secEvoFig" style="height:260px;min-height:260px"></div><p class="note" id="secEvoNote"></p></div></div>
       <div class="panel" id="dirPanel"><div class="ctrls" style="justify-content:space-between"><h2>Tejido empresarial</h2><div class="mode-switch" id="dirSw" role="group" aria-label="Fuente del tejido empresarial" hidden></div></div><p class="note" id="dirNote"></p><div id="dirBox"></div>
-        <div class="sub" id="dirEvo" hidden><div class="ctrls" style="justify-content:space-between"><h3 id="dirEvoTitle">Evolución</h3>
+        <div class="subsec" id="dirEvo" hidden><div class="ctrls" style="justify-content:space-between"><h3 id="dirEvoTitle">Evolución</h3>
           <div class="ctrls"><div class="fld"><label for="dirRama">Rama</label><select id="dirRama"></select></div><div class="fld" id="dirMetF"><label for="dirMet">Medida</label><select id="dirMet"></select></div></div></div>
           <p class="unit" id="dirEvoUnit"></p><div class="fig" id="dirEvoFig" style="height:240px;min-height:240px"></div><div class="legend" id="dirEvoLeg"></div><p class="note" id="dirEvoNote"></p></div></div>
     </div>
@@ -273,10 +285,33 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
         <div><div class="fig" id="socFig" style="height:300px;min-height:300px"></div><div class="legend" id="socLeg" style="margin-top:8px"></div></div>
       </div>
       <div id="socHs" style="margin-top:22px">
-        <div class="ctrls" style="justify-content:space-between"><h3 id="socHsTitle">Capítulos del comercio con un socio</h3>
-          <div class="fld"><label for="socSel">Socio</label><select id="socSel"></select></div></div>
-        <p class="note" id="socHsNote"></p>
-        <div class="bars" id="socHsBars" style="margin-top:10px"></div><div class="legend" id="socHsLeg" style="margin-top:8px"></div>
+        <div class="ctrls" style="justify-content:space-between"><h3 id="bilTitle">Comercio con un socio por producto</h3>
+          <div class="ctrls">
+            <div class="fld"><label for="socSel">Socio</label><select id="socSel"></select></div>
+            <div class="fld"><label for="bilY0">Año inicial</label><select id="bilY0"></select></div>
+            <div class="fld"><label for="bilY1">Año final</label><select id="bilY1"></select></div>
+            <div class="fld"><span class="lbl">Ordenar productos</span><div class="mode-switch" id="bilOrd" role="group" aria-label="Ordenar productos"><button type="button" data-k="d" aria-pressed="true">Por contribución al cambio</button><button type="button" data-k="v" aria-pressed="false">Por importe</button></div></div>
+            <button type="button" class="btn" id="bilLink" title="Copia un enlace que abre esta vista con el mismo país, socio, años y producto">Copiar enlace</button>
+          </div></div>
+        <div class="rx-read"><span class="rx-tag">Lectura</span><p id="bilRead"></p></div>
+        <p class="unit" id="bilUnit"></p>
+        <p class="note" id="bilCheck"></p>
+        <div class="bars" id="bilBars"></div>
+        <div class="legend" id="bilLeg"></div>
+        <button type="button" class="btn" id="bilAll" style="align-self:flex-start" hidden></button>
+        <div class="subsec" id="bilDet" hidden>
+          <div class="ctrls" style="justify-content:space-between"><h3 id="bilDetT"></h3><button type="button" class="btn" id="bilDetX">Cerrar el detalle</button></div>
+          <div class="pair">
+            <div><h3 class="h4">Dos declaraciones del mismo comercio</h3><p class="unit">Millones de USD corrientes · cada línea, con el país que la declara</p>
+              <div class="fig" id="bilDecFig" style="height:250px;min-height:250px"></div><div class="legend" id="bilDecLeg"></div><div id="bilDecTab"></div>
+              <button type="button" class="btn" id="bilOrig" style="align-self:flex-start;margin-top:6px">Ver los importes originales</button><div class="scroll" id="bilOrigTab" hidden></div></div>
+            <div><h3 class="h4" id="bilShT">Cuota del exportador en el mercado del importador</h3><p class="unit" id="bilShU"></p>
+              <div class="fig" id="bilShFig" style="height:250px;min-height:250px"></div><div id="bilShTab"></div>
+              <div class="ctrls" style="margin-top:6px"><button type="button" class="btn" id="bilHold" aria-pressed="false">Mantener la cuota inicial</button><button type="button" class="btn" id="bilDecomp" aria-pressed="false">Repartir el cambio observado</button></div>
+              <div id="bilHoldBox" hidden></div><div id="bilDecompBox" hidden></div></div>
+          </div>
+          <p class="note" id="bilDetNote"></p>
+        </div>
       </div>
     </div>
     <div class="panel" style="margin-top:18px" id="empPanel"><h2>Principales empresas con estados financieros</h2><p class="note" id="empNote"></p><div class="scroll" id="empTop"></div></div>
@@ -420,7 +455,10 @@ function lineChart(host, series, code, opts = {}) {
     let y0 = Math.min(0, ...ys), y1 = Math.max(0, ...ys);
     if (!opts.zero) { y0 = Math.min(...ys); y1 = Math.max(...ys); }
     const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad;
-    const L = spark ? 2 : small ? 38 : 52, R = spark ? 2 : (opts.labels && !small ? 110 : 14), T = spark ? 4 : 12, B = spark ? 4 : 26;
+    // Margen izquierdo según la etiqueta más larga del eje (las cifras grandes no se recortan en gráficos estrechos)
+    let mxl = 0;
+    if (!spark) { const st0 = niceStep((y1 - y0) / (small ? 4 : 6)); for (let v = Math.ceil(y0 / st0) * st0; v <= y1; v += st0) mxl = Math.max(mxl, fmt(v, st0 < 1 ? (st0 < 0.1 ? 2 : 1) : 0).length); }
+    const L = spark ? 2 : Math.max(small ? 38 : 52, Math.round(mxl * 7.4 + 12)), R = spark ? 2 : (opts.labels && !small ? 110 : 14), T = spark ? 4 : 12, B = spark ? 4 : 26;
     const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
     let g = '';
     if (!spark) {
@@ -733,34 +771,148 @@ function renderSoc(id, e, c) {
   renderSocHs(id, e, c);
 }
 
-// Capítulos del comercio con un socio de prioridad 1 (UN Comtrade, 3 últimos años de cada país); sigue el flujo y el año del panel de comercio
+// Comercio con un socio por producto (UN Comtrade): dos años, orden por importe o por contribución al cambio, comprobación
+// de que los capítulos suman el total y detalle de cada capítulo con las dos declaraciones, la cuota y su reparto
+const sgn = (v, dec = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), dec);
+const pct = (a, b) => (a != null && b ? (100 * a) / b : null);
+const capName = (c) => (D.hs || {})['HS' + c] || '';
+const CAP_CORTO = { '02': 'carne', '03': 'pescado', '04': 'lácteos y huevos', '07': 'hortalizas', '08': 'fruta', '09': 'café, té y especias', '10': 'cereales', '15': 'grasas y aceites', '16': 'conservas de carne y pescado', '17': 'azúcar', '18': 'cacao', '19': 'preparaciones de cereales', '20': 'conservas de hortalizas y fruta', '21': 'preparaciones alimenticias', '22': 'bebidas', '23': 'piensos', '24': 'tabaco', '25': 'sal, piedras y cemento', '26': 'minerales metalíferos', '27': 'combustibles y energía', '28': 'químicos inorgánicos', '29': 'químicos orgánicos', '30': 'productos farmacéuticos', '31': 'abonos', '32': 'tintes y pinturas', '33': 'perfumería y cosmética', '34': 'jabones y detergentes', '38': 'productos químicos diversos', '39': 'plásticos', '40': 'caucho', '44': 'madera', '48': 'papel y cartón', '52': 'algodón', '61': 'prendas de punto', '62': 'prendas de vestir', '64': 'calzado', '69': 'cerámica', '70': 'vidrio', '71': 'joyería y metales preciosos', '72': 'hierro y acero', '73': 'manufacturas de hierro y acero', '74': 'cobre', '76': 'aluminio', '84': 'maquinaria', '85': 'material eléctrico', '87': 'vehículos y sus partes', '88': 'aeronaves', '89': 'barcos', '90': 'instrumentos de óptica y medida', '94': 'muebles', '95': 'juguetes y artículos deportivos', '99': 'mercancías no especificadas' };
+const capCorto = (c) => CAP_CORTO[c] || capName(c).split(';')[0].toLowerCase();
+function bilFiles(a, b) { return Promise.all([lazy('bil/' + a + '.json'), a === b ? null : lazy('bil/' + b + '.json')]).then(([x, y]) => ({ [a]: x, [b]: y || x })); }
+// Importaciones del importador desde todo el mundo de un capítulo (D.com: declaración del importador, frente al mundo)
+const worldImp = (imp, cap, y) => { const rr = ((D.com || {})[imp] || {}).r || {}; const q = (rr[y] || []).find((x) => x[0] === cap); return q && q[2] != null ? q[2] : null; };
 function renderSocHs(id, e, c) {
-  const s = (D.soch || {})[id];
-  if (!s || !c) { $('#socHs').hidden = true; return; }
-  $('#socHs').hidden = false;
-  const fl = state.comF === 'm' ? 'm' : 'x', k = fl === 'x' ? 1 : 2, y = state.comY;
-  const sn = (cod) => (D.socn || {})[cod] || name(cod) || cod;
-  const socs = Object.keys(s).sort((a, b) => sn(a).localeCompare(sn(b), 'es'));
-  const years = [...new Set(socs.flatMap((p) => Object.keys(s[p])))].sort();
-  if (!socs.includes(state.socP) || state.socP === id) {
-    const val = (p) => { const q = (s[p] || {})[y] || (s[p] || {})[years[years.length - 1]]; return q && q[k - 1] != null ? q[k - 1] : -1; };
-    state.socP = socs.filter((p) => p !== id).sort((a, b) => val(b) - val(a))[0] || socs[0];
+  const box = $('#socHs');
+  const sP = (D.soch || {})[id];
+  if (!sP || !c) { box.hidden = true; return; }
+  box.hidden = false;
+  const socs = Object.keys(sP).sort((a, b) => name(a).localeCompare(name(b), 'es'));
+  if (!socs.includes(state.socP)) {
+    const tot = (q) => Object.values(sP[q] || {}).reduce((m, v) => Math.max(m, v[0] || 0), 0);
+    state.socP = socs.filter((q) => q !== id).sort((a, b) => tot(b) - tot(a))[0] || socs[0];
   }
-  $('#socSel').innerHTML = socs.map((p) => `<option value="${esc(p)}">${esc(sn(p))}${p === id ? ' (comercio con el propio país)' : ''}</option>`).join('');
+  $('#socSel').innerHTML = socs.map((q) => `<option value="${esc(q)}">${esc(name(q))}${q === id ? ' (comercio con el propio país)' : ''}</option>`).join('');
   $('#socSel').value = state.socP;
-  const p = state.socP, lbl = fl === 'x' ? 'Exportaciones' : 'Importaciones', dir = fl === 'x' ? 'a' : 'desde';
-  $('#socHsTitle').textContent = `Capítulos del comercio con ${sn(p)} · ${lbl.toLowerCase()} ${y}`;
-  $('#socHsNote').textContent = `${lbl} de bienes de ${e.n} ${dir} ${sn(p)} por capítulo del Sistema Armonizado, según las declara el propio país a UN Comtrade (millones de USD corrientes). Cuota = capítulo / comercio total con ese socio (cálculo del visor). Solo frente a los otros países de prioridad 1 y para los 3 últimos años con dato (${years.join(', ')}); algunos países no desglosan por capítulo el comercio confidencial.`;
-  const q = s[p][y];
-  if (!q) { $('#socHsBars').innerHTML = `<div class="empty">El detalle por capítulo de ${esc(e.n)} está para ${esc(years.join(', '))}; elige uno de esos años en el panel de comercio por producto.</div>`; $('#socHsLeg').innerHTML = ''; return; }
-  const T = q[k - 1], col = cssv(fl === 'x' ? '--s0' : '--s1');
-  const rows = q[2].filter((r) => r[k] != null && r[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 10);
-  $('#socHsBars').innerHTML = rows.length ? barsHTML(rows.map((r) => {
-    const sh = T ? r[k] / T * 100 : null, nm = (D.hs || {})['HS' + r[0]] || '';
-    return { n: `${r[0]} · ${nm}`, v: r[k], lab: sh == null ? fmt(r[k], 0) : fmt(sh, 1) + ' %', c: col,
-      tip: `<div class="ctt-t">Capítulo ${esc(r[0])} · ${esc(nm)}</div><div class="ctt-r"><i style="background:var(--s0)"></i><span>Exportaciones a ${esc(sn(p))}</span><b>${r[1] == null ? 'n.d.' : esc(fmt(r[1], 0))}</b></div><div class="ctt-r"><i style="background:var(--s1)"></i><span>Importaciones desde ${esc(sn(p))}</span><b>${r[2] == null ? 'n.d.' : esc(fmt(r[2], 0))}</b></div><div class="ctt-f">Millones de USD, ${esc(y)}${sh == null ? '' : ` · ${esc(fmt(sh, 1))} % de las ${lbl.toLowerCase()} con el socio`} · UN Comtrade</div>` };
-  }), 'n') : `<div class="empty">${esc(e.n)} no ha declarado ${lbl.toLowerCase()} ${dir} ${esc(sn(p))} por capítulo para ${esc(y)}.</div>`;
-  $('#socHsLeg').innerHTML = rows.length ? `<span>Los 10 capítulos de mayor valor; ${lbl.toLowerCase()} totales ${dir} ${esc(sn(p))}: ${T == null ? 'n.d.' : esc(fmt(T, 0))} millones de USD</span>` : '';
+  $('#bilBars').innerHTML = loadingHTML('el comercio por producto con el socio'); $('#bilRead').textContent = ''; $('#bilCheck').textContent = '';
+  const p = state.socP;
+  bilFiles(id, p).then((F) => {
+    if (state.ent !== id || state.socP !== p) return;
+    const A = F[id], fl = state.comF === 'm' ? 'm' : 'x', ys = A.y;
+    const caps = (A[fl] || {})[p] || {}, tot = (A['t' + fl] || {})[p] || [];
+    const yAv = ys.filter((y, i) => tot[i] != null || Object.values(caps).some((v) => v[i] != null));
+    if (!yAv.length) { $('#bilBars').innerHTML = `<div class="empty">Sin datos por producto de ${esc(e.n)} con ${esc(name(p))}.</div>`; return; }
+    const pedido = state.bilY0 && state.bilY1 ? `${state.bilY0}-${state.bilY1}` : null;
+    if (!yAv.includes(state.bilY1)) state.bilY1 = yAv[yAv.length - 1];
+    if (!yAv.includes(state.bilY0) || state.bilY0 >= state.bilY1) state.bilY0 = yAv[Math.max(0, yAv.indexOf(state.bilY1) - 1)];
+    $('#bilY0').innerHTML = optList(yAv.filter((y) => y < state.bilY1).reverse().map((y) => [y, y]), state.bilY0);
+    $('#bilY1').innerHTML = optList([...yAv].reverse().map((y) => [y, y]), state.bilY1);
+    document.querySelectorAll('#bilOrd button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === (state.bilOrd || 'd'))));
+    const y0 = state.bilY0, y1 = state.bilY1, i0 = ys.indexOf(y0), i1 = ys.indexOf(y1), ord = state.bilOrd || 'd';
+    const verb = fl === 'x' ? 'exportaciones' : 'importaciones', dir = fl === 'x' ? 'a' : 'desde', decl = e.n;
+    $('#bilTitle').textContent = `${verb[0].toUpperCase() + verb.slice(1)} de ${e.n} ${dir} ${name(p)} por producto`;
+    // Comprobación: los capítulos deben sumar el total publicado de cada año antes de mostrar una selección
+    const nCap = Object.keys(caps).length;
+    const sum = (i) => Object.values(caps).reduce((a, v) => a + (v[i] || 0), 0);
+    const chk = [[y0, i0], [y1, i1]].map(([y, i]) => ({ y, s: sum(i), t: tot[i] })).map((q) => ({ ...q, d: q.t ? (100 * (q.s - q.t)) / q.t : null }));
+    const ok = chk.every((q) => q.d != null && Math.abs(q.d) <= 0.5);
+    const aviso = pedido && pedido !== `${y0}-${y1}` ? `<span class="warn">⚠</span> No hay datos de ${esc(e.n)} con ${esc(name(p))} para ${esc(pedido.replace('-', ' y '))}; se muestran los años más recientes con dato (${esc(y0)} y ${esc(y1)}). ` : '';
+    $('#bilCheck').innerHTML = aviso + (ok
+      ? `<span class="okc">✓</span> Los ${nCap} capítulos con dato suman el total publicado en ${esc(y0)} y en ${esc(y1)} (diferencia máxima ${esc(fmt(Math.max(...chk.map((q) => Math.abs(q.d))), 2))} %).`
+      : `<span class="warn">⚠</span> Los capítulos no suman el total publicado: ${chk.map((q) => `${esc(q.y)}: ${q.t == null ? 'sin total' : `${esc(fmt(q.s, 0))} frente a ${esc(fmt(q.t, 0))} millones (${esc(sgn(q.d, 1))} %)`}`).join('; ')}. Suele ser comercio confidencial que el país no desglosa por capítulo; las contribuciones se refieren a la suma de capítulos.`);
+    const T0 = tot[i0] ?? sum(i0), T1 = tot[i1] ?? sum(i1), dT = T1 - T0;
+    const rows = Object.entries(caps).map(([k, v]) => ({ k, a: v[i0], b: v[i1], d: (v[i1] || 0) - (v[i0] || 0) })).filter((q) => q.a != null || q.b != null);
+    const byV = [...rows].sort((a, b) => (b.b || 0) - (a.b || 0)), byD = [...rows].sort((a, b) => b.d - a.d);
+    // Lectura: qué ha movido el total y qué pesa más
+    const top3 = (dT >= 0 ? byD : [...byD].reverse()).slice(0, 3), t3 = top3.reduce((a, q) => a + q.d, 0);
+    const lst = (qs) => qs.map((q) => `${capCorto(q.k)} (${q.k})`).join(', ').replace(/, ([^,]*)$/, ' y $1');
+    const big = byV[0];
+    const r1 = `Las ${verb} de bienes de ${e.n} ${dir} ${name(p)} pasaron de ${fmt(T0, 0)} a ${fmt(T1, 0)} millones de USD entre ${y0} y ${y1} (${sgn(pct(dT, T0), 1)} %; ${sgn(dT, 0)} millones), según declara ${decl}.`;
+    const r2 = dT !== 0 ? `Los tres capítulos que más ${dT >= 0 ? 'sumaron' : 'restaron'} —${lst(top3)}— ${dT >= 0 ? 'aportaron' : 'explican'} ${sgn(t3, 0)} millones, el ${fmt(pct(t3, dT), 1)} % del cambio neto.` : '';
+    const r3 = big ? `Por importe, el primero es ${capCorto(big.k)} (${big.k}), con ${fmt(big.b || 0, 0)} millones (${fmt(pct(big.b, T1), 1)} % del total) y ${big.a ? sgn(pct(big.b - big.a, big.a), 1) + ' %' : 'sin dato'} frente a ${y0}.` : '';
+    $('#bilRead').textContent = (ord === 'd' ? [r1, r2, r3] : [r1, r3, r2]).filter(Boolean).join(' ');
+    // Barras
+    const all = !!state.bilAll, col = cssv(fl === 'x' ? '--s0' : '--s1');
+    let list;
+    if (ord === 'd') { const pos = byD.filter((q) => q.d > 0), neg = byD.filter((q) => q.d < 0).reverse(); list = all ? byD : [...pos.slice(0, 10), ...neg.slice(0, 5).reverse()]; }
+    else list = all ? byV : byV.slice(0, 15);
+    $('#bilUnit').innerHTML = ord === 'd'
+      ? `Contribución al cambio entre ${esc(y0)} y ${esc(y1)}: <b>millones de USD</b> que cada capítulo sumó o restó al total (entre paréntesis, % del cambio neto)`
+      : `Importe en ${esc(y1)}: <b>millones de USD corrientes</b> (entre paréntesis, % del total del año)`;
+    $('#bilBars').innerHTML = barsHTML(list.map((q) => ({ id: q.k, sel: q.k === state.bilCap, n: `${q.k} · ${capName(q.k)}`,
+      v: ord === 'd' ? q.d : q.b || 0, c: ord === 'd' && q.d < 0 ? cssv('--neg') : col,
+      lab: ord === 'd' ? `${sgn(q.d, 0)} (${dT ? fmt(pct(q.d, dT), 1) : 'n.d.'} %)` : `${fmt(q.b || 0, 0)} (${fmt(pct(q.b, T1), 1)} %)`,
+      tip: `<div class="ctt-t">Capítulo ${esc(q.k)} · ${esc(capName(q.k))}</div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(y0)}</span><b>${q.a == null ? 'n.d.' : esc(fmt(q.a, 0))}</b></div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(y1)}</span><b>${q.b == null ? 'n.d.' : esc(fmt(q.b, 0))}</b></div><div class="ctt-r"><i style="background:var(--muted)"></i><span>Cambio</span><b>${esc(sgn(q.d, 0))}</b></div><div class="ctt-f">Millones de USD · declara ${esc(decl)} · pulsa para investigar el capítulo</div>` })), 'n');
+    $('#bilLeg').innerHTML = ord === 'd' ? `<span>${all ? `Los ${rows.length} capítulos` : 'Los 10 capítulos que más sumaron y los 5 que más restaron'}. Pulsa un capítulo para ver las dos declaraciones y la cuota.</span>` : `<span>${all ? `Los ${rows.length} capítulos` : 'Los 15 capítulos de mayor importe'}. Pulsa un capítulo para investigarlo.</span>`;
+    $('#bilAll').hidden = rows.length <= 15; $('#bilAll').textContent = all ? 'Ver solo la selección' : `Ver los ${rows.length} capítulos`;
+    if (state.bilCap && caps[state.bilCap]) renderBilDet(id, p, state.bilCap, F); else { $('#bilDet').hidden = true; state.bilCap = null; }
+    linkEnt();
+    if (BIL_GO) { BIL_GO = false; const tg = state.bilCap ? $('#bilDet') : $('#socHs'); setTimeout(() => scrollTo({ top: tg.getBoundingClientRect().top + scrollY - $('#secNav').offsetHeight - 8 }), 60); }
+  }).catch((er) => { $('#bilBars').innerHTML = `<div class="empty">No se ha podido cargar el comercio por producto (${esc(er.message)}).</div>`; });
+}
+
+// Detalle de un capítulo: las dos declaraciones, la cuota desde el importador, la cuota inicial mantenida y el reparto del cambio
+function renderBilDet(id, p, cap, F) {
+  const fl = state.comF === 'm' ? 'm' : 'x', EX = fl === 'x' ? id : p, IM = fl === 'x' ? p : id;
+  const ys = F[id].y, y0 = state.bilY0, y1 = state.bilY1;
+  const sX = (((F[EX] || {}).x || {})[IM] || {})[cap] || [], sM = (((F[IM] || {}).m || {})[EX] || {})[cap] || [];
+  const W = ys.map((y) => worldImp(IM, cap, y)), S = ys.map((y, i) => (sM[i] != null && W[i] ? sM[i] / W[i] : null));
+  const nE = name(EX), nI = name(IM), at = (a, y) => a[ys.indexOf(y)] ?? null;
+  $('#bilDet').hidden = false;
+  $('#bilDetT').textContent = `Capítulo ${cap} · ${capName(cap)} · ${nE} → ${nI}`;
+  // Dos declaraciones
+  const cE = cssv('--s0'), cI = cssv('--s1'), cH = cssv('--muted');
+  const series = [{ id: 'e', name: `${nE} declara exportaciones a ${nI} (FOB)`, color: cE, pts: toPts(ys, sX, 'UN Comtrade · ' + nE) },
+                  { id: 'i', name: `${nI} declara importaciones desde ${nE} (CIF)`, color: cI, pts: toPts(ys, sM, 'UN Comtrade · ' + nI) }];
+  const s0 = at(S, y0), hold = !!state.bilHold;
+  if (hold && s0 != null) series.push({ id: 'h', name: `Con la cuota de ${y0} mantenida (cálculo del visor)`, color: cH, pts: toPts(ys, ys.map((y, i) => (y >= y0 && W[i] != null ? s0 * W[i] : null)), 'Cálculo del visor') });
+  lineChart($('#bilDecFig'), series.filter((q) => q.pts.length), 'BIL_DEC', { unit: 'Millones de USD corrientes', zero: true });
+  $('#bilDecLeg').innerHTML = series.filter((q) => q.pts.length).map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('');
+  const vr = (a) => (at(a, y0) != null && at(a, y1) != null && at(a, y0) ? sgn(pct(at(a, y1) - at(a, y0), at(a, y0)), 1) + ' %' : 'n.d.');
+  const nd = (v, dec = 0) => (v == null ? 'n.d.' : fmt(v, dec));
+  $('#bilDecTab').innerHTML = `<table class="mini"><thead><tr><th>Quién declara</th><th>${esc(y0)}</th><th>${esc(y1)}</th><th>Variación</th></tr></thead><tbody>
+    <tr><td>${esc(nE)} · exportaciones a ${esc(nI)}</td><td>${nd(at(sX, y0))}</td><td>${nd(at(sX, y1))}</td><td>${vr(sX)}</td></tr>
+    <tr><td>${esc(nI)} · importaciones desde ${esc(nE)}</td><td>${nd(at(sM, y0))}</td><td>${nd(at(sM, y1))}</td><td>${vr(sM)}</td></tr>
+    <tr><td>${esc(nI)} · importaciones desde todo el mundo</td><td>${nd(at(W, y0))}</td><td>${nd(at(W, y1))}</td><td>${vr(W)}</td></tr></tbody>
+    <caption>Millones de USD corrientes. Las aduanas de cada país pueden valorar el envío de forma distinta (FOB a la salida, CIF a la llegada), registrarlo en otro momento o atribuirlo a otro socio (país de origen frente a consignación): por eso las dos líneas no coinciden y pueden ir en sentido contrario.</caption></table>`;
+  $('#bilOrigTab').innerHTML = `<table class="mini"><thead><tr><th>Año</th><th>${esc(nE)} declara (exportación FOB)</th><th>${esc(nI)} declara (importación CIF)</th><th>${esc(nI)} declara (importación del mundo)</th></tr></thead><tbody>${ys.map((y, i) => [y, i]).reverse().filter(([, i]) => sX[i] != null || sM[i] != null || W[i] != null).map(([y, i]) => `<tr><td>${esc(y)}</td><td>${nd(sX[i], 3)}</td><td>${nd(sM[i], 3)}</td><td>${nd(W[i], 3)}</td></tr>`).join('')}</tbody><caption>Importes tal como los declara cada país a UN Comtrade (primaryValue), en millones de USD con tres decimales (miles de dólares). Capítulo ${esc(cap)} del Sistema Armonizado; socio = ${esc(nI)} o ${esc(nE)}; mundo = total del importador frente a todos sus socios.</caption></table>`;
+  // Cuota desde el importador
+  $('#bilShT').textContent = `Cuota de ${nE} en las importaciones de ${nI} del capítulo ${cap}`;
+  $('#bilShU').innerHTML = `Unidad: <b>%</b> · importaciones de ${esc(nI)} desde ${esc(nE)} / importaciones de ${esc(nI)} desde todo el mundo; las dos las declara ${esc(nI)} (cálculo del visor)`;
+  const shPts = toPts(ys, S.map((v) => (v == null ? null : 100 * v)), 'Cálculo del visor con datos de ' + nI);
+  if (shPts.length) lineChart($('#bilShFig'), [{ id: 's', name: `Cuota de ${nE}`, color: cssv('--s2'), pts: shPts }], 'BIL_SH', { unit: '%', zero: true });
+  else $('#bilShFig').innerHTML = `<div class="empty">Cuota no disponible: ${esc(nI)} no declara las importaciones del capítulo desde todo el mundo o desde ${esc(nE)}.</div>`;
+  const shTxt = (y) => { const v = at(S, y); if (v != null) return fmt(100 * v, 1) + ' %'; if (at(W, y) === 0) return 'n.d. (importaciones totales nulas)'; return `n.d. (falta ${at(sM, y) == null ? 'la importación desde ' + nE : 'la importación total'} de ${y})`; };
+  $('#bilShTab').innerHTML = `<table class="mini"><tbody><tr><td>Cuota en ${esc(y0)}</td><td>${esc(shTxt(y0))}</td></tr><tr><td>Cuota en ${esc(y1)}</td><td>${esc(shTxt(y1))}</td></tr></tbody></table>`;
+  // Mantener la cuota inicial
+  $('#bilHold').setAttribute('aria-pressed', String(hold)); $('#bilHoldBox').hidden = !hold;
+  if (hold) {
+    const w1 = at(W, y1), m1 = at(sM, y1);
+    $('#bilHoldBox').innerHTML = s0 == null || w1 == null || m1 == null
+      ? `<p class="note">No se puede calcular: ${esc(s0 == null ? 'falta la cuota de ' + y0 : w1 == null ? 'falta la importación total de ' + nI + ' en ' + y1 : 'falta la importación desde ' + nE + ' en ' + y1)}.</p>`
+      : `<table class="mini"><tbody><tr><td>Con la cuota de ${esc(y0)} (${esc(fmt(100 * s0, 2))} %), ${esc(nI)} habría comprado a ${esc(nE)} en ${esc(y1)}</td><td>${esc(fmt(s0 * w1, 0))}</td></tr>
+        <tr><td>${esc(nI)} declaró</td><td>${esc(fmt(m1, 0))}</td></tr><tr><td><b>Distancia (declarado menos cuota mantenida)</b></td><td><b>${esc(sgn(m1 - s0 * w1, 0))}</b></td></tr></tbody>
+        <caption>Millones de USD. Cuota de ${esc(y0)} × importaciones totales de ${esc(nI)} en ${esc(y1)}. La distancia indica dónde vale la pena investigar; para saber si se explica por precios o por cantidades harían falta productos y unidades comparables.</caption></table>`;
+  }
+  // Repartir el cambio observado: periodo elegido y el anterior de la misma longitud
+  const dec = !!state.bilDecomp; $('#bilDecomp').setAttribute('aria-pressed', String(dec)); $('#bilDecompBox').hidden = !dec;
+  if (dec) {
+    const L = +y1 - +y0, prev = [String(+y0 - L), y0], cur = [y0, y1];
+    const per = [prev, cur].filter(([a]) => ys.includes(a));
+    const dc = ([a, b]) => { const Ma = at(sM, a), Mb = at(sM, b), Wa = at(W, a), Wb = at(W, b);
+      const miss = [[Ma, `importación desde ${nE} de ${a}`], [Mb, `importación desde ${nE} de ${b}`], [Wa, `importación total de ${a}`], [Wb, `importación total de ${b}`]].filter(([v]) => v == null).map(([, l]) => l);
+      if (miss.length) return { err: 'n.d. (falta ' + miss.join(', ') + ')', Ma, Mb, Wa, Wb };
+      if (!Wa || !Wb) return { err: 'n.d. (importaciones totales nulas)', Ma, Mb, Wa, Wb };
+      const sa = Ma / Wa, sb = Mb / Wb; return { mk: (Wb - Wa) * (sa + sb) / 2, sh: (sb - sa) * (Wa + Wb) / 2, ob: Mb - Ma, Ma, Mb, Wa, Wb, sa, sb }; };
+    const R = per.map(dc), cell = (r, k) => `<td>${r.err ? esc(r.err) : esc(sgn(r[k], 0))}</td>`;
+    const four = (r, [a, b]) => `<tr><td>${esc(nI)} · importaciones desde ${esc(nE)}</td><td>${nd(r.Ma, 3)}</td><td>${nd(r.Mb, 3)}</td></tr><tr><td>${esc(nI)} · importaciones desde todo el mundo</td><td>${nd(r.Wa, 3)}</td><td>${nd(r.Wb, 3)}</td></tr>`;
+    $('#bilDecompBox').innerHTML = `<table class="mini"><thead><tr><th>Importaciones de ${esc(nI)} atribuidas a ${esc(nE)}</th>${per.map(([a, b]) => `<th>${esc(a)}–${esc(b.slice(2))}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>Componente del mercado de ${esc(nI)}</td>${R.map((r) => cell(r, 'mk')).join('')}</tr>
+      <tr><td>Componente de la cuota de ${esc(nE)}</td>${R.map((r) => cell(r, 'sh')).join('')}</tr>
+      <tr><td><b>Cambio observado</b></td>${R.map((r) => cell(r, 'ob')).join('')}</tr></tbody>
+      <caption>Millones de USD corrientes del capítulo ${esc(cap)}, redondeados por separado. ${esc(nI)} declara las dos series. Mercado = variación de las importaciones totales × cuota media de los dos años; cuota = variación de la cuota × mercado medio. Así se reparte la interacción y la suma cuadra antes de redondear; por eso el componente de cuota difiere de la distancia que da «Mantener la cuota inicial».</caption></table>
+      <details style="margin-top:6px"><summary>Ver las cuatro cifras de partida</summary>${per.map((pp, k) => `<table class="mini"><thead><tr><th>${esc(pp[0])}–${esc(pp[1])} (declara ${esc(nI)})</th><th>${esc(pp[0])}</th><th>${esc(pp[1])}</th></tr></thead><tbody>${four(R[k], pp)}</tbody></table>`).join('')}<p class="note">Millones de USD con tres decimales, tal como los declara ${esc(nI)} a UN Comtrade.</p></details>`;
+  }
+  $('#bilDetNote').textContent = `Fuente: UN Comtrade, declaraciones de ${nE} y de ${nI} (capítulo ${cap} del Sistema Armonizado, socio a socio) y de ${nI} frente al mundo. La vista por producto cubre los 97 capítulos y, socio a socio, los países de prioridad 1.`;
 }
 
 // ---------- Bloques que se cargan al abrirlos (ficheros gei_*.json junto a gei.json) ----------
@@ -1014,9 +1166,20 @@ function renderDatos() {
 
 // ---------- Navegación ----------
 const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, datos: renderDatos };
+let BIL_LINK = false, BIL_GO = false;
 function route() {
-  const [h, ent] = location.hash.slice(1).split('/');
+  const [h, ent, ...rest] = location.hash.slice(1).split('/');
   if (ent && ENT.has(ent) && ent !== state.ent) { state.ent = ent; state.secK = null; state.dirK = null; save(); }
+  // Comercio con un socio: socio, años, flujo y capítulo en la dirección (#pais/ESP/DEU/2024-2025/87)
+  if (h === 'pais' && rest.length) {
+    rest.forEach((s) => {
+      if (/^[A-Z]{3}$/.test(s)) state.socP = s;
+      else if (/^\d{4}-\d{4}$/.test(s)) { [state.bilY0, state.bilY1] = s.split('-'); }
+      else if (s === 'imp' || s === 'exp') state.comF = s === 'imp' ? 'm' : 'x';
+      else if (/^\d{2}$/.test(s)) state.bilCap = s;
+    });
+    BIL_LINK = true; BIL_GO = true; save();
+  }
   const v = VIEWS[h] ? h : 'pais';
   Object.keys(VIEWS).forEach((k) => { $('#v-' + k).hidden = k !== v; });
   document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href').split('/')[0] === '#' + v ? 'page' : 'false'));
@@ -1024,7 +1187,8 @@ function route() {
   hideTip(); VIEWS[v]();
 }
 // Enlace que se puede copiar y compartir: la radiografía abierta queda en la dirección (#pais/ESP)
-const linkEnt = () => { if (location.hash.slice(1).split('/')[0] in { '': 1, pais: 1 }) history.replaceState(null, '', '#pais/' + state.ent); };
+const bilHash = () => (BIL_LINK && state.socP ? `/${state.socP}/${state.bilY0}-${state.bilY1}${state.comF === 'm' ? '/imp' : ''}${state.bilCap ? '/' + state.bilCap : ''}` : '');
+const linkEnt = () => { if (location.hash.slice(1).split('/')[0] in { '': 1, pais: 1 }) history.replaceState(null, '', '#pais/' + state.ent + bilHash()); };
 function setMode(light) {
   document.documentElement.dataset.mode = light ? 'light' : '';
   $('#modeDark').setAttribute('aria-pressed', String(!light)); $('#modeLight').setAttribute('aria-pressed', String(light));
@@ -1047,7 +1211,20 @@ function init() {
   $('#secSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.secK = b.dataset.k; save(); renderPais(); } });
   $('#comSw').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.comF = b.dataset.k; save(); renderCom(state.ent, ENT.get(state.ent)); } });
   $('#comYear').addEventListener('change', (ev) => { state.comY = ev.target.value; save(); renderCom(state.ent, ENT.get(state.ent)); });
-  $('#socSel').addEventListener('change', (ev) => { state.socP = ev.target.value; save(); renderSocHs(state.ent, ENT.get(state.ent), (D.com || {})[state.ent]); });
+  const bilR = () => renderSocHs(state.ent, ENT.get(state.ent), (D.com || {})[state.ent]);
+  $('#socSel').addEventListener('change', (ev) => { state.socP = ev.target.value; state.bilCap = null; BIL_LINK = true; save(); bilR(); });
+  $('#bilY0').addEventListener('change', (ev) => { state.bilY0 = ev.target.value; BIL_LINK = true; save(); bilR(); });
+  $('#bilY1').addEventListener('change', (ev) => { state.bilY1 = ev.target.value; if (state.bilY0 >= state.bilY1) state.bilY0 = String(+state.bilY1 - 1); BIL_LINK = true; save(); bilR(); });
+  $('#bilOrd').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (b) { state.bilOrd = b.dataset.k; save(); bilR(); } });
+  $('#bilAll').addEventListener('click', () => { state.bilAll = !state.bilAll; save(); bilR(); });
+  const bilPick = (ev) => { const b = ev.target.closest('[data-id]'); if (!b) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); hideTip(); state.bilCap = b.dataset.id; BIL_LINK = true; BIL_GO = true; save(); bilR(); };
+  $('#bilBars').addEventListener('click', bilPick); $('#bilBars').addEventListener('keydown', bilPick);
+  $('#bilDetX').addEventListener('click', () => { state.bilCap = null; save(); $('#bilDet').hidden = true; linkEnt(); bilR(); });
+  $('#bilOrig').addEventListener('click', () => { const o = $('#bilOrigTab'); o.hidden = !o.hidden; $('#bilOrig').textContent = o.hidden ? 'Ver los importes originales' : 'Ocultar los importes originales'; });
+  $('#bilHold').addEventListener('click', () => { state.bilHold = !state.bilHold; save(); bilR(); });
+  $('#bilDecomp').addEventListener('click', () => { state.bilDecomp = !state.bilDecomp; save(); bilR(); });
+  $('#bilLink').addEventListener('click', () => { BIL_LINK = true; linkEnt(); const u = location.href; const done = () => { $('#bilLink').textContent = 'Enlace copiado'; setTimeout(() => { $('#bilLink').textContent = 'Copiar enlace'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => prompt('Copia el enlace:', u)); else prompt('Copia el enlace:', u); });
   $('#selEvo').addEventListener('change', (ev) => { state.evo = ev.target.value; save(); renderPais(); });
   $('#secRama').addEventListener('change', (ev) => { state.secR = ev.target.value; save(); renderSecEvo(state.ent, ENT.get(state.ent)); });
   $('#secMet').addEventListener('change', (ev) => { state.secM = ev.target.value; save(); renderSecEvo(state.ent, ENT.get(state.ent)); });
