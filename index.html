@@ -1687,13 +1687,13 @@ function renderIO() {
     + `<caption><button type="button" class="linkbtn" id="ioAll">${IO.all ? 'Ver solo las 12 primeras' : 'Ver las 64 ramas'}</button></caption>`;
   renderIOList(); renderIOPin();
   $('#io87').innerHTML = IO.from87 ? io87HTML() : '';
-  $('#ioNote').textContent = `Fuente: ${X.fuente}, edición ${X.ed}; tabla naio_10_fcp_ii4, 50 territorios (incluido el resto del mundo) y 64 ramas (CPA). Denominadores: ventas intermedias = suma de la fila de la rama hacia las 64 ramas de los 50 territorios; compras intermedias = suma de la columna desde las 64 ramas de los 50 territorios. Cálculos del visor: sumas, pesos y escenarios. La tabla cuadra: la producción de cada rama (compras intermedias + valor añadido + impuestos) coincide con sus ventas (intermedias + finales) en los cuatro países (tests/test_io.py).`;
+  $('#ioNote').textContent = `Fuente: ${X.fuente}, edición ${X.ed}; tabla naio_10_fcp_ii4, 50 territorios (incluido el resto del mundo) y 64 ramas (CPA). Denominadores: ventas intermedias = suma de la fila de la rama hacia las 64 ramas de los 50 territorios; compras intermedias = suma de la columna desde las 64 ramas de los 50 territorios. Cálculos del visor: sumas, pesos y escenarios. La tabla cuadra: la producción de cada rama (compras intermedias + valor añadido + impuestos) coincide con sus ventas (intermedias + finales) en los cuatro países, y cada celda y cada total coinciden con la base de GEI (tests/test_io.py).`;
 }
 
 function io87HTML() {
   const C = IO.D.c87, pinB = IO.pin ? [ioBr(IO.pin.i)[0], ioBr(IO.pin.j)[0]] : [];
   return `<div><b>Llegas desde el capítulo 87 del Sistema Armonizado</b> (vehículos y sus partes, comercio declarado en aduanas). FIGARO clasifica por ramas de actividad, no por productos: esta es la correspondencia utilizada.</div>`
-    + `<div class="scroll"><table class="mini"><thead><tr><th class="l">Partida</th><th class="l">Producto</th><th class="l">Rama de FIGARO (clase CPA)</th></tr></thead><tbody>${C.filas.map((r) => `<tr><td class="l mono">${esc(r[0])}</td><td class="l" style="font-family:var(--f-body)">${esc(r[1])}</td><td class="l" style="font-family:var(--f-body)">${r[2].map((x) => `<span class="flag${pinB.includes(x[0]) ? ' w' : ''}">${esc(x[0])} · ${esc(x[1])}</span>`).join(' ')}${r[2].length > 1 ? ' <span class="warn">más de una rama</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`
+    + `<div class="scroll"><table class="mini"><thead><tr><th class="l">Partida</th><th class="l">Producto</th><th class="l">Rama de FIGARO · clase CPA 2.1 (códigos NC de 8 dígitos)</th></tr></thead><tbody>${C.filas.map((r) => `<tr><td class="l mono">${esc(r[0])}</td><td class="l" style="font-family:var(--f-body)">${esc(r[1])}</td><td class="l" style="font-family:var(--f-body)">${r[2].map((x) => `<span class="flag${pinB.includes(x[0]) ? ' w' : ''}">${esc(x[0])} · ${esc(x[1])} (${x[2]} ${x[2] === 1 ? 'código' : 'códigos'})</span>`).join(' ')}${new Set(r[2].map((x) => x[0])).size > 1 ? ' <span class="warn">más de una rama</span>' : ''}${r[3] ? ` <span class="note">+${r[3]} sin clase CPA</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     + `<p class="note" style="margin:0">${esc(C.nota)} El capítulo 87 incluye vehículos terminados (bienes finales) y partes (8708, bien intermedio): solo las partes y las carrocerías que compra otra rama entran en los consumos intermedios.</p>`;
 }
 
@@ -1869,7 +1869,7 @@ function renderKL() {
     + `<tr><td class="l"><b>Suma de las partidas</b></td><td><b>${esc(sg(sum, 2))}</b></td></tr><tr><td class="l">Crecimiento del VAB en volumen (EU KLEMS, log × 100)</td><td>${esc(tot == null ? 'n.d.' : sg(tot, 2))}</td></tr>`
     + `<tr><td class="l">Mismo cálculo con las cuentas nacionales (log × 100)</td><td>${esc(lg == null ? 'n.d.' : sg(lg, 2))}</td></tr></tbody></table>`
     + `<p class="${ok ? 'ok' : 'warn'}">${ok ? '✓ Las partidas suman el total' : '✗ Las partidas no suman el total o falta alguna: no se puede cuantificar la contribución'} (diferencia ${esc(fmt(sum - (tot || 0), 3))} puntos).</p>`
-    + `<p class="note">El volumen de EU KLEMS en GEI coincide con el valor corriente en 2020 (su año de referencia en la edición cargada es 2020, aunque el diccionario de GEI lo rotula «2015»; pendiente de corregir la etiqueta). Las contribuciones son de la fuente; la suma y la comparación, del visor.</p>`;
+    + `<p class="note">El volumen de EU KLEMS es un volumen encadenado con año de referencia 2020 (coincide con el valor corriente en 2020; la lista de variables de la fuente lo rotula «2015»). Las contribuciones son de la fuente; la suma y la comparación, del visor.</p>`;
 }
 
 // ---- España frente a Alemania: descomposición de Shapley del valor añadido por persona ocupada ----
