@@ -254,6 +254,8 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
 .fmeta dt{color:var(--muted)}
 .fmeta dd{margin:0}
 @media (max-width:560px){.fmeta{grid-template-columns:1fr}.fmeta dd{margin-bottom:6px}}
+.paso{border-left:3px solid var(--s2);padding:6px 10px;margin:6px 0;font-size:14px;background:color-mix(in srgb,var(--s2) 7%,var(--surface))}
+.inv-f{padding:6px 0}
 .rp-par{border-top:1px solid var(--line);padding-top:12px;margin-top:6px;display:flex;flex-direction:column;gap:12px}
 .rp-s{display:flex;flex-direction:column;gap:6px}
 .rp-refs{display:flex;gap:10px;font-size:14px}
@@ -495,6 +497,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
         <div class="fld"><label for="prY0">Año inicial</label><select id="prY0"></select></div>
         <div class="fld"><label for="prY1">Año final</label><select id="prY1"></select></div>
         <div class="fld"><label for="prBase">Base 100</label><select id="prBase"></select></div>
+        <button type="button" class="btn" id="prAdd" title="Guarda la figura con el cálculo por hora y los datos que la rehacen">Añadir al informe</button>
       </div>
       <p id="prRead"></p>
       <div class="kpis" id="prKpi"></div>
@@ -514,7 +517,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
         <div class="fld"><label for="shA">País</label><select id="shA"></select></div>
         <div class="fld"><label for="shB">Frente a</label><select id="shB"></select></div>
         <div class="fld"><label for="shY">Año</label><select id="shY"></select></div>
-        <div class="fld"><span class="lbl">Opciones</span><div class="seg"><button type="button" class="btn" id="shInv">Invertir países</button><button type="button" class="btn" id="shKeep" aria-pressed="false">Conserva los pesos de España</button><button type="button" class="btn" id="shCsv">Descargar (CSV)</button></div></div>
+        <div class="fld"><span class="lbl">Opciones</span><div class="seg"><button type="button" class="btn" id="shAdd" title="Guarda la descomposición con las celdas que la rehacen">Añadir al informe</button><button type="button" class="btn" id="shInv">Invertir países</button><button type="button" class="btn" id="shKeep" aria-pressed="false">Conserva los pesos de España</button><button type="button" class="btn" id="shCsv">Descargar (CSV)</button></div></div>
       </div>
       <div class="fld"><span class="lbl">Ramas</span><div class="seg" id="shBr"></div></div>
       <p id="shRead"></p>
@@ -551,8 +554,13 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
     </div>
     <div class="pair" style="margin-top:18px">
       <div class="panel"><h2>Lo que leerá el lector</h2><div id="rpPrev"></div></div>
-      <div class="panel"><h2>Figuras guardadas</h2><div id="rpFigs"></div></div>
+      <div class="panel"><h2>Figuras guardadas</h2><div id="rpFigs"></div>
+        <div class="subsec"><h3>Guardar una investigación</h3><p class="note">Marca las figuras en el orden en que se leen (por ejemplo: comercio del capítulo 87, flecha de FIGARO, productividad por hora, Shapley y la nota de Gestamp). Entre figuras se muestra el cambio de clasificación o de fuente.</p>
+          <div class="fld"><label for="invTit">Título</label><input type="text" id="invTit" autocomplete="off"></div>
+          <div class="fld"><label for="invQ">Pregunta</label><input type="text" id="invQ" autocomplete="off"></div>
+          <div class="ctrls"><button type="button" class="btn" id="invSave">Guardar la investigación</button><span class="note" id="invMsg" aria-live="polite"></span></div></div></div>
     </div>
+    <div class="panel" style="margin-top:18px"><h2>Investigaciones</h2><div id="rpInvs"></div></div>
     <div class="panel" style="margin-top:18px"><h2>Ediciones firmadas</h2><div id="rpEds"></div></div>
   </section>
 
@@ -590,6 +598,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
       <div class="fld"><label for="fiPais">País</label><select id="fiPais"></select></div>
       <div class="fld"><span class="lbl">Tipo de cambio</span><button type="button" class="btn" id="fiFx" aria-pressed="true">Incluir la estimación</button></div>
       <div class="fld"><span class="lbl">Enlace</span><button type="button" class="btn" id="fiLink">Copiar enlace</button></div>
+      <div class="fld"><span class="lbl">Informe</span><button type="button" class="btn" id="fiAdd" title="Guarda los ingresos del país, la cascada, la página de la nota y la clasificación de la empresa">Añadir al informe</button></div>
     </div>
     <p id="fiRead"></p>
     <div class="kpis" id="fiKpi"></div>
@@ -1709,6 +1718,9 @@ function renderIndustrias() {
     const [o, bi] = (seg[3] || '').split('.'), [d, bj] = (seg[4] || '').split('.');
     IO.want = { o, bi, d, bj }; IO.from87 = seg.includes('hs87');
   }
+  // #industrias/prod/ESP/C/2022-2024/2022 y #industrias/sh/ESP/DEU/2024/C.F.G[/pesos]: recuperan el cálculo guardado
+  if (seg[1] === 'prod' && seg[2]) { PR.p = seg[2]; PR.b = seg[3] || PR.b; if (/^\d{4}-\d{4}$/.test(seg[4] || '')) [PR.y0, PR.y1] = seg[4].split('-'); if (/^\d{4}$/.test(seg[5] || '')) PR.base = seg[5]; }
+  if (seg[1] === 'sh' && seg[2]) { SH.a = seg[2]; SH.b = seg[3] || SH.b; SH.y = seg[4] || SH.y; if (seg[5]) SH.br = seg[5].split('.'); SH.keep = seg[6] === 'pesos'; }
   const go = { io: 'ioPanel', prod: 'prPanel', sh: 'shPanel', mono: 'moPanel' }[seg[1]];
   const later = () => { if (go) { const el = document.getElementById(go); if (el) el.scrollIntoView({ block: 'start' }); } };
   if (!IO.D) { $('#ioIntro').innerHTML = loadingHTML('las tablas input-output'); lazy('gei_io.json').then((d) => { IO.D = d; renderIO(); renderMono(); later(); }).catch((er) => { $('#ioIntro').innerHTML = `<div class="empty">No se han podido cargar las tablas (${esc(er.message)}).</div>`; }); } else renderIO();
@@ -1839,7 +1851,7 @@ function renderIOPin() {
     + `<div class="io-arrows"><figure><figcaption>Observado (${esc(IO.y)}, FIGARO ${esc(IO.D.ed)}) · ${esc(ioUnit())}</figcaption>${arrowSVG(a, b, z, z, ioFmt(val), 'var(--s0)')}</figure>`
     + `<figure><figcaption>Escenario: ${esc(sg(IO.s, 0))} % en esta relación (supuesto del usuario, no un dato)</figcaption>${arrowSVG(a, b, z1, z, ioFmt(val1), s ? 'var(--s1)' : 'var(--s0)')}</figure></div>`
     + `<p>${s ? `Con ${esc(sg(IO.s, 0))} %, la relación pasa de ${esc(f3(z))} a ${esc(f3(z1))} M€: <b>${esc(sg(dz, 3))} M€</b>, el ${esc(pc2(pct(Math.abs(dz), vi)))} de las ventas intermedias iniciales de ${esc(a)} y el ${esc(pc2(pct(Math.abs(dz), ci)))} de las compras intermedias de ${esc(b)}.` : 'Sin cambio: el escenario coincide con el importe oficial.'} <span class="${back ? 'ok' : 'warn'}">Comprobación: con el control a 0 se recupera el importe oficial (${esc(f3(z))} M€) ${back ? '✓' : '✗'}.</span></p>`
-    + second() + `<p class="note">Enlace a esta relación: <a href="${esc(ioHash(IO.pin))}" style="color:var(--accent)">${esc(ioHash(IO.pin))}</a></p></div>`;
+    + second() + `<p><button type="button" class="btn" data-addfig="io">Añadir al informe</button></p><p class="note">Enlace a esta relación: <a href="${esc(ioHash(IO.pin))}" style="color:var(--accent)">${esc(ioHash(IO.pin))}</a></p></div>`;
 }
 
 // ---- Productividad por rama ----
@@ -1952,9 +1964,13 @@ function shData(c, y, brs) {
 function shCalc(a, b, y, brs) {
   const A = shData(a, y, brs), B = shData(b, y, brs), falta = [...A.falta, ...B.falta];
   if (falta.length) return { falta };
+  return shCore(A.S, B.S, brs, PR.D.tam.length);
+}
+function shCore(SA, SB, brs, K) {
+  const A = { S: SA }, B = { S: SB };
   const prep = (S) => { const E = {}; let Et = 0; brs.forEach((r) => { E[r] = S[r].e.reduce((t, v) => t + v, 0); Et += E[r]; });
     const s = {}, w = {}, p = {}; brs.forEach((r) => { s[r] = E[r] / Et; w[r] = S[r].e.map((e) => e / E[r]); p[r] = S[r].v.map((v, k) => v * 1e6 / S[r].e[k]); }); return { s, w, p, E, Et }; };
-  const x = prep(A.S), z = prep(B.S), K = PR.D.tam.length;
+  const x = prep(A.S), z = prep(B.S);
   const Y = (s, w, p) => brs.reduce((t, r) => t + s[r] * w[r].reduce((u, wk, k) => u + wk * p[r][k], 0), 0);
   const cells = [];
   brs.forEach((r) => { for (let k = 0; k < K; k++) {
@@ -2174,7 +2190,7 @@ const rpGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 
 const rpPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 function rpInit() {
   if (RP.init) return; RP.init = true;
-  RP.figs = rpGet('gei-figuras', []); RP.eds = rpGet('gei-ediciones', []);
+  RP.figs = rpGet('gei-figuras', []); RP.eds = rpGet('gei-ediciones', []); RP.invs = rpGet('gei-investigaciones', []);
   RP.draft = { titular: {}, frases: {}, ...rpGet('gei-notas', {}) }; RP.lang = RP.draft.lang || 'ca';
   if (!window.claude || !window.claude.use) return;
   window.claude.use('db').then((db) => {
@@ -2184,6 +2200,7 @@ function rpInit() {
     const fail = () => { RP.db = null; RP.how = 'este navegador'; rpRefresh(); };
     db.collection('figuras').onSnapshot((s) => { RP.figs = byAt(s.docs.map((d) => ({ ...d.data(), id: d.id }))); rpRefresh(); }, fail);
     db.collection('ediciones').onSnapshot((s) => { RP.eds = byAt(s.docs.map((d) => ({ ...d.data(), id: d.id }))); rpRefresh(); }, fail);
+    db.collection('investigaciones').onSnapshot((s) => { RP.invs = byAt(s.docs.map((d) => ({ ...d.data(), id: d.id }))); rpRefresh(); }, fail);
     db.doc('notas/mensual').onSnapshot((s) => { if (s.exists) { const d = s.data(); RP.draft = { titular: { ...(d.titular || {}) }, frases: { ...(d.frases || {}) }, lang: d.lang }; if (d.lang) RP.lang = d.lang; } rpRefresh(); }, fail);
   }).catch(() => {});
 }
@@ -2207,11 +2224,12 @@ async function rpAddDoc(col, key, doc) {
     catch (e) { if (e && e.code === 'quota_exceeded') { alert('La base del artefacto está llena: borra figuras que no uses.'); return null; } RP.db = null; RP.how = 'este navegador'; }
   }
   doc.id = col[0] + Date.now(); const L = [...rpGet(key, []), doc]; rpPut(key, L);
-  if (col === 'figuras') RP.figs = L; else RP.eds = L;
+  if (col === 'figuras') RP.figs = L; else if (col === 'investigaciones') RP.invs = L; else RP.eds = L;
   rpRefresh(); return doc.id;
 }
 async function figDel(id) {
   if (RP.eds.some((e) => (e.figs || []).includes(id))) { alert('Esta figura sostiene una edición firmada: no se puede quitar.'); return; }
+  if ((RP.invs || []).some((v) => (v.figs || []).includes(id))) { alert('Esta figura forma parte de una investigación guardada: no se puede quitar.'); return; }
   if (RP.db) { try { await RP.db.doc('figuras/' + id).delete(); return; } catch (e) { return; } }
   RP.figs = RP.figs.filter((f) => f.id !== id); rpPut('gei-figuras', RP.figs); rpRefresh();
 }
@@ -2227,7 +2245,7 @@ function resCap(ex, y0, y1) {
   const R = calcCap(ex, y0, y1);
   return { X0: R.X0, X1: R.X1, M0: R.M0, M1: R.M1, W0: R.W0, W1: R.W1, yp: R.yp, cur: rpDc(R.cur), prev: rpDc(R.prev) };
 }
-const figCalc = (f, ex) => (f.fig === 'bil' ? resBil : resCap)(ex || f.extracto, f.estado.y0, f.estado.y1);
+const figCalc = (f, ex) => (FK[f.fig] ? FK[f.fig].calc(f, ex || f.extracto) : (f.fig === 'bil' ? resBil : resCap)(ex || f.extracto, f.estado.y0, f.estado.y1));
 // Igualdad con tolerancia relativa 1e-9 (la misma de la reconciliación)
 function rpSame(a, b) {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
@@ -2238,10 +2256,10 @@ function rpSame(a, b) {
 const edCom = (k) => ((D.meta || {}).ed_com || {})[k] || null;
 function edTxt(e) {
   if (!e) return 'n.d.';
-  const c = [e.bil, e.bilhs, e.hs].filter(Boolean)[0];
+  const c = [e.bil, e.bilhs, e.hs, e.io, e.vab, e.sbs, e.esef].filter(Boolean)[0];
   return `Visor, corte ${e.visor}${c ? ` · ${c.edicion}` : ''}`;
 }
-function edRuns(e) { return [['Totales con cada socio', e.bil], ['Capítulos con cada socio', e.bilhs], ['Capítulos frente al mundo', e.hs]].filter(([, v]) => v).map(([l, v]) => `${l}: ${v.edicion}, publicación ${v.publicacion}, carga ${v.carga}`); }
+function edRuns(e) { return [['Totales con cada socio', e.bil], ['Capítulos con cada socio', e.bilhs], ['Capítulos frente al mundo', e.hs], ['FIGARO en la base GEI', e.io], ['Cuentas nacionales por rama', e.vab], ['Estadísticas estructurales de empresas', e.sbs], ['Cuentas del grupo', e.esef]].filter(([, v]) => v).map(([l, v]) => `${l}: ${v.edicion}, publicación ${v.publicacion}, carga ${v.carga}`); }
 
 // ---- Construcción de una figura a partir de la vista abierta ----
 function figFromBil() {
@@ -2269,9 +2287,9 @@ function figFromCap() {
     fuente: `UN Comtrade: capítulo ${K.cap} del Sistema Armonizado, declaraciones de ${K.nE} y de ${K.nI} (socio a socio) y de ${K.nI} frente al mundo, millones de USD corrientes, en la capa de consulta GEI`,
     edicion: { visor: D.meta.corte, bilhs: edCom('bilhs'), hs: edCom('hs') }, extracto: ex };
 }
-const figKey = (f) => JSON.stringify([f.fig, f.estado.ent, f.estado.soc, f.estado.fl, f.estado.y0, f.estado.y1, f.estado.cap || '', f.edicion.visor]);
+const figKey = (f) => { const { ord, all, hold, decomp, ...e } = f.estado; void ord; void all; void hold; void decomp; return JSON.stringify([f.fig, e, f.edicion.visor]); };
 async function figAddFrom(kind, btn) {
-  const f = kind === 'bil' ? figFromBil() : figFromCap(); if (!f) return;
+  const f = kind === 'bil' ? figFromBil() : kind === 'cap' ? figFromCap() : await FK[kind].from(); if (!f) { btn.textContent = 'Nada que guardar todavía'; return; }
   rpInit();
   const old = btn.textContent, dup = RP.figs.findIndex((g) => figKey(g) === figKey(f));
   if (dup >= 0) { btn.textContent = `Ya está en el informe (fig. ${dup + 1})`; setTimeout(() => { btn.textContent = old; }, 2200); return; }
@@ -2283,6 +2301,7 @@ async function figAddFrom(kind, btn) {
 function figLive(f) {
   if (RP.live[f.id]) return RP.live[f.id];
   const st = f.estado;
+  if (FK[f.fig]) { const K = FK[f.fig]; return (RP.live[f.id] = K.now(f).then((cur) => { if (!cur) return { err: 'la figura ya no está en los datos actuales' }; const diffs = K.cmp ? K.cmp(f, cur) : rpDiff(f.extracto, cur); const res = figCalc(f, cur); return { diffs, res, same: !diffs.length && rpSame(res, f.calculo.res), corte: D.meta.corte, ed: K.ed({ ...(D.meta.ed_ind || {}), esef: null }) }; }).catch((e) => ({ err: e.message }))); }
   return (RP.live[f.id] = bilFiles(st.ent, st.soc).then((F) => {
     const A = F[st.ent], ys = A.y, ex = f.extracto, diffs = [];
     let cur;
@@ -2319,6 +2338,7 @@ function bandTxt(s, L) {
 }
 // Frases de una figura: [{k, txt, decl}]
 function figSentences(f, lang) {
+  if (FK[f.fig]) return FK[f.fig].frases(f, lang);
   const L = RPL(lang), st = f.estado, R = f.calculo.res, out = [];
   if (f.fig === 'bil') {
     const E = L.pn(st.ent), P = L.pn(st.soc), x = st.fl === 'x', up = R.dT >= 0, L1 = +st.y1 - +st.y0;
@@ -2383,13 +2403,14 @@ function rpTitProp(lang) {
 // Párrafos: comercio entre países (figuras), ingresos de un grupo y relaciones entre industrias (notas del monográfico)
 function rpParas(lang) {
   const P = [];
-  const tr = RP.figs.flatMap((f) => figSentences(f, lang).map((s) => ({ ...s, key: `${f.id}:${s.k}`, figs: [f.id] })));
+  const fs = (par) => RP.figs.filter((f) => (FK[f.fig] ? FK[f.fig].par : 'com') === par).flatMap((f) => figSentences(f, lang).map((s) => ({ ...s, key: `${f.id}:${s.k}`, figs: [f.id] })));
+  const tr = fs('com'), fi = fs('ind'), fe = fs('emp');
   if (tr.length) P.push({ t: lang === 'ca' ? 'Comerç entre països' : 'Comercio entre países', k: 'com', frases: tr });
   const nt = (NOTES.list || []), mk = (n) => ({ key: 'nota:' + n.id, txt: n.texto, decl: n.fuente || '', nota: n });
   const emp = nt.filter((n) => String(n.go || '').startsWith('#empresas/')), ind = nt.filter((n) => String(n.go || '').startsWith('#industrias'));
   const otr = nt.filter((n) => !emp.includes(n) && !ind.includes(n));
-  if (emp.length) P.push({ t: lang === 'ca' ? "Ingressos d'un grup" : 'Ingresos de un grupo', k: 'emp', cambio: true, frases: emp.map(mk) });
-  if (ind.length) P.push({ t: lang === 'ca' ? 'Relacions entre indústries' : 'Relaciones entre industrias', k: 'ind', frases: ind.map(mk) });
+  if (fi.length || ind.length) P.push({ t: lang === 'ca' ? 'Indústria: relacions entre branques i productivitat' : 'Industria: relaciones entre ramas y productividad', k: 'ind', cambio: tr.length ? 'ind' : null, frases: [...fi, ...ind.map(mk)] });
+  if (fe.length || emp.length) P.push({ t: lang === 'ca' ? "Ingressos d'un grup" : 'Ingresos de un grupo', k: 'emp', cambio: 'emp', frases: [...fe, ...emp.map(mk)] });
   if (otr.length) P.push({ t: lang === 'ca' ? 'Altres notes' : 'Otras notas', k: 'otr', frases: otr.map(mk) });
   return P;
 }
@@ -2420,7 +2441,7 @@ function renderInforme() {
   $('#rpTitProp').innerHTML = tp ? `Propuesta de GEI: «${esc(tp)}»` : 'Sin propuesta: añade antes una figura de comercio.';
   $('#rpTitUse').hidden = !tp || $('#rpTit').value === tp;
   const P = rpParas(lang), figBy = Object.fromEntries(RP.figs.map((f) => [f.id, f]));
-  $('#rpBody').innerHTML = P.length ? P.map((p) => `<div class="rp-par"><h3>${esc(p.t)}</h3>${p.cambio ? `<p class="rp-chg">Cambio de fuente: del comercio declarado en aduanas entre países (UN Comtrade) a los ingresos de un grupo según sus cuentas consolidadas (informe ESEF, nota de ingresos por área geográfica). Son poblaciones y criterios distintos: un país de destino de la aduana no es el país del cliente o de la sociedad que factura.</p>` : ''}${p.frases.map((s) => {
+  $('#rpBody').innerHTML = P.length ? P.map((p) => `<div class="rp-par"><h3>${esc(p.t)}</h3>${p.cambio === 'emp' ? `<p class="rp-chg">Cambio de fuente: del comercio declarado en aduanas entre países (UN Comtrade) y de las ramas estimadas por la estadística a los ingresos de un grupo según sus cuentas consolidadas (informe ESEF, nota de ingresos por área geográfica). Son poblaciones y criterios distintos: un país de la nota no es necesariamente el del cliente ni el de la planta.</p>` : p.cambio === 'ind' ? `<p class="rp-chg">Cambio de clasificación: de productos (Sistema Armonizado, aduanas) a ramas de actividad (CPA 2.1 en FIGARO; NACE en las cuentas nacionales y en las estadísticas de empresas), con la tabla oficial NC8 → CPA 2.1 de Eurostat. También cambia la unidad: de dólares a euros.</p>` : ''}${p.frases.map((s) => {
     const o = fr[lang + '|' + s.key] || {}, txt = o.txt != null ? o.txt : s.txt, edited = o.txt != null && o.txt !== s.txt, stale = edited && o.base != null && o.base !== s.txt;
     const figs = (s.figs || []).map((id) => figBy[id]).filter(Boolean);
     const refs = figs.map((f) => `<button type="button" class="linkbtn" data-fig="${esc(f.id)}">fig. ${figNum(f.id)}</button>`).join(' ');
@@ -2444,12 +2465,13 @@ function rpSide() {
   $('#rpPrev').innerHTML = signed.length ? `<h3 class="rp-h">${esc(tval || '(sin titular)')}</h3>${signed.map((p) => `<p class="rp-read">${p.frases.map((s) => { const o = fr[lang + '|' + s.key] || {}; return esc(o.txt != null ? o.txt : s.txt) + (s.figs || []).map((id) => `<sup><button type="button" class="linkbtn" data-fig="${esc(id)}">[${figNum(id)}]</button></sup>`).join(''); }).join(' ')}</p>`).join('')}` : '<p class="note">Marca «La firmo» en las frases que quieras publicar.</p>';
   $('#rpSign').disabled = !signed.length || !tval;
   // Figuras guardadas
-  $('#rpFigs').innerHTML = RP.figs.length ? RP.figs.map((f, i) => `<div class="rep"><div><b>Fig. ${i + 1}.</b> ${esc(f.titulo)}</div><div class="note">Guardada el ${esc(String(f.at).slice(0, 10))} · ${esc(edTxt(f.edicion))}</div><div class="seg"><button type="button" class="btn" data-fig="${esc(f.id)}">Abrir la figura</button><a class="btn" href="${esc(f.go)}">Vista en vivo</a>${RP.eds.some((e) => (e.figs || []).includes(f.id)) ? '<span class="note">Sostiene una edición firmada</span>' : `<button type="button" class="linkbtn" data-fdel="${esc(f.id)}">Quitar</button>`}</div></div>`).join('') : '<p class="note">Sin figuras.</p>';
+  $('#rpFigs').innerHTML = RP.figs.length ? RP.figs.map((f, i) => `<div class="rep"><div><label class="rp-ok" style="min-height:0"><input type="checkbox" data-inv="${esc(f.id)}"> <b>Fig. ${i + 1}.</b></label> ${esc(f.titulo)}</div><div class="note">Guardada el ${esc(String(f.at).slice(0, 10))} · ${esc(edTxt(f.edicion))}</div><div class="seg"><button type="button" class="btn" data-fig="${esc(f.id)}">Abrir la figura</button><a class="btn" href="${esc(f.go)}">Vista en vivo</a>${RP.eds.some((e) => (e.figs || []).includes(f.id)) ? '<span class="note">Sostiene una edición firmada</span>' : `<button type="button" class="linkbtn" data-fdel="${esc(f.id)}">Quitar</button>`}</div></div>`).join('') : '<p class="note">Sin figuras.</p>';
   // Ediciones firmadas
   $('#rpEds').innerHTML = RP.eds.length ? [...RP.eds].reverse().map((e) => `<details class="rep"><summary><b>Edición ${esc(e.n)}</b> · ${esc(String(e.at).slice(0, 16).replace('T', ' '))} · ${esc(e.lang === 'ca' ? 'català' : 'castellano')} · «${esc(e.titular)}»</summary>
       <h3 class="rp-h">${esc(e.titular)}</h3>${(e.parrafos || []).map((p) => `<p class="rp-read">${(p.frases || []).map((s) => esc(s.txt) + (s.figs || []).map((g) => `<sup>[${esc(g.n)}]</sup>`).join('')).join(' ')}</p>`).join('')}
       <ol class="note">${Object.values(e.figuras || {}).sort((a, b) => a.n - b.n).map((g) => `<li value="${esc(g.n)}">${esc(g.titulo)} · ${esc(g.ed)} · <button type="button" class="linkbtn" data-fig="${esc(g.id)}">abrir</button></li>`).join('')}</ol>
       <p class="note">Firmada con los datos del visor de corte ${esc(e.corte)}. El texto queda tal como lo recibió el lector.</p></details>`).join('') : '<p class="note">Todavía no hay ediciones firmadas.</p>';
+  $('#rpInvs').innerHTML = invHTML();
 }
 async function rpSign() {
   const lang = RP.lang, fr = RP.draft.frases || {}, P = rpParas(lang), titular = $('#rpTit').value.trim();
@@ -2467,6 +2489,7 @@ async function rpSign() {
 
 // ---- Figura guardada: se rehace desde el extracto, sin depender de los datos actuales ----
 function figCSV(f) {
+  if (FK[f.fig]) return FK[f.fig].csv(f);
   const ex = f.extracto, q = (v) => (v == null ? '' : String(v));
   if (f.fig === 'bil') return ['capitulo;nombre;' + ex.ys.join(';'), 'TOTAL;Total publicado;' + ex.tot.map(q).join(';'), ...Object.entries(ex.caps).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k};"${capName(k).replace(/"/g, "'")}";${v.map(q).join(';')}`)].join('\n');
   return ['anio;' + `${f.nombres.e} declara exportacion;${f.nombres.i} declara importacion;${f.nombres.i} declara importacion del mundo`, ...ex.ys.map((y, i) => `${y};${q(ex.sX[i])};${q(ex.sM[i])};${q(ex.W[i])}`)].join('\n');
@@ -2489,8 +2512,10 @@ function figOpen(id) {
   const st = f.estado, R = f.calculo.res, n = figNum(id), nd = (v, d = 0) => (v == null ? 'n.d.' : fmt(v, d));
   $('#figDlgT').textContent = `Fig. ${n}. ${f.titulo}`;
   $('#figDlgM').textContent = `Guardada el ${String(f.at).slice(0, 16).replace('T', ' ')} · ${edTxt(f.edicion)}`;
-  const filtros = [['Economía', `${f.nombres.e} (${st.ent})`], ['Socio', `${f.fig === 'bil' ? f.nombres.p : st.ent === f.nombres.ex ? f.nombres.i : f.nombres.e} (${st.soc})`], ['Flujo', st.fl === 'x' ? 'exportaciones' : 'importaciones'], ['Años', `${st.y0} y ${st.y1}`], ...(st.cap ? [['Capítulo', `${st.cap} · ${capName(st.cap)}`]] : []), ...(f.fig === 'bil' ? [['Orden', st.ord === 'd' ? 'por contribución al cambio' : 'por importe'], ['Capítulos', st.all ? 'todos' : 'selección']] : [])];
-  let fig = '', expl = '', res = '';
+  let filtros, fig = '', expl = '', res = '';
+  if (FK[f.fig]) ({ filtros, fig, expl, res } = FK[f.fig].open(f));
+  else {
+  filtros = [['Economía', `${f.nombres.e} (${st.ent})`], ['Socio', `${f.fig === 'bil' ? f.nombres.p : st.ent === f.nombres.ex ? f.nombres.i : f.nombres.e} (${st.soc})`], ['Flujo', st.fl === 'x' ? 'exportaciones' : 'importaciones'], ['Años', `${st.y0} y ${st.y1}`], ...(st.cap ? [['Capítulo', `${st.cap} · ${capName(st.cap)}`]] : []), ...(f.fig === 'bil' ? [['Orden', st.ord === 'd' ? 'por contribución al cambio' : 'por importe'], ['Capítulos', st.all ? 'todos' : 'selección']] : [])];
   if (f.fig === 'bil') {
     const C = calcBil(f.extracto, st.y0, st.y1);
     fig = `<p class="unit">${bilUnitHTML(st.ord, st.y0, st.y1)}</p><div class="bars">${bilBarsHTML(C, { ord: st.ord, all: st.all, fl: st.fl, y0: st.y0, y1: st.y1, decl: f.nombres.e, sel: null })}</div>`;
@@ -2505,6 +2530,7 @@ function figOpen(id) {
     expl = c.err ? `<p class="note">Reparto no disponible: ${esc(c.err)}.</p>` : `<h3>Cómo puede crecer el mercado mientras ${esc(f.nombres.e)} pierde cuota</h3><p>${esc(f.nombres.i)} compró al mundo ${esc(fmt(R.W0, 0))} millones de USD del capítulo ${esc(st.cap)} en ${esc(st.y0)} y ${esc(fmt(R.W1, 0))} en ${esc(st.y1)} (${esc(sgn(pct(R.W1 - R.W0, R.W0), 1))} %). Con la cuota media de los dos años, ese cambio del mercado vale ${esc(sgn(c.mk, 0))} millones para ${esc(f.nombres.e)}. La cuota pasó del ${esc(fmt(100 * c.sa, 1))} % al ${esc(fmt(100 * c.sb, 1))} %, que sobre el mercado medio vale ${esc(sgn(c.sh, 0))}. Suma: ${esc(sgn(c.ob, 0))} millones, el cambio que declara ${esc(f.nombres.i)}.</p>
       <h3>Quién declara cada dato</h3><p>La cuota y su reparto salen solo de la declaración de ${esc(f.nombres.i)} (importaciones CIF, país de origen). ${esc(f.nombres.e)} declara sus exportaciones (FOB, país de destino): ${esc(R.X0 && R.X1 ? sgn(pct(R.X1 - R.X0, R.X0), 1) + ' %' : 'n.d.')}, frente a ${esc(R.M0 && R.M1 ? sgn(pct(R.M1 - R.M0, R.M0), 1) + ' %' : 'n.d.')} según ${esc(f.nombres.i)}. Las aduanas valoran, fechan y atribuyen el socio de forma distinta: no hay que mezclar las dos fuentes en un mismo cálculo.</p>`;
   }
+  }
   $('#figBody').innerHTML = `<dl class="fmeta">${filtros.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Declara</dt><dd>${esc(f.declara)}</dd><dt>Fuente</dt><dd>${esc(f.fuente)}</dd><dt>Edición</dt><dd>${edRuns(f.edicion).map(esc).join('<br>') || esc(edTxt(f.edicion))}<br>Visor: corte ${esc(f.edicion.visor)}</dd></dl>
     ${fig}${expl}
     <h3>Cálculo</h3><p class="note">${esc(f.calculo.formula)}</p>${res}
@@ -2512,7 +2538,8 @@ function figOpen(id) {
     <div id="figOut" aria-live="polite"></div>
     <details><summary>Extracto de datos guardado</summary><div class="scroll" id="figEx"></div></details>`;
   const ex = f.extracto;
-  $('#figEx').innerHTML = f.fig === 'bil'
+  const csvTab = (t) => { const L = t.split('\n').map((l) => l.split(';')); return `<table class="mini"><thead><tr>${L[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.slice(1).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; };
+  $('#figEx').innerHTML = FK[f.fig] ? csvTab(FK[f.fig].csv(f)) : f.fig === 'bil'
     ? `<table class="mini"><thead><tr><th>Capítulo</th>${ex.ys.map((y) => `<th>${esc(y)}</th>`).join('')}</tr></thead><tbody><tr><td><b>Total publicado</b></td>${ex.tot.map((v) => `<td>${nd(v, 3)}</td>`).join('')}</tr>${Object.entries(ex.caps).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `<tr><td>${esc(k)} · ${esc(capCorto(k))}</td>${v.map((x) => `<td>${nd(x, 3)}</td>`).join('')}</tr>`).join('')}</tbody><caption>Millones de USD, tal como los declara ${esc(f.nombres.e)} a UN Comtrade. Se guardan los años de la figura y el periodo anterior.</caption></table>`
     : `<table class="mini"><thead><tr><th>Año</th><th>${esc(f.nombres.e)} declara (exportación)</th><th>${esc(f.nombres.i)} declara (importación)</th><th>${esc(f.nombres.i)} declara (del mundo)</th></tr></thead><tbody>${ex.ys.map((y, i) => [y, i]).reverse().filter(([, i]) => ex.sX[i] != null || ex.sM[i] != null || ex.W[i] != null).map(([y, i]) => `<tr><td>${esc(y)}</td><td>${nd(ex.sX[i], 3)}</td><td>${nd(ex.sM[i], 3)}</td><td>${nd(ex.W[i], 3)}</td></tr>`).join('')}</tbody></table>`;
   $('#figRe').onclick = () => { const ok = rpSame(figCalc(f), R); $('#figOut').innerHTML = ok ? '<p class="okc">✓ El extracto guardado reproduce exactamente el resultado guardado (tolerancia relativa 1e-9).</p>' : '<p class="warn">⚠ El extracto no reproduce el resultado guardado: la figura se ha alterado o el cálculo del visor ha cambiado desde que se guardó.</p>'; };
@@ -2523,6 +2550,7 @@ function figOpen(id) {
   $('#figCsv').onclick = () => figDownload(f);
   $('#figGo').onclick = () => { dlg.close ? dlg.close() : dlg.removeAttribute('open'); };
   dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  if (FK[f.fig] && FK[f.fig].after) FK[f.fig].after(f);
   if (f.fig === 'bilcap') {
     const cE = cssv('--s0'), cI = cssv('--s1');
     const series = [{ id: 'e', name: `${f.nombres.e} declara exportaciones a ${f.nombres.i} (FOB)`, color: cE, pts: toPts(ex.ys, ex.sX, 'Extracto guardado · ' + f.nombres.e) }, { id: 'i', name: `${f.nombres.i} declara importaciones desde ${f.nombres.e} (CIF)`, color: cI, pts: toPts(ex.ys, ex.sM, 'Extracto guardado · ' + f.nombres.i) }].filter((q) => q.pts.length);
@@ -2532,6 +2560,11 @@ function figOpen(id) {
 }
 function rpEvents() {
   $('#bilAdd').addEventListener('click', (ev) => figAddFrom('bil', ev.currentTarget));
+  $('#prAdd').addEventListener('click', (ev) => figAddFrom('prod', ev.currentTarget));
+  $('#shAdd').addEventListener('click', (ev) => figAddFrom('shap', ev.currentTarget));
+  $('#fiAdd').addEventListener('click', (ev) => figAddFrom('emp', ev.currentTarget));
+  $('#ioPin').addEventListener('click', (ev) => { const b = ev.target.closest('[data-addfig]'); if (b) figAddFrom('io', b); });
+  $('#invSave').addEventListener('click', invSave);
   $('#bilCapAdd').addEventListener('click', (ev) => figAddFrom('cap', ev.currentTarget));
   $('#rpLang').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (!b || b.dataset.k === RP.lang) return; RP.lang = b.dataset.k; rpDraftSave(); renderInforme(); });
   $('#rpTit').addEventListener('change', () => { RP.draft.titular = { ...(RP.draft.titular || {}), [RP.lang]: $('#rpTit').value }; rpDraftSave(); renderInforme(); });
@@ -2556,6 +2589,245 @@ function rpEvents() {
   });
   $('#rpSign').addEventListener('click', rpSign);
   $('#figDlgX').addEventListener('click', () => { const d = $('#figDlg'); d.close ? d.close() : d.removeAttribute('open'); });
+}
+
+// ---- Entrega 2: figuras de industria y de empresa, investigaciones y cambios de clasificación ----
+// Cada tipo de figura define: cómo se construye desde la vista abierta (from), su cálculo sobre el extracto (calc), los datos
+// actuales con los que se compara (now), las frases (frases), el párrafo del informe (par) y cómo se dibuja guardada (open).
+const ADJ = { ESP: ['espanyola', 'española'], DEU: ['alemanya', 'alemana'], FRA: ['francesa', 'francesa'], ITA: ['italiana', 'italiana'], PRT: ['portuguesa', 'portuguesa'], NLD: ['neerlandesa', 'neerlandesa'] };
+const BR_CA = { A: "l'agricultura, ramaderia, silvicultura i pesca", B: 'les indústries extractives', C: 'la indústria manufacturera', D: "el subministrament d'energia", E: "l'aigua i la gestió de residus", F: 'la construcció', G: 'el comerç', H: 'el transport i emmagatzematge', I: "l'hostaleria", J: 'la informació i comunicacions', K: 'les activitats financeres i assegurances', L: 'les activitats immobiliàries', M: 'les activitats professionals, científiques i tècniques', N: 'les activitats administratives i serveis auxiliars', 'C10-12': "l'alimentació, begudes i tabac", 'C10-C12': "l'alimentació, begudes i tabac", 'C13-15': 'el tèxtil, confecció i calçat', C20: 'la indústria química', C21: 'la indústria farmacèutica', C22: 'el cautxú i plàstics', C23: 'els altres productes minerals no metàl·lics', C24: 'la metal·lúrgia', C25: 'els productes metàl·lics', C26: 'els productes informàtics, electrònics i òptics', C27: 'el material i equips elèctrics', C28: 'la maquinària i equips', C29: 'els vehicles de motor', C30: "l'altre material de transport", C33: 'la reparació i instal·lació de maquinària', G45: 'la venda i reparació de vehicles de motor', G46: "el comerç a l'engròs", H49: 'el transport terrestre' };
+const BR_ES = { C29: 'los vehículos de motor', C: 'la industria manufacturera', F: 'la construcción', G: 'el comercio', I: 'la hostelería', J: 'la información y comunicaciones', M: 'las actividades profesionales, científicas y técnicas' };
+const brTxt = (code, lang, nm) => (lang === 'ca' ? BR_CA[code] : BR_ES[code]) || (lang === 'ca' ? `la branca «${nm || code}»` : `la rama «${nm || code}»`);
+const noArt2 = (s) => s.replace(/^(el |la |els |les |los |las |l')/, '');
+// Diferencias entre dos objetos de datos (extracto guardado frente a datos actuales)
+function rpDiff(a, b, path = '', out = []) {
+  if (out.length > 200) return out;
+  if (a && b && typeof a === 'object' && typeof b === 'object') { [...new Set([...Object.keys(a), ...Object.keys(b)])].forEach((k) => rpDiff(a[k], b[k], path ? path + '.' + k : k, out)); return out; }
+  if (!rpSame(a ?? null, b ?? null) && !(typeof a === 'string' && typeof b === 'string' && a === b)) out.push({ lbl: path, y: '', a: typeof a === 'number' ? a : a ?? null, b: typeof b === 'number' ? b : b ?? null });
+  return out;
+}
+const nd2 = (v, d = 0) => (v == null || !isFinite(v) ? 'n.d.' : fmt(v, d));
+
+// --- Relación entre industrias (FIGARO) ---
+function ioExtract(X, st) {
+  const i = X.br.findIndex((b) => b[0] === st.bi), j = X.br.findIndex((b) => b[0] === st.bj);
+  if (i < 0 || j < 0) return null;
+  const ys = Object.keys(X.y).sort(), z = {}, vi = {}, ci = {}, x = {}, eb = {};
+  ys.forEach((y) => { const m = (X.y[y].m || {})[st.o + '>' + st.d], nO = X.y[y].n[st.o], nD = X.y[y].n[st.d]; z[y] = m ? m[i * 64 + j] : null; vi[y] = nO ? nO.vi[i] : null; ci[y] = nD ? nD.ci[j] : null; x[y] = nO ? nO.x[i] : null; eb[y] = nO ? nO.eb[i] : null; });
+  return { ys, z, vi, ci, x, eb, nb: [X.br[i][1], X.br[j][1]], c87: st.from87 ? X.c87 : null };
+}
+const ioRes = (ex, st) => { const z = ex.z[st.y], s = (st.s || 0) / 100; return { z, pv: pct(z, ex.vi[st.y]), pc: pct(z, ex.ci[st.y]), dz: z == null ? null : z * s, z1: z == null ? null : z * (1 + s), vi: ex.vi[st.y], ci: ex.ci[st.y] }; };
+// --- Productividad por hora (cuentas nacionales por rama) ---
+function prRes(S, st) {
+  const r0 = S[st.y0], r1 = S[st.y1]; if (!r0 || !r1) return { err: 'faltan años' };
+  const nh = (r) => r[0] * 1e6 / (r[2] * 1e3), rh = (r) => r[1] * 1e6 / (r[2] * 1e3);
+  return { gV: 100 * (r1[1] / r0[1] - 1), gH: 100 * (r1[2] / r0[2] - 1), gP: 100 * ((r1[1] / r0[1]) / (r1[2] / r0[2]) - 1), gN: 100 * (nh(r1) / nh(r0) - 1), nh0: nh(r0), nh1: nh(r1), rh0: rh(r0), rh1: rh(r1), prov: !!r1[4] };
+}
+// --- Shapley: la misma función que la vista en vivo, sobre las celdas guardadas ---
+const shRes = (ex, st) => { const R = shCore(ex.A, ex.B, st.br, ex.tam.length); return { yA: R.yA, yB: R.yB, d: R.d, ss: R.ss, sw: R.sw, sp: R.sp, keep: R.keep }; };
+// --- Ingresos de un grupo por país (nota de las cuentas) ---
+const empRes = (ex, st) => { const Q = fiCalc(ex.F, st.iso, st.fx); return { v0: Q.P.v[0], v1: Q.P.v[1], dP: Q.dP, T0: ex.F.total[0], T1: ex.F.total[1], dT: Q.dT, dR: Q.dR, steps: Q.steps.map((s) => ({ k: s.k, v: s.v })) }; };
+
+const FK = {
+  io: {
+    par: 'ind', ed: (e) => e.io,
+    from() {
+      if (!IO.pin || !IO.D) return null;
+      const X = IO.D, p = IO.pin, st = { o: p.o, d: p.d, bi: X.br[p.i][0], bj: X.br[p.j][0], y: IO.y, met: IO.met, s: IO.s, from87: !!IO.from87 };
+      const ex = ioExtract(X, st);
+      return { fig: 'io', titulo: `${ioP(st.o)} · ${ex.nb[0]} (${st.bi}) → ${ioP(st.d)} · ${ex.nb[1]} (${st.bj}), ${st.y}`, estado: st, nombres: { o: ioP(st.o), d: ioP(st.d) },
+        go: `#industrias/io/${st.y}/${st.o}.${st.bi}/${st.d}.${st.bj}${st.from87 ? '/hs87' : ''}`,
+        declara: 'Nadie la declara: es una estimación contable de Eurostat y el JRC (FIGARO), que equilibra cuentas nacionales, comercio exterior y tablas de origen y destino',
+        calculo: { formula: `Importe = consumo intermedio de la rama ${st.bj} de ${ioP(st.d)} comprado a la rama ${st.bi} de ${ioP(st.o)} (M€ corrientes, precios básicos). Peso en las ventas del proveedor = importe / ventas intermedias de la rama proveedora a las 64 ramas de los 50 territorios; peso en las compras del comprador = importe / compras intermedias de la rama compradora.${st.s ? ` Escenario del usuario: ${sgn(st.s, 0)} % solo en esta relación.` : ''}`, res: ioRes(ex, st) },
+        fuente: `${X.fuente}`, edicion: { visor: D.meta.corte, figaro: X.ed, io: (D.meta.ed_ind || {}).io || null }, extracto: ex };
+    },
+    calc: (f, ex) => ioRes(ex, f.estado),
+    now: (f) => lazy('gei_io.json').then((X) => ioExtract(X, f.estado)),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca', k = ca ? 0 : 1, out = [];
+      const ad = (c) => (ADJ[c] ? ADJ[c][k] : (ca ? 'de ' : 'de ') + (ca ? PAIS_CA[c] || name(c) : name(c)));
+      const bo = brTxt(st.bi, lang, f.extracto.nb[0]), bd = brTxt(st.bj, lang, f.extracto.nb[1]);
+      const same = st.bi === st.bj, art = (s) => s.replace(/^(el |la |els |les |los |las |l')/, '');
+      const dest = same ? (ca ? `la mateixa branca ${ad(st.d)}` : `la misma rama ${ad(st.d)}`) : (ca ? `la branca ${ad(st.d)} de ${art(bd)} (${st.bj})` : `la rama ${ad(st.d)} de ${art(bd)} (${st.bj})`);
+      if (R.z != null) out.push({ k: 'flujo', decl: 'Estimación de FIGARO (Eurostat y JRC)', txt: ca
+        ? `El ${st.y}, la branca ${ad(st.o)} de ${art(bo)} (${st.bi}) va vendre ${fmt(R.z, 0)} milions d'euros en consums intermedis a ${dest}: el ${pc2(R.pv)} de les seves vendes intermèdies i el ${pc2(R.pc)} de les compres intermèdies de la branca compradora.`
+        : `En ${st.y}, la rama ${ad(st.o)} de ${art(bo)} (${st.bi}) vendió ${fmt(R.z, 0)} millones de euros en consumos intermedios a ${dest}: el ${pc2(R.pv)} de sus ventas intermedias y el ${pc2(R.pc)} de las compras intermedias de la rama compradora.` });
+      const C = f.extracto.c87;
+      if (C) {
+        const multi = C.filas.filter((r) => new Set(r[2].map((q) => q[0])).size > 1).map((r) => r[0]);
+        out.push({ k: 'clasif', decl: 'Eurostat, tabla NC8 → CPA 2.1 (Comext CN8-CPA21)', txt: ca
+          ? `Per passar del capítol 87 de les duanes (productes) a les branques de FIGARO (activitats) s'utilitza la taula oficial NC8 → CPA 2.1 d'Eurostat: de les ${C.filas.length} partides del capítol, ${multi.length} cauen en més d'una branca (${multi.join(', ')}), i la taula no diu quina part del valor va a cadascuna.`
+          : `Para pasar del capítulo 87 de aduanas (productos) a las ramas de FIGARO (actividades) se usa la tabla oficial NC8 → CPA 2.1 de Eurostat: de las ${C.filas.length} partidas del capítulo, ${multi.length} caen en más de una rama (${multi.join(', ')}), y la tabla no dice qué parte del valor va a cada una.` });
+      }
+      return out;
+    },
+    open(f) {
+      const st = f.estado, R = f.calculo.res, ex = f.extracto, a = `${f.nombres.o} · ${ex.nb[0]} (${st.bi})`, b = `${f.nombres.d} · ${ex.nb[1]} (${st.bj})`;
+      return { filtros: [['Proveedor', `${f.nombres.o} · ${st.bi} ${ex.nb[0]}`], ['Comprador', `${f.nombres.d} · ${st.bj} ${ex.nb[1]}`], ['Año', st.y], ['Medida', st.met === 'eur' ? 'importe (M€)' : st.met === 'ven' ? 'peso en las ventas del proveedor' : 'peso en las compras del comprador'], ...(st.s ? [['Escenario', `${sgn(st.s, 0)} % en esta relación (supuesto del usuario)`]] : [])],
+        fig: `<p class="unit">Millones de euros corrientes, precios básicos · grosor proporcional al importe</p><div class="io-arrows"><figure><figcaption>Observado (${esc(st.y)}, FIGARO ${esc(f.edicion.figaro)})</figcaption>${arrowSVG(a, b, R.z, R.z, f3(R.z), 'var(--s0)')}</figure>${st.s ? `<figure><figcaption>Escenario: ${esc(sgn(st.s, 0))} % (supuesto del usuario)</figcaption>${arrowSVG(a, b, R.z1, R.z, f3(R.z1), 'var(--s1)')}</figure>` : ''}</div>`
+          + (ex.c87 ? `<div class="io-box"><h3>Cambio de clasificación: de producto (aduanas) a rama de actividad</h3>${io87Table(ex.c87)}</div>` : ''),
+        expl: `<h3>Qué mide y qué no</h3><p>FIGARO estima cuánto compra cada rama a cada rama de cada país para producir. Es una tabla equilibrada (las filas y las columnas cuadran con las cuentas nacionales), no pedidos observados: sirve para medir la exposición de una rama a otra, no para atribuir el comercio de una empresa concreta.</p>`,
+        res: `<table class="mini"><thead><tr><th>Año</th><th>Importe (M€)</th><th>Ventas intermedias del proveedor</th><th>Compras intermedias del comprador</th><th>% ventas</th><th>% compras</th></tr></thead><tbody>${ex.ys.map((y) => `<tr><td>${esc(y)}</td><td>${nd2(ex.z[y], 3)}</td><td>${nd2(ex.vi[y], 3)}</td><td>${nd2(ex.ci[y], 3)}</td><td>${esc(pc2(pct(ex.z[y], ex.vi[y])))}</td><td>${esc(pc2(pct(ex.z[y], ex.ci[y])))}</td></tr>`).join('')}</tbody><caption>Millones de euros corrientes con tres decimales; la figura usa ${esc(st.y)}.</caption></table>` };
+    },
+    csv: (f) => { const ex = f.extracto; return ['anio;importe_meur;ventas_intermedias_proveedor;compras_intermedias_comprador;produccion_proveedor;ebe_proveedor', ...ex.ys.map((y) => [y, ex.z[y], ex.vi[y], ex.ci[y], ex.x[y], ex.eb[y]].map((v) => (v == null ? '' : v)).join(';'))].join('\n'); },
+  },
+  prod: {
+    par: 'ind', ed: (e) => e.vab,
+    from() {
+      const P = PR.D; if (!P) return null;
+      const st = { p: PR.p, b: PR.b, y0: PR.y0, y1: PR.y1, base: PR.base }, S = P.na[st.p][st.b];
+      const ex = { S, nombre: P.nombres[st.b] || st.b };
+      return { fig: 'prod', titulo: `Productividad real por hora: ${name(st.p)}, ${st.b} ${ex.nombre}, ${st.y0}–${st.y1}`, estado: st, nombres: { p: name(st.p) },
+        go: `#industrias/prod/${st.p}/${st.b}/${st.y0}-${st.y1}/${st.base}`,
+        declara: `${name(st.p)}: su instituto de estadística transmite a Eurostat las cuentas nacionales por rama (valor añadido y horas trabajadas por los ocupados)`,
+        calculo: { formula: 'Productividad real por hora = VAB en volumen (encadenado, referencia 2020) / horas trabajadas. Variación = (VAB_vol final / VAB_vol inicial) / (horas finales / horas iniciales) − 1. € corrientes por hora = VAB corriente × 10⁶ / (miles de horas × 10³). No depende del año base del índice.', res: prRes(S, st) },
+        fuente: `Eurostat, cuentas nacionales por rama (nama_10_a64 y nama_10_a64_e), ediciones ${(P.ed.SEC_VAB_RAMA || []).join(', ')}`,
+        edicion: { visor: D.meta.corte, vab: (D.meta.ed_ind || {}).vab || null }, extracto: ex };
+    },
+    calc: (f, ex) => prRes(ex.S, f.estado),
+    now: (f) => lazy('gei_prod.json').then((P) => ({ S: ((P.na[f.estado.p] || {})[f.estado.b]) || {}, nombre: P.nombres[f.estado.b] || f.estado.b })),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca', L = RPL(lang); if (R.err) return [];
+      const br = brTxt(st.b, lang, f.extracto.nombre), up = (v, a, b) => (v >= 0 ? a : b);
+      return [{ k: 'hora', decl: f.declara, txt: ca
+        ? `${L.up(L.a(L.pn(st.p)))}, en ${br} (${st.b}), la productivitat real per hora va ${up(R.gP, 'augmentar', 'disminuir')} un ${fmt(Math.abs(R.gP), 1)} % entre ${st.y0} i ${st.y1}${R.prov ? ` (${st.y1} provisional)` : ''}: el valor afegit en volum va ${up(R.gV, 'pujar', 'baixar')} un ${fmt(Math.abs(R.gV), 1)} % i les hores treballades van ${up(R.gH, 'pujar', 'baixar')} un ${fmt(Math.abs(R.gH), 1)} %.`
+        : `En ${name(st.p)}, en ${br} (${st.b}), la productividad real por hora ${up(R.gP, 'aumentó', 'disminuyó')} un ${fmt(Math.abs(R.gP), 1)} % entre ${st.y0} y ${st.y1}${R.prov ? ` (${st.y1} provisional)` : ''}: el valor añadido en volumen ${up(R.gV, 'subió', 'bajó')} un ${fmt(Math.abs(R.gV), 1)} % y las horas trabajadas ${up(R.gH, 'subieron', 'bajaron')} un ${fmt(Math.abs(R.gH), 1)} %.` }];
+    },
+    open(f) {
+      const st = f.estado, R = f.calculo.res, S = f.extracto.S, ys = Object.keys(S).sort();
+      return { filtros: [['País', `${f.nombres.p} (${st.p})`], ['Rama', `${st.b} · ${f.extracto.nombre}`], ['Años', `${st.y0} y ${st.y1}`], ['Base 100', st.base]],
+        fig: `<p class="unit">Índices, <b>${esc(st.base)} = 100</b> · si la línea del valor añadido en volumen va por encima de la de horas, la productividad real por hora es mayor que en ${esc(st.base)}</p><div class="fig" id="figChart" style="height:240px;min-height:240px"></div><div class="legend" id="figLeg"></div>`,
+        expl: R.err ? '' : `<h3>Cómo se recupera el cálculo por hora</h3><p>De ${esc(st.y0)} a ${esc(st.y1)}, el valor añadido en volumen ${R.gV >= 0 ? 'sube' : 'baja'} un ${esc(fmt(Math.abs(R.gV), 2))} % y las horas ${R.gH >= 0 ? 'suben' : 'bajan'} un ${esc(fmt(Math.abs(R.gH), 2))} %: la productividad real por hora cambia un ${esc(sgn(R.gP, 2))} % (${esc(fmt(R.rh0, 2))} → ${esc(fmt(R.rh1, 2))} € por hora en volumen). En euros corrientes, ${esc(fmt(R.nh0, 2))} → ${esc(fmt(R.nh1, 2))} € por hora (${esc(sgn(R.gN, 2))} %): la diferencia con la real es la subida de los precios del valor añadido.</p>`,
+        res: `<table class="mini"><thead><tr><th>Año</th><th>VAB corriente (M€)</th><th>VAB volumen (M€ ref. 2020)</th><th>Horas (miles)</th><th>Ocupados (miles)</th><th>Estado</th></tr></thead><tbody>${ys.filter((y) => y >= st.y0 && y <= st.y1).map((y) => `<tr><td>${esc(y)}</td><td>${nd2(S[y][0], 1)}</td><td>${nd2(S[y][1], 1)}</td><td>${nd2(S[y][2], 0)}</td><td>${nd2(S[y][3], 1)}</td><td>${S[y][4] ? 'provisional' : 'observado'}</td></tr>`).join('')}</tbody></table>` };
+    },
+    after(f) {
+      const st = f.estado, S = f.extracto.S, ys = Object.keys(S).filter((y) => S[y][1] != null && S[y][2] != null).sort(), rb = S[st.base];
+      const series = [{ id: 'q', name: 'VAB en volumen', color: cssv('--s0'), pts: ys.map((y) => [y, 100 * S[y][1] / rb[1], S[y][4] ? 'p' : 'o', 'Extracto guardado']) }, { id: 'h', name: 'Horas trabajadas', color: cssv('--s1'), pts: ys.map((y) => [y, 100 * S[y][2] / rb[2], S[y][4] ? 'p' : 'o', 'Extracto guardado']) }];
+      lineChart($('#figChart'), series, 'PR_IDX', { unit: `Índice ${st.base} = 100` });
+      $('#figLeg').innerHTML = series.map((q) => `<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('');
+    },
+    csv: (f) => { const S = f.extracto.S; return ['anio;vab_corriente_meur;vab_volumen_meur_ref2020;horas_miles;ocupados_miles;provisional', ...Object.keys(S).sort().map((y) => [y, ...S[y].slice(0, 4), S[y][4] ? 1 : 0].map((v) => (v == null ? '' : v)).join(';'))].join('\n'); },
+  },
+  shap: {
+    par: 'ind', ed: (e) => e.sbs,
+    from() {
+      const P = PR.D; if (!P || !SH.R || SH.R.falta) return null;
+      const allB = new Set(Object.keys((P.sbs[SH.a] || {})[SH.y] || {}).concat(Object.keys((P.sbs[SH.b] || {})[SH.y] || {})));
+      const st = { a: SH.a, b: SH.b, y: SH.y, br: SH.br.filter((b) => allB.has(b)), keep: SH.keep };
+      const pick = (c) => Object.fromEntries(st.br.map((b) => [b, P.sbs[c][st.y][b]]));
+      const ex = { tam: P.tam, A: pick(st.a), B: pick(st.b), nombres: Object.fromEntries(st.br.map((b) => [b, P.nombres[b] || b])) };
+      return { fig: 'shap', titulo: `Valor añadido por persona ocupada: ${name(st.a)} frente a ${name(st.b)}, ${st.y} (ramas ${st.br.join(', ')})`, estado: st, nombres: { a: name(st.a), b: name(st.b) },
+        go: `#industrias/sh/${st.a}/${st.b}/${st.y}/${st.br.join('.')}${st.keep ? '/pesos' : ''}`,
+        declara: `Cada país transmite a Eurostat sus estadísticas estructurales de empresas por clase de tamaño (valor añadido a coste de los factores y personas ocupadas)`,
+        calculo: { formula: 'Y = Σ_rama s · Σ_tamaño w · p, con s = peso de la rama en el empleo de las ramas elegidas, w = peso del tamaño en el empleo de la rama y p = VAB / personas ocupadas de la celda. La diferencia Y_B − Y_A se reparte (Shapley, media de los 6 órdenes) en ramas, tamaños y VAB por persona en grupos comparables; las tres partes suman exactamente la diferencia.', res: shRes(ex, st) },
+        fuente: `Eurostat, estadísticas estructurales de empresas por clase de tamaño (sbs_sc_ovw), edición ${(P.ed.SBS || []).join(', ')}`,
+        edicion: { visor: D.meta.corte, sbs: (D.meta.ed_ind || {}).sbs || null }, extracto: ex };
+    },
+    calc: (f, ex) => shRes(ex, f.estado),
+    now: (f) => lazy('gei_prod.json').then((P) => { const st = f.estado, pick = (c) => Object.fromEntries(st.br.map((b) => [b, ((P.sbs[c] || {})[st.y] || {})[b] || null])); return { tam: P.tam, A: pick(st.a), B: pick(st.b), nombres: Object.fromEntries(st.br.map((b) => [b, P.nombres[b] || b])) }; }),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca', L = RPL(lang), A = L.pn(st.a), B = L.pn(st.b);
+      const brs = L.list(st.br), e = (v) => `${sgn(v, 0)} €`;
+      return [{ k: 'nivel', decl: f.declara, txt: ca
+        ? `El ${st.y}, en les branques ${brs}, cada persona ocupada va generar ${fmt(R.yA, 0)} € de valor afegit ${L.a(A)} i ${fmt(R.yB, 0)} € ${L.a(B)}.`
+        : `En ${st.y}, en las ramas ${brs}, cada persona ocupada generó ${fmt(R.yA, 0)} € de valor añadido en ${A} y ${fmt(R.yB, 0)} € en ${B}.` },
+      { k: 'shapley', decl: f.declara, txt: ca
+        ? `De la diferència (${e(R.d)}), ${e(R.sp)} s'expliquen pel valor afegit per persona en grups comparables (mateixa branca i mida d'empresa), ${e(R.ss)} pel pes de les branques en l'ocupació i ${e(R.sw)} pel pes de les mides d'empresa.`
+        : `De la diferencia (${e(R.d)}), ${e(R.sp)} se explican por el valor añadido por persona en grupos comparables (misma rama y tamaño de empresa), ${e(R.ss)} por el peso de las ramas en el empleo y ${e(R.sw)} por el peso de los tamaños de empresa.` }];
+    },
+    open(f) {
+      const st = f.estado, R = f.calculo.res, ex = f.extracto, nA = f.nombres.a, nB = f.nombres.b;
+      const mx = Math.max(R.yA, R.yB, st.keep ? R.keep : 0);
+      const bar = (l, v, base, col) => { const lo = Math.min(base, base + v); return `<div class="sh-row"><span>${esc(l)}</span><div class="trk"><i style="left:${100 * lo / mx}%;width:${Math.max(0.3, 100 * Math.abs(v) / mx)}%;background:${col}"></i></div><b class="mono">${esc(base ? sgn(v, 0) : fmt(v, 0))}</b></div>`; };
+      return { filtros: [['País', `${nA} (${st.a})`], ['Frente a', `${nB} (${st.b})`], ['Año', st.y], ['Ramas', st.br.map((b) => `${b} ${ex.nombres[b]}`).join('; ')], ['Opción', st.keep ? `conserva los pesos de ${nA}` : 'sin opciones']],
+        fig: `<p class="unit">Euros corrientes por persona ocupada</p><div class="sh-bars">${bar(nA, R.yA, 0, 'var(--s0)')}${bar('Peso de las ramas en el empleo', R.ss, R.yA, R.ss >= 0 ? 'var(--pos)' : 'var(--neg)')}${bar('Peso de los tamaños dentro de cada rama', R.sw, R.yA + R.ss, R.sw >= 0 ? 'var(--pos)' : 'var(--neg)')}${bar('Valor añadido por persona en grupos comparables', R.sp, R.yA + R.ss + R.sw, R.sp >= 0 ? 'var(--pos)' : 'var(--neg)')}${bar(nB, R.yB, 0, 'var(--s1)')}${st.keep ? bar(`${nA} con sus pesos y la productividad de ${nB}`, R.keep, 0, 'var(--s3)') : ''}</div>`,
+        expl: `<h3>Cómo se recupera la descomposición</h3><p>Las tres causas suman la diferencia antes de redondear: ${esc(fmt(R.ss, 4))} + ${esc(fmt(R.sw, 4))} + ${esc(fmt(R.sp, 4))} = ${esc(fmt(R.ss + R.sw + R.sp, 4))} (diferencia ${esc(fmt(R.d, 4))}). Se rehacen con las ${st.br.length * ex.tam.length} celdas de cada país guardadas en el extracto.</p>`,
+        res: `<table class="mini"><tbody><tr><td>${esc(nA)}</td><td>${esc(fmt(R.yA, 2))} €</td></tr><tr><td>${esc(nB)}</td><td>${esc(fmt(R.yB, 2))} €</td></tr><tr><td>Ramas</td><td>${esc(sgn(R.ss, 2))}</td></tr><tr><td>Tamaños</td><td>${esc(sgn(R.sw, 2))}</td></tr><tr><td>VAB por persona</td><td>${esc(sgn(R.sp, 2))}</td></tr><tr><td><b>Diferencia</b></td><td><b>${esc(sgn(R.d, 2))}</b></td></tr></tbody></table>` };
+    },
+    csv: (f) => { const ex = f.extracto, L = ['pais;rama;tamano;vab_meur;ocupados']; [['A', f.estado.a], ['B', f.estado.b]].forEach(([k, c]) => f.estado.br.forEach((b) => ex.tam.forEach((t, i) => L.push([c, b, t, ex[k][b].v[i], ex[k][b].e[i]].join(';'))))); return L.join('\n'); },
+  },
+  emp: {
+    par: 'emp', ed: (e) => e.esef,
+    async from() {
+      if (!FI.F) return null;
+      const C = await lazy('gei_comp.json').catch(() => null), c = C ? C.emp.find((x) => x.lei === FI.lei) : null;
+      const st = { lei: FI.lei, iso: FI.iso, fx: FI.fx }, F = FI.F, ys = F.anios;
+      const ex = { F, act: c ? { nace: c.nace, sec: c.sec, act: c.act, just: c.just, fuente: c.fuente_nace } : null };
+      const P = F.areas.flatMap((a) => a.p).find((p) => p.iso === st.iso);
+      return { fig: 'emp', titulo: `${F.n}: ingresos atribuidos a ${P ? P.n : st.iso}, ${ys[0]}–${ys[1]}`, estado: st, nombres: { e: F.n, p: P ? P.n : st.iso },
+        go: `#empresas/${st.lei}/${st.iso}`,
+        declara: `${F.n} en sus cuentas consolidadas auditadas (nota 26 a: distribución geográfica del importe neto de la cifra de negocios)`,
+        calculo: { formula: `Cambio de los ingresos atribuidos a ${P ? P.n : st.iso} = importe ${ys[1]} − importe ${ys[0]} de la nota 26 a). Cascada del grupo: ${P ? P.n : st.iso}, adquisiciones fuera del país, ${st.fx ? 'tipo de cambio (estimación) y ' : ''}resto sin explicar; los pasos suman el total de ${ys[1]}.`, res: empRes(ex, st) },
+        fuente: `${F.doc.t} de ${F.n}, informe ESEF ${F.doc.id} (filings.xbrl.org, publicado el ${F.doc.publicado})`,
+        edicion: { visor: D.meta.corte, esef: { edicion: `ESEF ${F.doc.id}`, publicacion: F.doc.publicado, carga: `extraído el ${F.extraido}` } }, extracto: ex };
+    },
+    calc: (f, ex) => empRes(ex, f.estado),
+    now: (f) => lazy('gei_fichas.json').then((G) => ({ F: G[f.estado.lei], act: f.extracto.act })),
+    cmp: (f, cur) => rpDiff({ total: f.extracto.F.total, areas: f.extracto.F.areas, adq: f.extracto.F.adq, fx: f.extracto.F.fx }, cur.F ? { total: cur.F.total, areas: cur.F.areas, adq: cur.F.adq, fx: cur.F.fx } : {}),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca', L = RPL(lang), F = f.extracto.F, ys = F.anios, emp = F.n.split(/[ ,]/)[0], P = L.pn(st.iso);
+      const gT = pct(R.dT, R.T0), out = [];
+      out.push({ k: 'pais', decl: f.declara, txt: ca
+        ? `Els ingressos que ${emp} atribueix ${L.a(P)} van ${R.dP >= 0 ? 'augmentar' : 'disminuir'} ${fmt(Math.abs(R.dP), 0)} milions d'euros el ${ys[1]} (de ${fmt(R.v0, 0)} a ${fmt(R.v1, 0)}), mentre que els del grup van ${R.dT >= 0 ? 'créixer' : 'caure'} un ${fmt(Math.abs(gT), 1)} %.`
+        : `Los ingresos que ${emp} atribuye a ${P} ${R.dP >= 0 ? 'aumentaron' : 'disminuyeron'} ${fmt(Math.abs(R.dP), 0)} millones de euros en ${ys[1]} (de ${fmt(R.v0, 0)} a ${fmt(R.v1, 0)}), mientras que los del grupo ${R.dT >= 0 ? 'crecieron' : 'cayeron'} un ${fmt(Math.abs(gT), 1)} %.` });
+      out.push({ k: 'fuente', decl: f.declara, txt: ca
+        ? `La xifra surt de la nota 26 a) dels comptes consolidats del ${ys[1]} (informe ESEF), que reparteix l'import net de la xifra de negocis per país; la nota no diu si el país és el del client o el de la societat que factura.`
+        : `La cifra sale de la nota 26 a) de las cuentas consolidadas de ${ys[1]} (informe ESEF), que reparte el importe neto de la cifra de negocios por país; la nota no dice si el país es el del cliente o el de la sociedad que factura.` });
+      const A = f.extracto.act;
+      if (A) out.push({ k: 'clasif', decl: 'Clasificación de GEI a partir del informe ESEF', txt: ca
+        ? `GEI classifica ${emp} a la branca ${A.nace} (${A.act.toLowerCase()}) a partir de la descripció d'activitat del seu informe ESEF; és una classificació pròpia, no la d'un registre oficial.`
+        : `GEI clasifica ${emp} en la rama ${A.nace} (${A.act.toLowerCase()}) a partir de la descripción de actividad de su informe ESEF; es una clasificación propia, no la de un registro oficial.` });
+      return out;
+    },
+    open(f) {
+      const st = f.estado, F = f.extracto.F, A = f.extracto.act, Q = fiCalc(F, st.iso, st.fx), ref = F.refs['geo:' + st.iso] ? 'geo:' + st.iso : 'geo';
+      return { filtros: [['Empresa', `${F.n} (LEI ${st.lei})`], ['País', `${f.nombres.p} (${st.iso})`], ['Ejercicios', F.anios.join(' y ')], ['Tipo de cambio', st.fx ? 'incluye la estimación' : 'sin la estimación']],
+        fig: `<p class="unit">Millones de ${esc(F.div)} · cascada del cambio de los ingresos del grupo</p><div class="fig" id="figChart" style="height:260px;min-height:260px"></div>`,
+        expl: `<h3>La fuente que justifica el salto a la empresa</h3>${A ? `<p>Clasificación: <b>${esc(A.nace)}</b> · ${esc(A.act)}. ${esc(A.just)} <span class="note">(${esc(A.fuente || '')})</span></p>` : ''}${fiRefHTML(F, ref)}<p><a class="btn" href="#empresas/${esc(st.lei)}/${esc(st.iso)}">Abrir la ficha y la nota de ${esc(F.n.split(/[ ,]/)[0])}</a></p>`,
+        res: `<table class="mini"><thead><tr><th>Paso</th><th>Millones de ${esc(F.div)}</th></tr></thead><tbody>${Q.steps.map((s) => `<tr><td>${esc(s.n)}</td><td>${esc(s.t === 'tot' ? fmt(s.v, 3) : sgn(s.v, 3))}</td></tr>`).join('')}</tbody></table>` };
+    },
+    after(f) { waterfall($('#figChart'), fiCalc(f.extracto.F, f.estado.iso, f.estado.fx).steps, () => {}); },
+    csv: (f) => { const F = f.extracto.F; return ['area;pais;iso;' + F.anios.join(';'), ...F.areas.flatMap((a) => a.p.map((p) => [a.n, p.n, p.iso, ...p.v].join(';')))].join('\n'); },
+  },
+};
+
+// Paso entre dos figuras de una investigación: cambio de clasificación o de fuente
+function pasoHTML(a, b) {
+  const kind = (f) => ({ bil: 'aduanas', bilcap: 'aduanas', io: 'figaro', prod: 'cuentas', shap: 'sbs', emp: 'empresa' })[f.fig];
+  const ka = kind(a), kb = kind(b);
+  if (ka === kb) return '';
+  if (ka === 'aduanas' && kb === 'figaro') {
+    const C = b.extracto.c87, cap = a.estado.cap;
+    return `<div class="paso"><b>Cambio de clasificación: de producto a rama de actividad.</b> Las aduanas clasifican mercancías (Sistema Armonizado${cap ? `, capítulo ${esc(cap)}` : ''}); FIGARO, ramas de actividad (CPA 2.1, ${esc(b.estado.bi)} → ${esc(b.estado.bj)}). El puente es la tabla oficial NC8 → CPA 2.1 de Eurostat (Comext CN8-CPA21).${C ? `<details><summary>Ver la correspondencia del capítulo 87</summary>${io87Table(C)}</details>` : ' <span class="warn">La figura de FIGARO no se guardó desde el capítulo 87: no lleva la correspondencia.</span>'} Además cambia la fuente: de una declaración de aduanas a una estimación contable equilibrada, en euros y no en dólares.</div>`;
+  }
+  if (kb === 'empresa') {
+    const A = b.extracto.act, F = b.extracto.F;
+    return `<div class="paso"><b>Salto a una empresa.</b> De ${ka === 'figaro' ? 'una rama de actividad estimada por FIGARO' : ka === 'aduanas' ? 'el comercio declarado en aduanas' : 'agregados estadísticos'} a los ingresos de un grupo según sus cuentas consolidadas. ${A ? `GEI clasifica el grupo en <b>${esc(A.nace)}</b> (${esc(A.act)}) a partir de su informe ESEF: «${esc(A.just)}». ` : ''}La cifra sale de la nota 26 a) (${esc(F.doc.id)}); el país es el de la nota, no necesariamente el del cliente ni el de la planta.</div>`;
+  }
+  const src = { aduanas: 'UN Comtrade (declaraciones de aduanas, USD)', figaro: 'FIGARO (estimación input-output, 64 ramas CPA, EUR)', cuentas: 'cuentas nacionales por rama (Eurostat, NACE)', sbs: 'estadísticas estructurales de empresas por tamaño (Eurostat, NACE)', empresa: 'cuentas de un grupo (ESEF)' };
+  return `<div class="paso"><b>Cambio de fuente.</b> De ${esc(src[ka])} a ${esc(src[kb])}: distinta población, clasificación y unidad; las cifras no se suman entre sí.</div>`;
+}
+function io87Table(C) {
+  return `<div class="scroll"><table class="mini"><thead><tr><th class="l">Partida</th><th class="l">Producto</th><th class="l">Rama · clase CPA 2.1 (códigos NC)</th></tr></thead><tbody>${C.filas.map((r) => `<tr><td class="l mono">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td class="l">${r[2].map((q) => `${esc(q[0])} · ${esc(q[1])} (${esc(q[2])})`).join('<br>')}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(C.nota)}</p>`;
+}
+
+// Investigaciones: varias figuras en orden, con una pregunta, guardadas juntas
+async function invSave() {
+  const ids = [...document.querySelectorAll('#rpFigs input[data-inv]:checked')].map((x) => x.dataset.inv);
+  const titulo = $('#invTit').value.trim(), pregunta = $('#invQ').value.trim();
+  if (!ids.length || !titulo) { $('#invMsg').textContent = 'Marca al menos una figura y escribe un título.'; return; }
+  const id = await rpAddDoc('investigaciones', 'gei-investigaciones', { titulo, pregunta, figs: ids });
+  $('#invMsg').textContent = id ? `Investigación guardada con ${ids.length} figuras.` : 'No se ha podido guardar.';
+  if (id) { $('#invTit').value = ''; $('#invQ').value = ''; }
+}
+function invHTML() {
+  const L = RP.invs || [];
+  if (!L.length) return '<p class="note">Todavía no hay investigaciones. Marca figuras en «Figuras guardadas», ponles un título y guárdalas juntas.</p>';
+  return [...L].reverse().map((v) => {
+    const figs = v.figs.map((id) => RP.figs.find((f) => f.id === id));
+    const body = figs.map((f, k) => (f ? `${k && figs[k - 1] ? pasoHTML(figs[k - 1], f) : ''}<div class="inv-f"><b>Fig. ${figNum(f.id)}.</b> ${esc(f.titulo)} <button type="button" class="linkbtn" data-fig="${esc(f.id)}">abrir</button><div class="note">Declara: ${esc(f.declara)} · ${esc(edTxt(f.edicion))}</div></div>` : '<div class="inv-f warn">Figura borrada</div>')).join('');
+    return `<details class="rep"><summary><b>${esc(v.titulo)}</b> · ${esc(v.figs.length)} figuras · ${esc(String(v.at).slice(0, 10))}</summary>${v.pregunta ? `<p><b>Pregunta:</b> ${esc(v.pregunta)}</p>` : ''}${body}</details>`;
+  }).join('');
 }
 
 // ---------- Navegación ----------
