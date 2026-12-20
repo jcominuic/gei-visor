@@ -79,8 +79,8 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .mini td:first-child{font-family:var(--f-body)}
 .mini caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:12.5px;padding-top:6px}
 .okc{color:var(--pos)}
-#bilBars .bar{grid-template-columns:minmax(90px,220px) minmax(0,1fr) auto}
-#bilBars .bar em{min-width:64px}.warn{color:var(--s5)}
+#bilBars .bar,#figBody .bar{grid-template-columns:minmax(90px,220px) minmax(0,1fr) auto}
+#bilBars .bar em,#figBody .bar em{min-width:64px}.warn{color:var(--s5)}
 .subsec{margin-top:8px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .sbs-cols{margin-top:14px;align-items:start}
 .sbs-cols>div{display:flex;flex-direction:column;gap:10px}
@@ -109,9 +109,9 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 #ceTab td.l{white-space:normal;min-width:180px}
 #ceRead{margin:0;max-width:85ch}
 .emprow{cursor:pointer}.emprow:hover td{background:var(--soft)}
-dialog#empDlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
-dialog#empDlg::backdrop{background:rgba(0,0,0,.55)}
-dialog#empDlg .dlg{padding:18px;display:flex;flex-direction:column;gap:8px}
+dialog#empDlg,dialog#figDlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog#empDlg::backdrop,dialog#figDlg::backdrop{background:rgba(0,0,0,.55)}
+dialog#empDlg .dlg,dialog#figDlg .dlg{padding:18px;display:flex;flex-direction:column;gap:8px}
 .unit b{color:var(--ink);font-weight:500}
 .secnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:14px;background:linear-gradient(var(--bg) 80%,transparent);scrollbar-width:none}
 .secnav::-webkit-scrollbar{display:none}
@@ -246,6 +246,25 @@ table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offse
 .rep{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:4px}
 .rep:first-child{border-top:0}
 .rep .st{font-size:13px}
+input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:9px 10px;max-width:100%}
+input[type=text]{min-height:44px}
+textarea{width:100%;resize:vertical;line-height:1.45}
+input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fmeta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+.fmeta dt{color:var(--muted)}
+.fmeta dd{margin:0}
+@media (max-width:560px){.fmeta{grid-template-columns:1fr}.fmeta dd{margin-bottom:6px}}
+.rp-par{border-top:1px solid var(--line);padding-top:12px;margin-top:6px;display:flex;flex-direction:column;gap:12px}
+.rp-s{display:flex;flex-direction:column;gap:6px}
+.rp-refs{display:flex;gap:10px;font-size:14px}
+.rp-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;align-items:center}
+.rp-meta .tag{color:var(--muted)}
+.rp-ok{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.rp-ok input{width:18px;height:18px}
+.rp-chg{margin:0;font-size:14px;border-left:3px solid var(--s3);padding:6px 10px;background:color-mix(in srgb,var(--s3) 8%,var(--surface))}
+.rp-h{font-size:18px!important;color:var(--ink)!important;margin:0 0 6px!important}
+.rp-read{margin:0 0 10px;line-height:1.55;max-width:80ch}
+.rp-read sup .linkbtn{font-size:12px}
 </style>
 </head>
 <body>
@@ -270,6 +289,7 @@ table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offse
     <a href="#ranking">Ranking</a>
     <a href="#empresas">Empresas</a>
     <a href="#industrias">Industrias</a>
+    <a href="#informe">Informe</a>
     <a href="#datos">Datos y fuentes</a>
   </nav>
   <div class="loading" id="loading">Cargando la capa de consulta de GEI…</div>
@@ -352,6 +372,7 @@ table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offse
             <div class="fld"><label for="bilY1">Año final</label><select id="bilY1"></select></div>
             <div class="fld"><span class="lbl">Ordenar productos</span><div class="mode-switch" id="bilOrd" role="group" aria-label="Ordenar productos"><button type="button" data-k="d" aria-pressed="true">Por contribución al cambio</button><button type="button" data-k="v" aria-pressed="false">Por importe</button></div></div>
             <button type="button" class="btn" id="bilLink" title="Copia un enlace que abre esta vista con el mismo país, socio, años y producto">Copiar enlace</button>
+            <button type="button" class="btn" id="bilAdd" title="Guarda la figura tal como se ve (filtros, años, cálculo, fuente, edición y extracto de datos) en el informe">Añadir al informe</button>
           </div></div>
         <div class="rx-read"><span class="rx-tag">Lectura</span><p id="bilRead"></p></div>
         <p class="unit" id="bilUnit"></p>
@@ -360,7 +381,7 @@ table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offse
         <div class="legend" id="bilLeg"></div>
         <button type="button" class="btn" id="bilAll" style="align-self:flex-start" hidden></button>
         <div class="subsec" id="bilDet" hidden>
-          <div class="ctrls" style="justify-content:space-between"><h3 id="bilDetT"></h3><button type="button" class="btn" id="bilDetX">Cerrar el detalle</button></div>
+          <div class="ctrls" style="justify-content:space-between"><h3 id="bilDetT"></h3><div class="seg"><button type="button" class="btn" id="bilCapAdd" title="Guarda las dos declaraciones, la cuota y su reparto, con el extracto de datos, en el informe">Añadir al informe</button><button type="button" class="btn" id="bilDetX">Cerrar el detalle</button></div></div>
           <p class="note" id="bilIO"></p>
           <div class="pair">
             <div><h3 class="h4">Dos declaraciones del mismo comercio</h3><p class="unit">Millones de USD corrientes · cada línea, con el país que la declara</p>
@@ -517,6 +538,24 @@ table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offse
     </div>
   </section>
 
+  <section id="v-informe" hidden>
+    <div class="panel">
+      <div class="ctrls" style="justify-content:space-between"><h2>Informe · borrador</h2>
+        <div class="fld"><span class="lbl">Idioma de la redacción</span><div class="mode-switch" id="rpLang" role="group" aria-label="Idioma de la redacción"><button type="button" data-k="ca" aria-pressed="true">Català</button><button type="button" data-k="es" aria-pressed="false">Castellano</button></div></div></div>
+      <p class="note" id="rpIntro"></p>
+      <div class="fld"><label for="rpTit">Titular</label><input type="text" id="rpTit" autocomplete="off"></div>
+      <div class="ctrls"><span class="note" id="rpTitProp"></span><button type="button" class="linkbtn" id="rpTitUse" hidden>Usar la propuesta</button></div>
+      <div id="rpBody"></div>
+      <div class="ctrls"><button type="button" class="btn" id="rpSign">Firmar esta edición</button><span class="note" id="rpSignMsg" aria-live="polite"></span></div>
+      <p class="note" id="rpStore"></p>
+    </div>
+    <div class="pair" style="margin-top:18px">
+      <div class="panel"><h2>Lo que leerá el lector</h2><div id="rpPrev"></div></div>
+      <div class="panel"><h2>Figuras guardadas</h2><div id="rpFigs"></div></div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h2>Ediciones firmadas</h2><div id="rpEds"></div></div>
+  </section>
+
   <section id="v-datos" hidden>
     <div class="pair">
       <div class="panel"><h2>Qué contiene este visor</h2><div id="aboutTxt" class="note" style="max-width:none"></div></div>
@@ -538,6 +577,10 @@ table.sel tr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offse
   </footer>
 </div>
 <div class="ctt" id="tt" role="tooltip"></div>
+<dialog id="figDlg" aria-labelledby="figDlgT"><div class="dlg">
+  <div class="ctrls" style="justify-content:space-between;align-items:flex-start"><div><h2 id="figDlgT" style="margin:0"></h2><p class="note" id="figDlgM"></p></div><button type="button" class="btn" id="figDlgX" aria-label="Cerrar la figura">Cerrar</button></div>
+  <div id="figBody" style="display:flex;flex-direction:column;gap:10px"></div>
+</div></dialog>
 <dialog id="empDlg" aria-labelledby="empDlgT"><div class="dlg">
   <div class="ctrls" style="justify-content:space-between;align-items:flex-start"><div><h2 id="empDlgT" style="margin:0"></h2><p class="note" id="empDlgM"></p></div><button type="button" class="btn" id="empDlgX" aria-label="Cerrar la ficha">Cerrar</button></div>
   <div class="kpis" id="empDlgK" style="margin:10px 0"></div>
@@ -962,6 +1005,55 @@ const capCorto = (c) => CAP_CORTO[c] || capName(c).split(';')[0].toLowerCase();
 function bilFiles(a, b) { return Promise.all([lazy('bil/' + a + '.json'), a === b ? null : lazy('bil/' + b + '.json')]).then(([x, y]) => ({ [a]: x, [b]: y || x })); }
 // Importaciones del importador desde todo el mundo de un capítulo (D.com: declaración del importador, frente al mundo)
 const worldImp = (imp, cap, y) => { const rr = ((D.com || {})[imp] || {}).r || {}; const q = (rr[y] || []).find((x) => x[0] === cap); return q && q[2] != null ? q[2] : null; };
+// Cálculo del comercio con un socio por producto a partir de un extracto {ys, caps, tot}: lo usan la vista y la figura guardada
+const BILC = { bil: null, cap: null };
+function calcBil(ex, y0, y1) {
+  const ys = ex.ys, caps = ex.caps, tot = ex.tot, i0 = ys.indexOf(y0), i1 = ys.indexOf(y1);
+  const sum = (i) => Object.values(caps).reduce((a, v) => a + (v[i] || 0), 0);
+  const chk = [[y0, i0], [y1, i1]].map(([y, i]) => ({ y, s: sum(i), t: tot[i] ?? null })).map((q) => ({ ...q, d: q.t ? (100 * (q.s - q.t)) / q.t : null }));
+  const ok = chk.every((q) => q.d != null && Math.abs(q.d) <= 0.5);
+  const T0 = tot[i0] ?? sum(i0), T1 = tot[i1] ?? sum(i1), dT = T1 - T0;
+  const rows = Object.entries(caps).map(([k, v]) => ({ k, a: v[i0] ?? null, b: v[i1] ?? null, d: (v[i1] || 0) - (v[i0] || 0) })).filter((q) => q.a != null || q.b != null);
+  const byV = [...rows].sort((a, b) => (b.b || 0) - (a.b || 0) || a.k.localeCompare(b.k)), byD = [...rows].sort((a, b) => b.d - a.d || a.k.localeCompare(b.k));
+  const top3 = (dT >= 0 ? byD : [...byD].reverse()).slice(0, 3), t3 = top3.reduce((a, q) => a + q.d, 0);
+  return { chk, ok, nCap: Object.keys(caps).length, T0, T1, dT, p: pct(dT, T0), rows, byV, byD, top3, t3, s3: pct(t3, dT), big: byV[0] || null };
+}
+function bilReading(C, fl, en, pn, y0, y1, ord) {
+  const verb = fl === 'x' ? 'exportaciones' : 'importaciones', dir = fl === 'x' ? 'a' : 'desde';
+  const lst = (qs) => qs.map((q) => `${capCorto(q.k)} (${q.k})`).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  const { T0, T1, dT, top3, t3, big } = C;
+  const r1 = `Las ${verb} de bienes de ${en} ${dir} ${pn} pasaron de ${fmt(T0, 0)} a ${fmt(T1, 0)} millones de USD entre ${y0} y ${y1} (${sgn(pct(dT, T0), 1)} %; ${sgn(dT, 0)} millones), según declara ${en}.`;
+  const r2 = dT !== 0 ? `Los tres capítulos que más ${dT >= 0 ? 'sumaron' : 'restaron'} —${lst(top3)}— ${dT >= 0 ? 'aportaron' : 'explican'} ${sgn(t3, 0)} millones, el ${fmt(pct(t3, dT), 1)} % del cambio neto.` : '';
+  const r3 = big ? `Por importe, el primero es ${capCorto(big.k)} (${big.k}), con ${fmt(big.b || 0, 0)} millones (${fmt(pct(big.b, T1), 1)} % del total) y ${big.a ? sgn(pct(big.b - big.a, big.a), 1) + ' %' : 'sin dato'} frente a ${y0}.` : '';
+  return (ord === 'd' ? [r1, r2, r3] : [r1, r3, r2]).filter(Boolean).join(' ');
+}
+const bilUnitHTML = (ord, y0, y1) => (ord === 'd'
+  ? `Contribución al cambio entre ${esc(y0)} y ${esc(y1)}: <b>millones de USD</b> que cada capítulo sumó o restó al total (entre paréntesis, % del cambio neto)`
+  : `Importe en ${esc(y1)}: <b>millones de USD corrientes</b> (entre paréntesis, % del total del año)`);
+function bilBarsHTML(C, o) {
+  const { ord, all, fl, y0, y1, decl, sel } = o, { byD, byV, dT, T1 } = C, col = cssv(fl === 'x' ? '--s0' : '--s1');
+  let list;
+  if (ord === 'd') { const pos = byD.filter((q) => q.d > 0), neg = byD.filter((q) => q.d < 0).reverse(); list = all ? byD : [...pos.slice(0, 10), ...neg.slice(0, 5).reverse()]; }
+  else list = all ? byV : byV.slice(0, 15);
+  return barsHTML(list.map((q) => ({ id: q.k, sel: q.k === sel, n: `${q.k} · ${capName(q.k)}`,
+    v: ord === 'd' ? q.d : q.b || 0, c: ord === 'd' && q.d < 0 ? cssv('--neg') : col,
+    lab: ord === 'd' ? `${sgn(q.d, 0)} (${dT ? fmt(pct(q.d, dT), 1) : 'n.d.'} %)` : `${fmt(q.b || 0, 0)} (${fmt(pct(q.b, T1), 1)} %)`,
+    tip: `<div class="ctt-t">Capítulo ${esc(q.k)} · ${esc(capName(q.k))}</div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(y0)}</span><b>${q.a == null ? 'n.d.' : esc(fmt(q.a, 0))}</b></div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(y1)}</span><b>${q.b == null ? 'n.d.' : esc(fmt(q.b, 0))}</b></div><div class="ctt-r"><i style="background:var(--muted)"></i><span>Cambio</span><b>${esc(sgn(q.d, 0))}</b></div><div class="ctt-f">Millones de USD · declara ${esc(decl)}${o.tipGo ? ' · pulsa para investigar el capítulo' : ''}</div>` })), 'n');
+}
+// Capítulo con un socio: dos declaraciones, cuota desde el importador y reparto mercado/cuota, a partir de {ys, sX, sM, W}
+function capDc(ex, a, b) {
+  const at = (v, y) => v[ex.ys.indexOf(y)] ?? null, Ma = at(ex.sM, a), Mb = at(ex.sM, b), Wa = at(ex.W, a), Wb = at(ex.W, b);
+  const miss = [[Ma, `importación desde el exportador de ${a}`], [Mb, `importación desde el exportador de ${b}`], [Wa, `importación total de ${a}`], [Wb, `importación total de ${b}`]].filter(([v]) => v == null).map(([, l]) => l);
+  if (miss.length) return { err: 'n.d. (falta ' + miss.join(', ') + ')', Ma, Mb, Wa, Wb };
+  if (!Wa || !Wb) return { err: 'n.d. (importaciones totales nulas)', Ma, Mb, Wa, Wb };
+  const sa = Ma / Wa, sb = Mb / Wb; return { mk: (Wb - Wa) * (sa + sb) / 2, sh: (sb - sa) * (Wa + Wb) / 2, ob: Mb - Ma, Ma, Mb, Wa, Wb, sa, sb };
+}
+function calcCap(ex, y0, y1) {
+  const at = (v, y) => v[ex.ys.indexOf(y)] ?? null, L = +y1 - +y0, yp = String(+y0 - L);
+  return { cur: capDc(ex, y0, y1), prev: ex.ys.includes(yp) ? capDc(ex, yp, y0) : null, yp,
+    X0: at(ex.sX, y0), X1: at(ex.sX, y1), M0: at(ex.sM, y0), M1: at(ex.sM, y1), W0: at(ex.W, y0), W1: at(ex.W, y1) };
+}
+
 function renderSocHs(id, e, c) {
   const box = $('#socHs');
   const sP = (D.soch || {})[id];
@@ -991,38 +1083,18 @@ function renderSocHs(id, e, c) {
     const y0 = state.bilY0, y1 = state.bilY1, i0 = ys.indexOf(y0), i1 = ys.indexOf(y1), ord = state.bilOrd || 'd';
     const verb = fl === 'x' ? 'exportaciones' : 'importaciones', dir = fl === 'x' ? 'a' : 'desde', decl = e.n;
     $('#bilTitle').textContent = `${verb[0].toUpperCase() + verb.slice(1)} de ${e.n} ${dir} ${name(p)} por producto`;
-    // Comprobación: los capítulos deben sumar el total publicado de cada año antes de mostrar una selección
-    const nCap = Object.keys(caps).length;
-    const sum = (i) => Object.values(caps).reduce((a, v) => a + (v[i] || 0), 0);
-    const chk = [[y0, i0], [y1, i1]].map(([y, i]) => ({ y, s: sum(i), t: tot[i] })).map((q) => ({ ...q, d: q.t ? (100 * (q.s - q.t)) / q.t : null }));
-    const ok = chk.every((q) => q.d != null && Math.abs(q.d) <= 0.5);
+    // Comprobación (los capítulos deben sumar el total publicado), lectura y barras: mismas funciones que la figura guardada
+    const C = calcBil({ ys, caps, tot }, y0, y1);
+    BILC.bil = { id, p, fl, e: e.n, pn: name(p), ex: { ys, caps, tot }, y0, y1, ord, all: !!state.bilAll, C };
+    const chk = C.chk, nCap = C.nCap, ok = C.ok;
     const aviso = pedido && pedido !== `${y0}-${y1}` ? `<span class="warn">⚠</span> No hay datos de ${esc(e.n)} con ${esc(name(p))} para ${esc(pedido.replace('-', ' y '))}; se muestran los años más recientes con dato (${esc(y0)} y ${esc(y1)}). ` : '';
     $('#bilCheck').innerHTML = aviso + (ok
       ? `<span class="okc">✓</span> Los ${nCap} capítulos con dato suman el total publicado en ${esc(y0)} y en ${esc(y1)} (diferencia máxima ${esc(fmt(Math.max(...chk.map((q) => Math.abs(q.d))), 2))} %).`
       : `<span class="warn">⚠</span> Los capítulos no suman el total publicado: ${chk.map((q) => `${esc(q.y)}: ${q.t == null ? 'sin total' : `${esc(fmt(q.s, 0))} frente a ${esc(fmt(q.t, 0))} millones (${esc(sgn(q.d, 1))} %)`}`).join('; ')}. Suele ser comercio confidencial que el país no desglosa por capítulo; las contribuciones se refieren a la suma de capítulos.`);
-    const T0 = tot[i0] ?? sum(i0), T1 = tot[i1] ?? sum(i1), dT = T1 - T0;
-    const rows = Object.entries(caps).map(([k, v]) => ({ k, a: v[i0], b: v[i1], d: (v[i1] || 0) - (v[i0] || 0) })).filter((q) => q.a != null || q.b != null);
-    const byV = [...rows].sort((a, b) => (b.b || 0) - (a.b || 0)), byD = [...rows].sort((a, b) => b.d - a.d);
-    // Lectura: qué ha movido el total y qué pesa más
-    const top3 = (dT >= 0 ? byD : [...byD].reverse()).slice(0, 3), t3 = top3.reduce((a, q) => a + q.d, 0);
-    const lst = (qs) => qs.map((q) => `${capCorto(q.k)} (${q.k})`).join(', ').replace(/, ([^,]*)$/, ' y $1');
-    const big = byV[0];
-    const r1 = `Las ${verb} de bienes de ${e.n} ${dir} ${name(p)} pasaron de ${fmt(T0, 0)} a ${fmt(T1, 0)} millones de USD entre ${y0} y ${y1} (${sgn(pct(dT, T0), 1)} %; ${sgn(dT, 0)} millones), según declara ${decl}.`;
-    const r2 = dT !== 0 ? `Los tres capítulos que más ${dT >= 0 ? 'sumaron' : 'restaron'} —${lst(top3)}— ${dT >= 0 ? 'aportaron' : 'explican'} ${sgn(t3, 0)} millones, el ${fmt(pct(t3, dT), 1)} % del cambio neto.` : '';
-    const r3 = big ? `Por importe, el primero es ${capCorto(big.k)} (${big.k}), con ${fmt(big.b || 0, 0)} millones (${fmt(pct(big.b, T1), 1)} % del total) y ${big.a ? sgn(pct(big.b - big.a, big.a), 1) + ' %' : 'sin dato'} frente a ${y0}.` : '';
-    $('#bilRead').textContent = (ord === 'd' ? [r1, r2, r3] : [r1, r3, r2]).filter(Boolean).join(' ');
-    // Barras
-    const all = !!state.bilAll, col = cssv(fl === 'x' ? '--s0' : '--s1');
-    let list;
-    if (ord === 'd') { const pos = byD.filter((q) => q.d > 0), neg = byD.filter((q) => q.d < 0).reverse(); list = all ? byD : [...pos.slice(0, 10), ...neg.slice(0, 5).reverse()]; }
-    else list = all ? byV : byV.slice(0, 15);
-    $('#bilUnit').innerHTML = ord === 'd'
-      ? `Contribución al cambio entre ${esc(y0)} y ${esc(y1)}: <b>millones de USD</b> que cada capítulo sumó o restó al total (entre paréntesis, % del cambio neto)`
-      : `Importe en ${esc(y1)}: <b>millones de USD corrientes</b> (entre paréntesis, % del total del año)`;
-    $('#bilBars').innerHTML = barsHTML(list.map((q) => ({ id: q.k, sel: q.k === state.bilCap, n: `${q.k} · ${capName(q.k)}`,
-      v: ord === 'd' ? q.d : q.b || 0, c: ord === 'd' && q.d < 0 ? cssv('--neg') : col,
-      lab: ord === 'd' ? `${sgn(q.d, 0)} (${dT ? fmt(pct(q.d, dT), 1) : 'n.d.'} %)` : `${fmt(q.b || 0, 0)} (${fmt(pct(q.b, T1), 1)} %)`,
-      tip: `<div class="ctt-t">Capítulo ${esc(q.k)} · ${esc(capName(q.k))}</div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(y0)}</span><b>${q.a == null ? 'n.d.' : esc(fmt(q.a, 0))}</b></div><div class="ctt-r"><i style="background:${col}"></i><span>${esc(y1)}</span><b>${q.b == null ? 'n.d.' : esc(fmt(q.b, 0))}</b></div><div class="ctt-r"><i style="background:var(--muted)"></i><span>Cambio</span><b>${esc(sgn(q.d, 0))}</b></div><div class="ctt-f">Millones de USD · declara ${esc(decl)} · pulsa para investigar el capítulo</div>` })), 'n');
+    $('#bilRead').textContent = bilReading(C, fl, e.n, name(p), y0, y1, ord);
+    const rows = C.rows, all = !!state.bilAll;
+    $('#bilUnit').innerHTML = bilUnitHTML(ord, y0, y1);
+    $('#bilBars').innerHTML = bilBarsHTML(C, { ord, all, fl, y0, y1, decl, sel: state.bilCap, tipGo: true });
     $('#bilLeg').innerHTML = ord === 'd' ? `<span>${all ? `Los ${rows.length} capítulos` : 'Los 10 capítulos que más sumaron y los 5 que más restaron'}. Pulsa un capítulo para ver las dos declaraciones y la cuota.</span>` : `<span>${all ? `Los ${rows.length} capítulos` : 'Los 15 capítulos de mayor importe'}. Pulsa un capítulo para investigarlo.</span>`;
     $('#bilAll').hidden = rows.length <= 15; $('#bilAll').textContent = all ? 'Ver solo la selección' : `Ver los ${rows.length} capítulos`;
     if (state.bilCap && caps[state.bilCap]) renderBilDet(id, p, state.bilCap, F); else { $('#bilDet').hidden = true; state.bilCap = null; }
@@ -1038,6 +1110,7 @@ function renderBilDet(id, p, cap, F) {
   const sX = (((F[EX] || {}).x || {})[IM] || {})[cap] || [], sM = (((F[IM] || {}).m || {})[EX] || {})[cap] || [];
   const W = ys.map((y) => worldImp(IM, cap, y)), S = ys.map((y, i) => (sM[i] != null && W[i] ? sM[i] / W[i] : null));
   const nE = name(EX), nI = name(IM), at = (a, y) => a[ys.indexOf(y)] ?? null;
+  BILC.cap = { id, p, fl, cap, EX, IM, nE, nI, ex: { ys, sX, sM, W }, y0, y1, hold: !!state.bilHold, decomp: !!state.bilDecomp };
   $('#bilDet').hidden = false;
   $('#bilDetT').textContent = `Capítulo ${cap} · ${capName(cap)} · ${nE} → ${nI}`;
   // Del producto aduanero a la relación entre industrias (FIGARO), con la correspondencia SA → rama utilizada
@@ -1082,11 +1155,7 @@ function renderBilDet(id, p, cap, F) {
   if (dec) {
     const L = +y1 - +y0, prev = [String(+y0 - L), y0], cur = [y0, y1];
     const per = [prev, cur].filter(([a]) => ys.includes(a));
-    const dc = ([a, b]) => { const Ma = at(sM, a), Mb = at(sM, b), Wa = at(W, a), Wb = at(W, b);
-      const miss = [[Ma, `importación desde ${nE} de ${a}`], [Mb, `importación desde ${nE} de ${b}`], [Wa, `importación total de ${a}`], [Wb, `importación total de ${b}`]].filter(([v]) => v == null).map(([, l]) => l);
-      if (miss.length) return { err: 'n.d. (falta ' + miss.join(', ') + ')', Ma, Mb, Wa, Wb };
-      if (!Wa || !Wb) return { err: 'n.d. (importaciones totales nulas)', Ma, Mb, Wa, Wb };
-      const sa = Ma / Wa, sb = Mb / Wb; return { mk: (Wb - Wa) * (sa + sb) / 2, sh: (sb - sa) * (Wa + Wb) / 2, ob: Mb - Ma, Ma, Mb, Wa, Wb, sa, sb }; };
+    const dc = ([a, b]) => capDc({ ys, sX, sM, W }, a, b);
     const R = per.map(dc), cell = (r, k) => `<td>${r.err ? esc(r.err) : esc(sgn(r[k], 0))}</td>`;
     const four = (r, [a, b]) => `<tr><td>${esc(nI)} · importaciones desde ${esc(nE)}</td><td>${nd(r.Ma, 3)}</td><td>${nd(r.Mb, 3)}</td></tr><tr><td>${esc(nI)} · importaciones desde todo el mundo</td><td>${nd(r.Wa, 3)}</td><td>${nd(r.Wb, 3)}</td></tr>`;
     $('#bilDecompBox').innerHTML = `<table class="mini"><thead><tr><th>Importaciones de ${esc(nI)} atribuidas a ${esc(nE)}</th>${per.map(([a, b]) => `<th>${esc(a)}–${esc(b.slice(2))}</th>`).join('')}</tr></thead><tbody>
@@ -2095,8 +2164,402 @@ function indEvents() {
   });
 }
 
+
+// ---------- Informe: figuras guardadas, propuesta de redacción, firma y ediciones ----------
+// Una figura guarda lo que se ve (filtros y años), el cálculo y su resultado, quién declara cada dato, la fuente, la edición
+// y el extracto de datos que permite rehacerla. Base del artefacto (colecciones «figuras» y «ediciones», documento
+// «notas/mensual» con el borrador) si está disponible; si no, este navegador.
+const RP = { figs: [], eds: [], draft: { titular: {}, frases: {} }, lang: 'ca', db: null, how: 'este navegador', init: false, live: {}, pend: false, chk: {} };
+const rpGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const rpPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function rpInit() {
+  if (RP.init) return; RP.init = true;
+  RP.figs = rpGet('gei-figuras', []); RP.eds = rpGet('gei-ediciones', []);
+  RP.draft = { titular: {}, frases: {}, ...rpGet('gei-notas', {}) }; RP.lang = RP.draft.lang || 'ca';
+  if (!window.claude || !window.claude.use) return;
+  window.claude.use('db').then((db) => {
+    if (!db) return;
+    RP.db = db; RP.how = 'la base del artefacto: la ve quien abre el visor en claude.ai';
+    const byAt = (a) => a.sort((x, y) => String(x.at).localeCompare(String(y.at)));
+    const fail = () => { RP.db = null; RP.how = 'este navegador'; rpRefresh(); };
+    db.collection('figuras').onSnapshot((s) => { RP.figs = byAt(s.docs.map((d) => ({ ...d.data(), id: d.id }))); rpRefresh(); }, fail);
+    db.collection('ediciones').onSnapshot((s) => { RP.eds = byAt(s.docs.map((d) => ({ ...d.data(), id: d.id }))); rpRefresh(); }, fail);
+    db.doc('notas/mensual').onSnapshot((s) => { if (s.exists) { const d = s.data(); RP.draft = { titular: { ...(d.titular || {}) }, frases: { ...(d.frases || {}) }, lang: d.lang }; if (d.lang) RP.lang = d.lang; } rpRefresh(); }, fail);
+  }).catch(() => {});
+}
+// No se reconstruye un campo mientras se escribe en él: se repinta al salir
+function rpRefresh() {
+  if ($('#v-informe').hidden) return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('#v-informe') && /INPUT|TEXTAREA/.test(a.tagName)) { RP.pend = true; return; }
+  renderInforme();
+}
+let rpQ = Promise.resolve();
+function rpDraftSave() {
+  const d = JSON.parse(JSON.stringify({ titular: RP.draft.titular || {}, frases: RP.draft.frases || {}, lang: RP.lang }));
+  rpPut('gei-notas', d);
+  if (RP.db) rpQ = rpQ.then(() => RP.db.doc('notas/mensual').set(d)).catch(() => { $('#rpStore').textContent = 'No se ha podido guardar el borrador en la base del artefacto; queda en este navegador.'; });
+}
+async function rpAddDoc(col, key, doc) {
+  doc = { ...doc, at: new Date().toISOString() };
+  if (RP.db) {
+    try { const r = await RP.db.collection(col).add(doc); return r.id; }
+    catch (e) { if (e && e.code === 'quota_exceeded') { alert('La base del artefacto está llena: borra figuras que no uses.'); return null; } RP.db = null; RP.how = 'este navegador'; }
+  }
+  doc.id = col[0] + Date.now(); const L = [...rpGet(key, []), doc]; rpPut(key, L);
+  if (col === 'figuras') RP.figs = L; else RP.eds = L;
+  rpRefresh(); return doc.id;
+}
+async function figDel(id) {
+  if (RP.eds.some((e) => (e.figs || []).includes(id))) { alert('Esta figura sostiene una edición firmada: no se puede quitar.'); return; }
+  if (RP.db) { try { await RP.db.doc('figuras/' + id).delete(); return; } catch (e) { return; } }
+  RP.figs = RP.figs.filter((f) => f.id !== id); rpPut('gei-figuras', RP.figs); rpRefresh();
+}
+
+// ---- Cálculos de cada tipo de figura (los mismos que la vista en vivo) ----
+const rpBil = (C) => ({ T0: C.T0, T1: C.T1, dT: C.dT, p: C.p, top3: C.top3.map((q) => ({ k: q.k, a: q.a, b: q.b, d: q.d })), t3: C.t3, s3: C.s3, ok: C.ok });
+function resBil(ex, y0, y1) {
+  const L = +y1 - +y0, yp = String(+y0 - L);
+  return { ...rpBil(calcBil(ex, y0, y1)), yp, prev: ex.ys.includes(yp) ? rpBil(calcBil(ex, yp, y0)) : null };
+}
+const rpDc = (d) => (!d ? null : d.err ? { err: d.err } : { mk: d.mk, sh: d.sh, ob: d.ob, sa: d.sa, sb: d.sb });
+function resCap(ex, y0, y1) {
+  const R = calcCap(ex, y0, y1);
+  return { X0: R.X0, X1: R.X1, M0: R.M0, M1: R.M1, W0: R.W0, W1: R.W1, yp: R.yp, cur: rpDc(R.cur), prev: rpDc(R.prev) };
+}
+const figCalc = (f, ex) => (f.fig === 'bil' ? resBil : resCap)(ex || f.extracto, f.estado.y0, f.estado.y1);
+// Igualdad con tolerancia relativa 1e-9 (la misma de la reconciliación)
+function rpSame(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  if (a == null || b == null) return a == null && b == null;
+  if (typeof a !== 'object' || typeof b !== 'object') return a === b;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => rpSame(a[k], b[k]));
+}
+const edCom = (k) => ((D.meta || {}).ed_com || {})[k] || null;
+function edTxt(e) {
+  if (!e) return 'n.d.';
+  const c = [e.bil, e.bilhs, e.hs].filter(Boolean)[0];
+  return `Visor, corte ${e.visor}${c ? ` · ${c.edicion}` : ''}`;
+}
+function edRuns(e) { return [['Totales con cada socio', e.bil], ['Capítulos con cada socio', e.bilhs], ['Capítulos frente al mundo', e.hs]].filter(([, v]) => v).map(([l, v]) => `${l}: ${v.edicion}, publicación ${v.publicacion}, carga ${v.carga}`); }
+
+// ---- Construcción de una figura a partir de la vista abierta ----
+function figFromBil() {
+  const B = BILC.bil; if (!B) return null;
+  const { ys, caps, tot } = B.ex, L = +B.y1 - +B.y0, keep = [String(+B.y0 - L), B.y0, B.y1].filter((y) => ys.includes(y));
+  const ix = keep.map((y) => ys.indexOf(y)), pick = (a) => ix.map((i) => (a[i] == null ? null : a[i]));
+  const ex = { ys: keep, tot: pick(tot), caps: Object.fromEntries(Object.entries(caps).map(([k, v]) => [k, pick(v)]).filter(([, v]) => v.some((x) => x != null))) };
+  const verb = B.fl === 'x' ? 'Exportaciones' : 'Importaciones', dir = B.fl === 'x' ? 'a' : 'desde';
+  return { fig: 'bil', titulo: `${verb} de bienes de ${B.e} ${dir} ${B.pn} por producto, ${B.y0}–${B.y1}`,
+    estado: { ent: B.id, soc: B.p, fl: B.fl, y0: B.y0, y1: B.y1, ord: B.ord, all: B.all }, nombres: { e: B.e, p: B.pn },
+    go: `#pais/${B.id}/${B.p}/${B.y0}-${B.y1}${B.fl === 'm' ? '/imp' : ''}`,
+    declara: `${B.e} (${B.fl === 'x' ? `exportaciones a ${B.pn}, valor FOB` : `importaciones desde ${B.pn}, valor CIF`})`,
+    calculo: { formula: `Variación = total ${B.y1} / total ${B.y0} − 1. Contribución de un capítulo = importe ${B.y1} − importe ${B.y0}; los tres capítulos que más ${'sumaron (o restaron, si el total cae)'} y su peso en el cambio neto. Comprobación: los capítulos suman el total publicado (±0,5 %).`, res: resBil(ex, B.y0, B.y1) },
+    fuente: `UN Comtrade: comercio de ${B.e} con ${B.pn} (total y 97 capítulos del Sistema Armonizado), millones de USD corrientes, en la capa de consulta GEI`,
+    edicion: { visor: D.meta.corte, bil: edCom('bil'), bilhs: edCom('bilhs') }, extracto: ex };
+}
+function figFromCap() {
+  const K = BILC.cap; if (!K) return null;
+  const ex = { ys: K.ex.ys, sX: K.ex.ys.map((y, i) => (K.ex.sX[i] == null ? null : K.ex.sX[i])), sM: K.ex.ys.map((y, i) => (K.ex.sM[i] == null ? null : K.ex.sM[i])), W: K.ex.W.map((v) => (v == null ? null : v)) };
+  return { fig: 'bilcap', titulo: `Capítulo ${K.cap} (${capCorto(K.cap)}): cuota de ${K.nE} en las importaciones de ${K.nI}, ${K.y0}–${K.y1}`,
+    estado: { ent: K.id, soc: K.p, fl: K.fl, y0: K.y0, y1: K.y1, cap: K.cap, hold: K.hold, decomp: K.decomp }, nombres: { e: K.nE, i: K.nI, ex: K.EX, im: K.IM },
+    go: `#pais/${K.id}/${K.p}/${K.y0}-${K.y1}${K.fl === 'm' ? '/imp' : ''}/${K.cap}`,
+    declara: `${K.nI} declara las dos series de la cuota (importaciones desde ${K.nE} y desde todo el mundo); la declaración de ${K.nE} (exportaciones a ${K.nI}) es el contraste`,
+    calculo: { formula: `Cuota s = importaciones de ${K.nI} desde ${K.nE} / importaciones de ${K.nI} desde el mundo (W). Reparto del cambio observado M1 − M0: mercado = (W1 − W0) × (s0 + s1) / 2; cuota = (s1 − s0) × (W0 + W1) / 2; suman exactamente el cambio. El mismo cálculo para el periodo anterior de igual longitud.`, res: resCap(ex, K.y0, K.y1) },
+    fuente: `UN Comtrade: capítulo ${K.cap} del Sistema Armonizado, declaraciones de ${K.nE} y de ${K.nI} (socio a socio) y de ${K.nI} frente al mundo, millones de USD corrientes, en la capa de consulta GEI`,
+    edicion: { visor: D.meta.corte, bilhs: edCom('bilhs'), hs: edCom('hs') }, extracto: ex };
+}
+const figKey = (f) => JSON.stringify([f.fig, f.estado.ent, f.estado.soc, f.estado.fl, f.estado.y0, f.estado.y1, f.estado.cap || '', f.edicion.visor]);
+async function figAddFrom(kind, btn) {
+  const f = kind === 'bil' ? figFromBil() : figFromCap(); if (!f) return;
+  rpInit();
+  const old = btn.textContent, dup = RP.figs.findIndex((g) => figKey(g) === figKey(f));
+  if (dup >= 0) { btn.textContent = `Ya está en el informe (fig. ${dup + 1})`; setTimeout(() => { btn.textContent = old; }, 2200); return; }
+  btn.disabled = true; const id = await rpAddDoc('figuras', 'gei-figuras', f); btn.disabled = false;
+  btn.textContent = id ? 'Añadida al informe' : 'No se ha podido guardar'; setTimeout(() => { btn.textContent = old; }, 2200);
+}
+
+// ---- Datos actuales frente al extracto guardado ----
+function figLive(f) {
+  if (RP.live[f.id]) return RP.live[f.id];
+  const st = f.estado;
+  return (RP.live[f.id] = bilFiles(st.ent, st.soc).then((F) => {
+    const A = F[st.ent], ys = A.y, ex = f.extracto, diffs = [];
+    let cur;
+    if (f.fig === 'bil') cur = { ys, caps: (A[st.fl] || {})[st.soc] || {}, tot: (A['t' + st.fl] || {})[st.soc] || [] };
+    else { const EX = f.nombres.ex, IM = f.nombres.im; cur = { ys, sX: (((F[EX] || {}).x || {})[IM] || {})[st.cap] || [], sM: (((F[IM] || {}).m || {})[EX] || {})[st.cap] || [], W: ys.map((y) => worldImp(IM, st.cap, y)) }; }
+    const cmp = (lbl, o, n) => ex.ys.forEach((y, i) => { const a = o[i] == null ? null : o[i], j = ys.indexOf(y), b = j < 0 || n[j] == null ? null : n[j]; if (!rpSame(a, b)) diffs.push({ lbl, y, a, b }); });
+    if (f.fig === 'bil') { cmp('Total', ex.tot, cur.tot); [...new Set([...Object.keys(ex.caps), ...Object.keys(cur.caps)])].sort().forEach((k) => cmp('Capítulo ' + k, ex.caps[k] || [], cur.caps[k] || [])); }
+    else { cmp(`${f.nombres.e} declara (exportación)`, ex.sX, cur.sX); cmp(`${f.nombres.i} declara (importación)`, ex.sM, cur.sM); cmp(`${f.nombres.i} declara (importación del mundo)`, ex.W, cur.W); }
+    const res = figCalc(f, cur);
+    return { diffs, res, same: !diffs.length && rpSame(res, f.calculo.res), corte: D.meta.corte, ed: edCom(f.fig === 'bil' ? 'bil' : 'bilhs') };
+  }).catch((e) => ({ err: e.message })));
+}
+
+// ---- Redacción propuesta (catalán o castellano) ----
+const CAP_L = { '02': ['la carn', 'la carne'], '03': ['el peix', 'el pescado'], '04': ['els lactis i els ous', 'los lácteos y huevos'], '07': ['les hortalisses', 'las hortalizas'], '08': ['la fruita', 'la fruta'], '09': ['el cafè, el te i les espècies', 'el café, té y especias'], '10': ['els cereals', 'los cereales'], '15': ['els greixos i olis', 'las grasas y aceites'], '16': ['les conserves de carn i peix', 'las conservas de carne y pescado'], '17': ['el sucre', 'el azúcar'], '18': ['el cacau', 'el cacao'], '19': ['les preparacions de cereals', 'las preparaciones de cereales'], '20': ["les conserves d'hortalisses i fruita", 'las conservas de hortalizas y fruta'], '21': ['les preparacions alimentàries', 'las preparaciones alimenticias'], '22': ['les begudes', 'las bebidas'], '23': ['els pinsos', 'los piensos'], '24': ['el tabac', 'el tabaco'], '25': ['la sal, la pedra i el ciment', 'la sal, las piedras y el cemento'], '26': ['els minerals metàl·lics', 'los minerales metalíferos'], '27': ["els combustibles i l'energia", 'los combustibles y la energía'], '28': ['els productes químics inorgànics', 'los productos químicos inorgánicos'], '29': ['els productes químics orgànics', 'los productos químicos orgánicos'], '30': ['els productes farmacèutics', 'los productos farmacéuticos'], '31': ['els adobs', 'los abonos'], '32': ['els tints i pintures', 'los tintes y pinturas'], '33': ['la perfumeria i cosmètica', 'la perfumería y cosmética'], '34': ['els sabons i detergents', 'los jabones y detergentes'], '38': ['els productes químics diversos', 'los productos químicos diversos'], '39': ['els plàstics', 'los plásticos'], '40': ['el cautxú', 'el caucho'], '44': ['la fusta', 'la madera'], '48': ['el paper i cartró', 'el papel y cartón'], '52': ['el cotó', 'el algodón'], '61': ['les peces de punt', 'las prendas de punto'], '62': ['les peces de vestir', 'las prendas de vestir'], '64': ['el calçat', 'el calzado'], '69': ['la ceràmica', 'la cerámica'], '70': ['el vidre', 'el vidrio'], '71': ['la joieria i els metalls preciosos', 'la joyería y los metales preciosos'], '72': ["el ferro i l'acer", 'el hierro y el acero'], '73': ["les manufactures de ferro i acer", 'las manufacturas de hierro y acero'], '74': ['el coure', 'el cobre'], '76': ["l'alumini", 'el aluminio'], '84': ['la maquinària', 'la maquinaria'], '85': ['el material elèctric', 'el material eléctrico'], '87': ['els vehicles i peces', 'los vehículos y sus partes'], '88': ['les aeronaus', 'las aeronaves'], '89': ['els vaixells', 'los barcos'], '90': ["els instruments d'òptica i mesura", 'los instrumentos de óptica y medida'], '94': ['els mobles', 'los muebles'], '95': ['les joguines i articles esportius', 'los juguetes y artículos deportivos'], '99': ['les mercaderies no especificades', 'las mercancías no especificadas'] };
+const PAIS_CA = { ARG: "l'Argentina", AUS: 'Austràlia', AUT: 'Àustria', BEL: 'Bèlgica', BGR: 'Bulgària', BRA: 'el Brasil', CAN: 'el Canadà', CHE: 'Suïssa', CHN: 'la Xina', CYP: 'Xipre', CZE: 'Txèquia', DEU: 'Alemanya', DNK: 'Dinamarca', DZA: 'Algèria', EGY: 'Egipte', ESP: 'Espanya', EST: 'Estònia', FIN: 'Finlàndia', FRA: 'França', GBR: 'el Regne Unit', GRC: 'Grècia', HRV: 'Croàcia', HUN: 'Hongria', IDN: 'Indonèsia', IND: "l'Índia", IRL: 'Irlanda', ISR: 'Israel', ITA: 'Itàlia', JPN: 'el Japó', KOR: 'Corea del Sud', LTU: 'Lituània', LUX: 'Luxemburg', LVA: 'Letònia', MAR: 'el Marroc', MEX: 'Mèxic', MLT: 'Malta', NGA: 'Nigèria', NLD: 'els Països Baixos', NOR: 'Noruega', POL: 'Polònia', PRT: 'Portugal', ROU: 'Romania', RUS: 'Rússia', SAU: "l'Aràbia Saudita", SGP: 'Singapur', SVK: 'Eslovàquia', SVN: 'Eslovènia', SWE: 'Suècia', THA: 'Tailàndia', TUN: 'Tunísia', TUR: 'Turquia', UKR: 'Ucraïna', USA: 'els Estats Units', VNM: 'el Vietnam', ZAF: 'Sud-àfrica' };
+const RPL = (lang) => {
+  const ca = lang === 'ca';
+  const pn = (id) => (ca ? PAIS_CA[id] || name(id) : name(id));
+  const de = (x) => (!ca ? 'de ' + x : /^el /.test(x) ? 'del ' + x.slice(3) : /^els /.test(x) ? 'dels ' + x.slice(4) : /^(la |l')/.test(x) ? 'de ' + x : /^(h?[aeiouàèéíòóú])/i.test(x) ? "d'" + x : 'de ' + x);
+  const a = (x) => (!ca ? 'a ' + x : /^el /.test(x) ? 'al ' + x.slice(3) : /^els /.test(x) ? 'als ' + x.slice(4) : 'a ' + x);
+  const des = (x) => (ca ? 'des ' + de(x) : 'desde ' + x);
+  const cap = (k) => (CAP_L[k] ? CAP_L[k][ca ? 0 : 1] : ca ? `el capítol ${k} del SA` : `el capítulo ${k} del SA (${capCorto(k)})`);
+  const noArt = (s) => s.replace(/^(el |la |els |les |los |las |l')/, '');
+  const list = (xs) => xs.join(', ').replace(/, ([^,]*)$/, ca ? ' i $1' : ' y $1');
+  const up = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const pc = (v) => (v == null ? 'n.d.' : fmt(Math.abs(v), 1) + ' %'), mill = (v) => fmt(Math.abs(v), 0);
+  return { ca, pn, de, a, des, cap, noArt, list, up, pc, mill };
+};
+function bandTxt(s, L) {
+  const B = [[22, 25, 'gairebé una quarta part', 'casi una cuarta parte'], [25, 28, "una mica més d'una quarta part", 'algo más de una cuarta parte'], [30, 33.34, 'gairebé un terç', 'casi un tercio'], [33.34, 37, "una mica més d'un terç", 'algo más de un tercio'], [44, 50, 'gairebé la meitat', 'casi la mitad'], [50, 56, 'una mica més de la meitat', 'algo más de la mitad'], [62, 66.67, 'gairebé dos terços', 'casi dos tercios'], [66.67, 71, 'una mica més de dos terços', 'algo más de dos tercios'], [72, 75, 'gairebé tres quartes parts', 'casi tres cuartas partes'], [75, 79, 'una mica més de tres quartes parts', 'algo más de tres cuartas partes']];
+  const b = B.find(([lo, hi]) => s >= lo && s < hi);
+  return b ? b[L.ca ? 2 : 3] : `el ${fmt(s, 1)} %`;
+}
+// Frases de una figura: [{k, txt, decl}]
+function figSentences(f, lang) {
+  const L = RPL(lang), st = f.estado, R = f.calculo.res, out = [];
+  if (f.fig === 'bil') {
+    const E = L.pn(st.ent), P = L.pn(st.soc), x = st.fl === 'x', up = R.dT >= 0, L1 = +st.y1 - +st.y0;
+    const flujo = L.ca ? `les ${x ? 'exportacions' : 'importacions'} de béns ${L.de(E)} ${x ? L.a(P) : L.des(P)}` : `las ${x ? 'exportaciones' : 'importaciones'} de bienes de ${E} ${x ? 'a ' + P : 'desde ' + P}`;
+    const resp = L1 !== 1 ? (L.ca ? ` respecte del ${st.y0}` : ` respecto a ${st.y0}`) : '';
+    out.push({ k: 'total', decl: f.declara, txt: L.ca
+      ? `El ${st.y1}, el valor de ${flujo} va ${up ? 'augmentar' : 'disminuir'} un ${L.pc(R.p)} en dòlars corrents${resp} (de ${fmt(R.T0, 0)} a ${fmt(R.T1, 0)} milions).`
+      : `En ${st.y1}, el valor de ${flujo} ${up ? 'aumentó' : 'disminuyó'} un ${L.pc(R.p)} en dólares corrientes${resp} (de ${fmt(R.T0, 0)} a ${fmt(R.T1, 0)} millones).` });
+    if (R.dT && R.top3.length) {
+      const lst = L.up(L.list(R.top3.map((q) => L.cap(q.k)))), s = R.s3;
+      const nom = L.ca ? (up ? "l'augment" : 'la caiguda') : (up ? 'el aumento' : 'la caída');
+      const part = s > 100 ? (L.ca ? `més que tot ${nom}` : `más que todo ${nom}`) : `${bandTxt(s, L)} ${!L.ca && nom.startsWith('el ') ? 'del ' + nom.slice(3) : 'de ' + nom}`;
+      out.push({ k: 'contrib', decl: f.declara, txt: L.ca
+        ? `${lst} van ${up ? 'aportar' : 'explicar'} ${part} (${fmt(s, 1)} %, ${sgn(R.t3, 0)} milions).`
+        : `${lst} ${up ? 'aportaron' : 'explican'} ${part} (${fmt(s, 1)} %, ${sgn(R.t3, 0)} millones).` });
+    }
+    if (R.prev && R.prev.p != null) {
+      const Q = R.prev, upp = Q.dT >= 0, same = upp === up;
+      const lst = L.list(Q.top3.map((q) => L.cap(q.k)));
+      out.push({ k: 'previo', decl: f.declara, txt: L.ca
+        ? `Entre ${R.yp} i ${st.y0}${same ? ' ja' : ', en canvi,'} havien ${upp ? 'augmentat' : 'disminuït'} un ${L.pc(Q.p)}; llavors hi van ${upp ? 'sumar' : 'restar'} més ${lst}.`
+        : `Entre ${R.yp} y ${st.y0}${same ? ' ya' : ', en cambio,'} habían ${upp ? 'aumentado' : 'disminuido'} un ${L.pc(Q.p)}; entonces ${upp ? 'sumaron' : 'restaron'} más ${lst}.` });
+    }
+  } else {
+    const E = L.pn(f.nombres.ex), I = L.pn(f.nombres.im), c = R.cur, cp = L.noArt(L.cap(st.cap));
+    if (c && !c.err) {
+      const wUp = R.W1 >= R.W0, sDn = c.sb < c.sa, conj = wUp === sDn ? (L.ca ? 'però' : 'pero') : (L.ca ? 'i' : 'y');
+      out.push({ k: 'cuota', decl: `${f.nombres.i} (las dos series de la cuota)`, txt: L.ca
+        ? `En ${cp}, ${I} va ${wUp ? 'ampliar' : 'reduir'} les compres al conjunt del món (${sgn(pct(R.W1 - R.W0, R.W0), 1)} %), ${conj} el pes atribuït ${L.a(E)} va ${sDn ? 'baixar' : 'pujar'} del ${fmt(100 * c.sa, 1)} % al ${fmt(100 * c.sb, 1)} %.`
+        : `En ${cp}, ${I} ${wUp ? 'amplió' : 'redujo'} sus compras al conjunto del mundo (${sgn(pct(R.W1 - R.W0, R.W0), 1)} %), ${conj} el peso atribuido a ${E} ${sDn ? 'bajó' : 'subió'} del ${fmt(100 * c.sa, 1)} % al ${fmt(100 * c.sb, 1)} %.` });
+      const mk = c.mk >= 0 ? (L.ca ? `l'ampliació del mercat hi va sumar ${L.mill(c.mk)} milions de dòlars` : `la ampliación del mercado sumó ${L.mill(c.mk)} millones de dólares`) : (L.ca ? `la contracció del mercat en va restar ${L.mill(c.mk)} milions de dòlars` : `la contracción del mercado restó ${L.mill(c.mk)} millones de dólares`);
+      const sh = c.sh >= 0 ? (L.ca ? `el guany de quota, ${L.mill(c.sh)}` : `la ganancia de cuota, ${L.mill(c.sh)}`) : (L.ca ? `la pèrdua de quota en va restar ${L.mill(c.sh)}` : `la pérdida de cuota restó ${L.mill(c.sh)}`);
+      out.push({ k: 'reparto', decl: `${f.nombres.i}`, txt: L.ca
+        ? `Segons la declaració ${L.de(I)}, ${mk} i ${sh}: les compres ${L.des(E)} van variar ${sgn(c.ob, 0)} milions.`
+        : `Según la declaración de ${I}, ${mk} y ${sh}: las compras desde ${E} variaron ${sgn(c.ob, 0)} millones.` });
+      if (R.prev && !R.prev.err) {
+        const q = R.prev;
+        out.push({ k: 'previo', decl: `${f.nombres.i}`, txt: L.ca
+          ? `Entre ${R.yp} i ${st.y0}, la quota ${q.sh >= 0 ? 'hi havia sumat' : "n'havia restat"} ${L.mill(q.sh)} milions i el mercat, ${sgn(q.mk, 0)}.`
+          : `Entre ${R.yp} y ${st.y0}, la cuota había ${q.sh >= 0 ? 'sumado' : 'restado'} ${L.mill(q.sh)} millones y el mercado, ${sgn(q.mk, 0)}.` });
+      }
+    }
+    const pX = pct(R.X1 - R.X0, R.X0), pM = pct(R.M1 - R.M0, R.M0);
+    if (pX != null && pM != null && R.X0 != null && R.X1 != null && R.M0 != null && R.M1 != null) {
+      const near = Math.abs(pX - pM) < 1;
+      out.push({ k: 'declaraciones', decl: `${f.nombres.e} y ${f.nombres.i} (cada una su flujo)`, txt: L.ca
+        ? `${near ? 'Les dues declaracions coincideixen gairebé' : 'Les dues declaracions no diuen el mateix'}: ${L.up(E)} declara que les seves vendes ${L.a(I)} van variar un ${sgn(pX, 1)} %, i ${I}, que les compres ${L.des(E)} van variar un ${sgn(pM, 1)} %.`
+        : `${near ? 'Las dos declaraciones casi coinciden' : 'Las dos declaraciones no dicen lo mismo'}: ${E} declara que sus ventas a ${I} variaron un ${sgn(pX, 1)} %, y ${I}, que sus compras desde ${E} variaron un ${sgn(pM, 1)} %.` });
+    }
+  }
+  return out;
+}
+function rpTitProp(lang) {
+  const L = RPL(lang), b = RP.figs.find((f) => f.fig === 'bil'); if (!b) return '';
+  const st = b.estado, R = b.calculo.res, E = L.pn(st.ent), P = L.pn(st.soc), x = st.fl === 'x', up = R.dT >= 0;
+  let t = L.ca ? `Les ${x ? 'exportacions' : 'importacions'} ${L.de(E)} ${x ? L.a(P) : L.des(P)} ${up ? 'creixen' : 'cauen'} un ${L.pc(R.p)} el ${st.y1}`
+    : `Las ${x ? 'exportaciones' : 'importaciones'} de ${E} ${x ? 'a ' + P : 'desde ' + P} ${up ? 'crecen' : 'caen'} un ${L.pc(R.p)} en ${st.y1}`;
+  const c = RP.figs.find((f) => f.fig === 'bilcap' && f.calculo.res.cur && !f.calculo.res.cur.err && f.calculo.res.cur.sb < f.calculo.res.cur.sa);
+  if (c) t += L.ca ? `, però ${L.pn(c.nombres.ex)} perd pes en ${L.noArt(L.cap(c.estado.cap))}` : `, pero ${L.pn(c.nombres.ex)} pierde peso en ${L.noArt(L.cap(c.estado.cap))}`;
+  return t;
+}
+// Párrafos: comercio entre países (figuras), ingresos de un grupo y relaciones entre industrias (notas del monográfico)
+function rpParas(lang) {
+  const P = [];
+  const tr = RP.figs.flatMap((f) => figSentences(f, lang).map((s) => ({ ...s, key: `${f.id}:${s.k}`, figs: [f.id] })));
+  if (tr.length) P.push({ t: lang === 'ca' ? 'Comerç entre països' : 'Comercio entre países', k: 'com', frases: tr });
+  const nt = (NOTES.list || []), mk = (n) => ({ key: 'nota:' + n.id, txt: n.texto, decl: n.fuente || '', nota: n });
+  const emp = nt.filter((n) => String(n.go || '').startsWith('#empresas/')), ind = nt.filter((n) => String(n.go || '').startsWith('#industrias'));
+  const otr = nt.filter((n) => !emp.includes(n) && !ind.includes(n));
+  if (emp.length) P.push({ t: lang === 'ca' ? "Ingressos d'un grup" : 'Ingresos de un grupo', k: 'emp', cambio: true, frases: emp.map(mk) });
+  if (ind.length) P.push({ t: lang === 'ca' ? 'Relacions entre indústries' : 'Relaciones entre industrias', k: 'ind', frases: ind.map(mk) });
+  if (otr.length) P.push({ t: lang === 'ca' ? 'Altres notes' : 'Otras notas', k: 'otr', frases: otr.map(mk) });
+  return P;
+}
+const figNum = (id) => RP.figs.findIndex((f) => f.id === id) + 1;
+function figCheck(f) { if (!(f.id in RP.chk)) RP.chk[f.id] = rpSame(figCalc(f), f.calculo.res); return RP.chk[f.id]; }
+function liveTag(f) {
+  const L = RP.live[f.id];
+  if (!L) return '<span class="note" data-live="' + esc(f.id) + '">comparando con los datos actuales…</span>';
+  return '<span data-live="' + esc(f.id) + '"></span>';
+}
+function rpLiveFill() {
+  RP.figs.forEach((f) => figLive(f).then((r) => {
+    document.querySelectorAll(`[data-live="${CSS.escape(f.id)}"]`).forEach((el) => {
+      el.className = r.err ? 'warn' : r.same ? 'okc' : 'warn';
+      el.textContent = r.err ? `⚠ no se han podido cargar los datos actuales (${r.err})` : r.same ? `✓ los datos actuales (corte ${r.corte}) dan lo mismo` : `⚠ revisado: los datos actuales (corte ${r.corte}) cambian ${r.diffs.length} valores del extracto`;
+    });
+  }));
+}
+
+function renderInforme() {
+  if (!D) return;
+  rpInit(); notesInit(); RP.pend = false;
+  const lang = RP.lang, dr = RP.draft, fr = dr.frases || {};
+  document.querySelectorAll('#rpLang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === lang)));
+  $('#rpIntro').textContent = 'GEI propone una primera redacción a partir de las figuras guardadas con «Añadir al informe» (en la radiografía: Comercio con un socio por producto y el detalle de un capítulo) y de las notas del monográfico. Cada frase abre la figura y la edición que la sostienen. Ajusta el texto y el titular, marca «La firmo» en las frases que firmas y guarda la edición.';
+  const tp = rpTitProp(lang), tit = (dr.titular || {})[lang];
+  $('#rpTit').value = tit != null ? tit : tp;
+  $('#rpTitProp').innerHTML = tp ? `Propuesta de GEI: «${esc(tp)}»` : 'Sin propuesta: añade antes una figura de comercio.';
+  $('#rpTitUse').hidden = !tp || $('#rpTit').value === tp;
+  const P = rpParas(lang), figBy = Object.fromEntries(RP.figs.map((f) => [f.id, f]));
+  $('#rpBody').innerHTML = P.length ? P.map((p) => `<div class="rp-par"><h3>${esc(p.t)}</h3>${p.cambio ? `<p class="rp-chg">Cambio de fuente: del comercio declarado en aduanas entre países (UN Comtrade) a los ingresos de un grupo según sus cuentas consolidadas (informe ESEF, nota de ingresos por área geográfica). Son poblaciones y criterios distintos: un país de destino de la aduana no es el país del cliente o de la sociedad que factura.</p>` : ''}${p.frases.map((s) => {
+    const o = fr[lang + '|' + s.key] || {}, txt = o.txt != null ? o.txt : s.txt, edited = o.txt != null && o.txt !== s.txt, stale = edited && o.base != null && o.base !== s.txt;
+    const figs = (s.figs || []).map((id) => figBy[id]).filter(Boolean);
+    const refs = figs.map((f) => `<button type="button" class="linkbtn" data-fig="${esc(f.id)}">fig. ${figNum(f.id)}</button>`).join(' ');
+    const meta = figs.length ? figs.map((f) => `<span class="tag">Declara: ${esc(s.decl || f.declara)}</span><span class="tag">Edición: ${esc(edTxt(f.edicion))}</span><span class="${figCheck(f) ? 'okc' : 'warn'}">${figCheck(f) ? '✓ se rehace con el extracto' : '⚠ el extracto no reproduce la cifra'}</span> ${liveTag(f)}`).join('')
+      : `<span class="tag">Fuente: ${esc(s.decl || 'n.d.')}</span>${s.nota && s.nota.go ? ` <a href="${esc(s.nota.go)}" style="color:var(--accent)">ver la evidencia</a>` : ''}${s.nota && s.nota.cifra != null ? ` <span class="tag">Cifra guardada: ${esc(fmt(s.nota.cifra, 3))} ${esc(s.nota.unidad || '')} (${esc(String(s.nota.at || '').slice(0, 10))})</span>` : ''}${lang === 'ca' ? ' <span class="note">(nota guardada en castellano en el monográfico)</span>' : ''}`;
+    return `<div class="rp-s" data-key="${esc(s.key)}"><div class="rp-refs">${refs}</div>
+      <textarea rows="2" data-txt="${esc(s.key)}" aria-label="Frase">${esc(txt)}</textarea>
+      <div class="rp-meta">${meta}</div>
+      <div class="ctrls"><label class="rp-ok"><input type="checkbox" data-sign="${esc(s.key)}"${o.firma ? ' checked' : ''}> La firmo</label>${edited ? `<button type="button" class="linkbtn" data-reset="${esc(s.key)}">Restaurar la propuesta</button>` : '<span class="note">Propuesta de GEI</span>'}${stale ? '<span class="warn">⚠ la propuesta ha cambiado desde que la editaste</span>' : ''}</div></div>`;
+  }).join('')}</div>`).join('') : '<p class="note">Todavía no hay figuras. Abre, por ejemplo, <a href="#pais/ESP/DEU/2024-2025" style="color:var(--accent)">España → Alemania, 2024–2025</a>, pulsa «Añadir al informe» y, en el detalle del capítulo 87, «Añadir al informe».</p>';
+  $('#rpStore').textContent = `El borrador, las figuras y las ediciones se guardan en ${RP.how}.`;
+  rpSide();
+  rpLiveFill();
+}
+// Vista del lector, botón de firma, figuras y ediciones (sin tocar los campos de redacción)
+function rpSide() {
+  const lang = RP.lang, fr = RP.draft.frases || {}, P = rpParas(lang);
+  // Lo que leerá el lector: titular y frases firmadas, con el número de figura
+  const signed = P.map((p) => ({ ...p, frases: p.frases.filter((s) => (fr[lang + '|' + s.key] || {}).firma) })).filter((p) => p.frases.length);
+  const tval = $('#rpTit').value.trim();
+  $('#rpPrev').innerHTML = signed.length ? `<h3 class="rp-h">${esc(tval || '(sin titular)')}</h3>${signed.map((p) => `<p class="rp-read">${p.frases.map((s) => { const o = fr[lang + '|' + s.key] || {}; return esc(o.txt != null ? o.txt : s.txt) + (s.figs || []).map((id) => `<sup><button type="button" class="linkbtn" data-fig="${esc(id)}">[${figNum(id)}]</button></sup>`).join(''); }).join(' ')}</p>`).join('')}` : '<p class="note">Marca «La firmo» en las frases que quieras publicar.</p>';
+  $('#rpSign').disabled = !signed.length || !tval;
+  // Figuras guardadas
+  $('#rpFigs').innerHTML = RP.figs.length ? RP.figs.map((f, i) => `<div class="rep"><div><b>Fig. ${i + 1}.</b> ${esc(f.titulo)}</div><div class="note">Guardada el ${esc(String(f.at).slice(0, 10))} · ${esc(edTxt(f.edicion))}</div><div class="seg"><button type="button" class="btn" data-fig="${esc(f.id)}">Abrir la figura</button><a class="btn" href="${esc(f.go)}">Vista en vivo</a>${RP.eds.some((e) => (e.figs || []).includes(f.id)) ? '<span class="note">Sostiene una edición firmada</span>' : `<button type="button" class="linkbtn" data-fdel="${esc(f.id)}">Quitar</button>`}</div></div>`).join('') : '<p class="note">Sin figuras.</p>';
+  // Ediciones firmadas
+  $('#rpEds').innerHTML = RP.eds.length ? [...RP.eds].reverse().map((e) => `<details class="rep"><summary><b>Edición ${esc(e.n)}</b> · ${esc(String(e.at).slice(0, 16).replace('T', ' '))} · ${esc(e.lang === 'ca' ? 'català' : 'castellano')} · «${esc(e.titular)}»</summary>
+      <h3 class="rp-h">${esc(e.titular)}</h3>${(e.parrafos || []).map((p) => `<p class="rp-read">${(p.frases || []).map((s) => esc(s.txt) + (s.figs || []).map((g) => `<sup>[${esc(g.n)}]</sup>`).join('')).join(' ')}</p>`).join('')}
+      <ol class="note">${Object.values(e.figuras || {}).sort((a, b) => a.n - b.n).map((g) => `<li value="${esc(g.n)}">${esc(g.titulo)} · ${esc(g.ed)} · <button type="button" class="linkbtn" data-fig="${esc(g.id)}">abrir</button></li>`).join('')}</ol>
+      <p class="note">Firmada con los datos del visor de corte ${esc(e.corte)}. El texto queda tal como lo recibió el lector.</p></details>`).join('') : '<p class="note">Todavía no hay ediciones firmadas.</p>';
+}
+async function rpSign() {
+  const lang = RP.lang, fr = RP.draft.frases || {}, P = rpParas(lang), titular = $('#rpTit').value.trim();
+  const figuras = {}, parrafos = P.map((p) => ({ t: p.t, frases: p.frases.filter((s) => (fr[lang + '|' + s.key] || {}).firma).map((s) => {
+    const o = fr[lang + '|' + s.key] || {};
+    const figs = (s.figs || []).map((id) => { const f = RP.figs.find((g) => g.id === id); const n = figNum(id); figuras[id] = { id, n, titulo: f.titulo, ed: edTxt(f.edicion), edicion: f.edicion, res: f.calculo.res, go: f.go }; return { id, n }; });
+    return { key: s.key, txt: o.txt != null ? o.txt : s.txt, propuesta: s.txt, figs, nota: s.nota ? { id: s.nota.id, cifra: s.nota.cifra ?? null, unidad: s.nota.unidad || '', fuente: s.nota.fuente || '' } : null };
+  }) })).filter((p) => p.frases.length);
+  if (!parrafos.length || !titular) return;
+  const n = RP.eds.reduce((m, e) => Math.max(m, +e.n || 0), 0) + 1;
+  $('#rpSign').disabled = true;
+  const id = await rpAddDoc('ediciones', 'gei-ediciones', { n, titular, lang, corte: D.meta.corte, parrafos, figuras, figs: Object.keys(figuras) });
+  $('#rpSignMsg').textContent = id ? `Edición ${n} firmada.` : 'No se ha podido guardar la edición.';
+}
+
+// ---- Figura guardada: se rehace desde el extracto, sin depender de los datos actuales ----
+function figCSV(f) {
+  const ex = f.extracto, q = (v) => (v == null ? '' : String(v));
+  if (f.fig === 'bil') return ['capitulo;nombre;' + ex.ys.join(';'), 'TOTAL;Total publicado;' + ex.tot.map(q).join(';'), ...Object.entries(ex.caps).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k};"${capName(k).replace(/"/g, "'")}";${v.map(q).join(';')}`)].join('\n');
+  return ['anio;' + `${f.nombres.e} declara exportacion;${f.nombres.i} declara importacion;${f.nombres.i} declara importacion del mundo`, ...ex.ys.map((y, i) => `${y};${q(ex.sX[i])};${q(ex.sM[i])};${q(ex.W[i])}`)].join('\n');
+}
+async function figDownload(f) {
+  const csv = figCSV(f), fn = `gei_figura_${f.fig}_${f.estado.ent}_${f.estado.soc}_${f.estado.cap ? f.estado.cap + '_' : ''}${f.estado.y0}_${f.estado.y1}.csv`;
+  try { const dl = window.claude && await Promise.race([window.claude.use('downloads'), new Promise((r) => setTimeout(() => r(null), 1500))]); if (dl) { await dl.save({ filename: fn, data: csv }); return; } } catch (e) { if (e && e.code && e.code !== 'unavailable') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+}
+function figOpen(id) {
+  const f = RP.figs.find((g) => g.id === id);
+  const dlg = $('#figDlg');
+  if (!f) {
+    const e = RP.eds.flatMap((x) => Object.values(x.figuras || {})).find((g) => g.id === id);
+    $('#figDlgT').textContent = e ? e.titulo : 'Figura no encontrada';
+    $('#figDlgM').textContent = e ? `Ya no está entre las figuras guardadas; la edición conserva su resultado y su edición (${e.ed}).` : '';
+    $('#figBody').innerHTML = e ? `<p><a class="btn" href="${esc(e.go)}">Vista en vivo</a></p>` : '';
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); return;
+  }
+  const st = f.estado, R = f.calculo.res, n = figNum(id), nd = (v, d = 0) => (v == null ? 'n.d.' : fmt(v, d));
+  $('#figDlgT').textContent = `Fig. ${n}. ${f.titulo}`;
+  $('#figDlgM').textContent = `Guardada el ${String(f.at).slice(0, 16).replace('T', ' ')} · ${edTxt(f.edicion)}`;
+  const filtros = [['Economía', `${f.nombres.e} (${st.ent})`], ['Socio', `${f.fig === 'bil' ? f.nombres.p : st.ent === f.nombres.ex ? f.nombres.i : f.nombres.e} (${st.soc})`], ['Flujo', st.fl === 'x' ? 'exportaciones' : 'importaciones'], ['Años', `${st.y0} y ${st.y1}`], ...(st.cap ? [['Capítulo', `${st.cap} · ${capName(st.cap)}`]] : []), ...(f.fig === 'bil' ? [['Orden', st.ord === 'd' ? 'por contribución al cambio' : 'por importe'], ['Capítulos', st.all ? 'todos' : 'selección']] : [])];
+  let fig = '', expl = '', res = '';
+  if (f.fig === 'bil') {
+    const C = calcBil(f.extracto, st.y0, st.y1);
+    fig = `<p class="unit">${bilUnitHTML(st.ord, st.y0, st.y1)}</p><div class="bars">${bilBarsHTML(C, { ord: st.ord, all: st.all, fl: st.fl, y0: st.y0, y1: st.y1, decl: f.nombres.e, sel: null })}</div>`;
+    res = `<table class="mini"><tbody><tr><td>Total ${esc(st.y0)}</td><td>${nd(R.T0, 3)}</td></tr><tr><td>Total ${esc(st.y1)}</td><td>${nd(R.T1, 3)}</td></tr><tr><td>Cambio</td><td>${esc(sgn(R.dT, 3))} (${esc(sgn(R.p, 2))} %)</td></tr>${R.top3.map((q) => `<tr><td>Capítulo ${esc(q.k)} · ${esc(capCorto(q.k))}</td><td>${esc(nd(q.a, 3))} → ${esc(nd(q.b, 3))} (${esc(sgn(q.d, 3))})</td></tr>`).join('')}<tr><td><b>Tres capítulos, % del cambio neto</b></td><td><b>${esc(fmt(R.s3, 2))} %</b></td></tr><tr><td>Los capítulos suman el total</td><td>${R.ok ? 'sí (±0,5 %)' : 'no: las contribuciones se refieren a la suma de capítulos'}</td></tr></tbody><caption>Millones de USD corrientes con tres decimales.</caption></table>`;
+    expl = `<h3>Qué productos mueven el total</h3><p>${esc(bilReading(C, st.fl, f.nombres.e, f.nombres.p, st.y0, st.y1, 'd'))}</p>${R.prev ? `<p class="note">Periodo anterior (${esc(R.yp)}–${esc(st.y0)}): ${esc(sgn(R.prev.p, 1))} %; los tres capítulos que más ${R.prev.dT >= 0 ? 'sumaron' : 'restaron'}: ${esc(R.prev.top3.map((q) => `${capCorto(q.k)} (${q.k}, ${sgn(q.d, 0)})`).join(', '))}.</p>` : ''}`;
+  } else {
+    const c = R.cur || {}, p = R.prev;
+    fig = `<p class="unit">Millones de USD corrientes · cada línea, con el país que la declara</p><div class="fig" id="figChart" style="height:240px;min-height:240px"></div><div class="legend" id="figLeg"></div>`;
+    const row = (l, a, b) => `<tr><td>${esc(l)}</td><td>${nd(a, 3)}</td><td>${nd(b, 3)}</td><td>${a != null && b != null && a ? esc(sgn(pct(b - a, a), 1)) + ' %' : 'n.d.'}</td></tr>`;
+    res = `<table class="mini"><thead><tr><th>Quién declara</th><th>${esc(st.y0)}</th><th>${esc(st.y1)}</th><th>Variación</th></tr></thead><tbody>${row(`${f.nombres.e} · exportaciones a ${f.nombres.i}`, R.X0, R.X1)}${row(`${f.nombres.i} · importaciones desde ${f.nombres.e}`, R.M0, R.M1)}${row(`${f.nombres.i} · importaciones desde el mundo`, R.W0, R.W1)}</tbody></table>
+      <table class="mini"><thead><tr><th>Reparto (declara ${esc(f.nombres.i)})</th>${p ? `<th>${esc(R.yp)}–${esc(st.y0.slice(2))}</th>` : ''}<th>${esc(st.y0)}–${esc(st.y1.slice(2))}</th></tr></thead><tbody>${[['Cuota inicial', 'sa', 1], ['Cuota final', 'sb', 1], ['Mercado', 'mk'], ['Cuota', 'sh'], ['Cambio observado', 'ob']].map(([l, k, isS]) => `<tr><td>${l}</td>${[p, c].filter((x, i) => i || p).map((d) => `<td>${!d || d.err ? esc(d ? d.err : 'n.d.') : isS ? esc(fmt(100 * d[k], 2)) + ' %' : esc(sgn(d[k], 0))}</td>`).join('')}</tr>`).join('')}</tbody><caption>Millones de USD corrientes del capítulo ${esc(st.cap)}.</caption></table>`;
+    expl = c.err ? `<p class="note">Reparto no disponible: ${esc(c.err)}.</p>` : `<h3>Cómo puede crecer el mercado mientras ${esc(f.nombres.e)} pierde cuota</h3><p>${esc(f.nombres.i)} compró al mundo ${esc(fmt(R.W0, 0))} millones de USD del capítulo ${esc(st.cap)} en ${esc(st.y0)} y ${esc(fmt(R.W1, 0))} en ${esc(st.y1)} (${esc(sgn(pct(R.W1 - R.W0, R.W0), 1))} %). Con la cuota media de los dos años, ese cambio del mercado vale ${esc(sgn(c.mk, 0))} millones para ${esc(f.nombres.e)}. La cuota pasó del ${esc(fmt(100 * c.sa, 1))} % al ${esc(fmt(100 * c.sb, 1))} %, que sobre el mercado medio vale ${esc(sgn(c.sh, 0))}. Suma: ${esc(sgn(c.ob, 0))} millones, el cambio que declara ${esc(f.nombres.i)}.</p>
+      <h3>Quién declara cada dato</h3><p>La cuota y su reparto salen solo de la declaración de ${esc(f.nombres.i)} (importaciones CIF, país de origen). ${esc(f.nombres.e)} declara sus exportaciones (FOB, país de destino): ${esc(R.X0 && R.X1 ? sgn(pct(R.X1 - R.X0, R.X0), 1) + ' %' : 'n.d.')}, frente a ${esc(R.M0 && R.M1 ? sgn(pct(R.M1 - R.M0, R.M0), 1) + ' %' : 'n.d.')} según ${esc(f.nombres.i)}. Las aduanas valoran, fechan y atribuyen el socio de forma distinta: no hay que mezclar las dos fuentes en un mismo cálculo.</p>`;
+  }
+  $('#figBody').innerHTML = `<dl class="fmeta">${filtros.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Declara</dt><dd>${esc(f.declara)}</dd><dt>Fuente</dt><dd>${esc(f.fuente)}</dd><dt>Edición</dt><dd>${edRuns(f.edicion).map(esc).join('<br>') || esc(edTxt(f.edicion))}<br>Visor: corte ${esc(f.edicion.visor)}</dd></dl>
+    ${fig}${expl}
+    <h3>Cálculo</h3><p class="note">${esc(f.calculo.formula)}</p>${res}
+    <div class="seg"><button type="button" class="btn" id="figRe">Rehacer el cálculo con el extracto</button><button type="button" class="btn" id="figNow">Comparar con los datos de ahora</button><button type="button" class="btn" id="figCsv">Descargar el extracto (CSV)</button><a class="btn" href="${esc(f.go)}" id="figGo">Abrir la vista en vivo</a></div>
+    <div id="figOut" aria-live="polite"></div>
+    <details><summary>Extracto de datos guardado</summary><div class="scroll" id="figEx"></div></details>`;
+  const ex = f.extracto;
+  $('#figEx').innerHTML = f.fig === 'bil'
+    ? `<table class="mini"><thead><tr><th>Capítulo</th>${ex.ys.map((y) => `<th>${esc(y)}</th>`).join('')}</tr></thead><tbody><tr><td><b>Total publicado</b></td>${ex.tot.map((v) => `<td>${nd(v, 3)}</td>`).join('')}</tr>${Object.entries(ex.caps).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `<tr><td>${esc(k)} · ${esc(capCorto(k))}</td>${v.map((x) => `<td>${nd(x, 3)}</td>`).join('')}</tr>`).join('')}</tbody><caption>Millones de USD, tal como los declara ${esc(f.nombres.e)} a UN Comtrade. Se guardan los años de la figura y el periodo anterior.</caption></table>`
+    : `<table class="mini"><thead><tr><th>Año</th><th>${esc(f.nombres.e)} declara (exportación)</th><th>${esc(f.nombres.i)} declara (importación)</th><th>${esc(f.nombres.i)} declara (del mundo)</th></tr></thead><tbody>${ex.ys.map((y, i) => [y, i]).reverse().filter(([, i]) => ex.sX[i] != null || ex.sM[i] != null || ex.W[i] != null).map(([y, i]) => `<tr><td>${esc(y)}</td><td>${nd(ex.sX[i], 3)}</td><td>${nd(ex.sM[i], 3)}</td><td>${nd(ex.W[i], 3)}</td></tr>`).join('')}</tbody></table>`;
+  $('#figRe').onclick = () => { const ok = rpSame(figCalc(f), R); $('#figOut').innerHTML = ok ? '<p class="okc">✓ El extracto guardado reproduce exactamente el resultado guardado (tolerancia relativa 1e-9).</p>' : '<p class="warn">⚠ El extracto no reproduce el resultado guardado: la figura se ha alterado o el cálculo del visor ha cambiado desde que se guardó.</p>'; };
+  $('#figNow').onclick = () => { $('#figOut').innerHTML = '<p class="note">Cargando los datos actuales…</p>'; figLive(f).then((r) => {
+    if (r.err) { $('#figOut').innerHTML = `<p class="warn">⚠ No se han podido cargar los datos actuales (${esc(r.err)}).</p>`; return; }
+    $('#figOut').innerHTML = r.same ? `<p class="okc">✓ Con los datos actuales (visor de corte ${esc(r.corte)}${r.ed ? ', ' + esc(r.ed.edicion) : ''}) la figura da exactamente lo mismo.</p>`
+      : `<p class="warn">⚠ Los datos actuales (visor de corte ${esc(r.corte)}${r.ed ? ', ' + esc(r.ed.edicion) : ''}) cambian ${r.diffs.length} valores del extracto.</p><table class="mini"><thead><tr><th>Serie</th><th>Año</th><th>Guardado</th><th>Ahora</th></tr></thead><tbody>${r.diffs.slice(0, 25).map((d) => `<tr><td>${esc(d.lbl)}</td><td>${esc(d.y)}</td><td>${nd(d.a, 3)}</td><td>${nd(d.b, 3)}</td></tr>`).join('')}</tbody></table>${r.diffs.length > 25 ? `<p class="note">Y ${r.diffs.length - 25} más.</p>` : ''}`; }); };
+  $('#figCsv').onclick = () => figDownload(f);
+  $('#figGo').onclick = () => { dlg.close ? dlg.close() : dlg.removeAttribute('open'); };
+  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  if (f.fig === 'bilcap') {
+    const cE = cssv('--s0'), cI = cssv('--s1');
+    const series = [{ id: 'e', name: `${f.nombres.e} declara exportaciones a ${f.nombres.i} (FOB)`, color: cE, pts: toPts(ex.ys, ex.sX, 'Extracto guardado · ' + f.nombres.e) }, { id: 'i', name: `${f.nombres.i} declara importaciones desde ${f.nombres.e} (CIF)`, color: cI, pts: toPts(ex.ys, ex.sM, 'Extracto guardado · ' + f.nombres.i) }].filter((q) => q.pts.length);
+    lineChart($('#figChart'), series, 'BIL_DEC', { unit: 'Millones de USD corrientes', zero: true });
+    $('#figLeg').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('');
+  }
+}
+function rpEvents() {
+  $('#bilAdd').addEventListener('click', (ev) => figAddFrom('bil', ev.currentTarget));
+  $('#bilCapAdd').addEventListener('click', (ev) => figAddFrom('cap', ev.currentTarget));
+  $('#rpLang').addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (!b || b.dataset.k === RP.lang) return; RP.lang = b.dataset.k; rpDraftSave(); renderInforme(); });
+  $('#rpTit').addEventListener('change', () => { RP.draft.titular = { ...(RP.draft.titular || {}), [RP.lang]: $('#rpTit').value }; rpDraftSave(); renderInforme(); });
+  $('#rpTit').addEventListener('input', () => { $('#rpTitUse').hidden = $('#rpTit').value === rpTitProp(RP.lang); });
+  $('#rpTitUse').addEventListener('click', () => { const t = { ...(RP.draft.titular || {}) }; delete t[RP.lang]; RP.draft.titular = t; rpDraftSave(); renderInforme(); });
+  const box = $('#v-informe');
+  box.addEventListener('change', (ev) => {
+    const t = ev.target, lang = RP.lang, fr = { ...(RP.draft.frases || {}) };
+    if (t.dataset.txt) {
+      const k = lang + '|' + t.dataset.txt, prop = (rpParas(lang).flatMap((p) => p.frases).find((s) => s.key === t.dataset.txt) || {}).txt;
+      fr[k] = { ...(fr[k] || {}), txt: t.value, base: prop }; if (t.value === prop) { delete fr[k].txt; delete fr[k].base; }
+    } else if (t.dataset.sign) { const k = lang + '|' + t.dataset.sign; fr[k] = { ...(fr[k] || {}), firma: t.checked }; }
+    else return;
+    RP.draft.frases = fr; rpDraftSave(); rpSide();
+  });
+  // Al salir de un campo se repinta (vista previa del lector y avisos), salvo si el foco pasa a otro campo
+  box.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#v-informe') && /INPUT|TEXTAREA/.test(a.tagName))) { if (RP.pend) renderInforme(); else rpSide(); } }, 0));
+  box.addEventListener('click', (ev) => {
+    const f = ev.target.closest('[data-fig]'); if (f) { figOpen(f.dataset.fig); return; }
+    const d = ev.target.closest('[data-fdel]'); if (d) { figDel(d.dataset.fdel); return; }
+    const r = ev.target.closest('[data-reset]'); if (r) { const k = RP.lang + '|' + r.dataset.reset, fr = { ...(RP.draft.frases || {}) }; if (fr[k]) { fr[k] = { ...fr[k] }; delete fr[k].txt; delete fr[k].base; } RP.draft.frases = fr; rpDraftSave(); renderInforme(); }
+  });
+  $('#rpSign').addEventListener('click', rpSign);
+  $('#figDlgX').addEventListener('click', () => { const d = $('#figDlg'); d.close ? d.close() : d.removeAttribute('open'); });
+}
+
 // ---------- Navegación ----------
-const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, datos: renderDatos };
+const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, informe: renderInforme, datos: renderDatos };
 let BIL_LINK = false, BIL_GO = false;
 function route() {
   const [h, ent, ...rest] = location.hash.slice(1).split('/');
@@ -2234,6 +2697,7 @@ function init() {
   let tmr; $('#emQ').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(renderEmpresas, 150); });
   $('#emPais').addEventListener('change', renderEmpresas); $('#emDiv').addEventListener('change', renderEmpresas);
   $('#emTab').addEventListener('click', (ev) => { const th = ev.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k; state.emSort = [k, state.emSort[0] === k ? -state.emSort[1] : (['nombre', 'iso3', 'divisa'].includes(k) ? 1 : -1)]; save(); renderEmpresas(); });
+  rpEvents();
   addEventListener('hashchange', route);
   route();
 }
