@@ -79,6 +79,15 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .mini td:first-child{font-family:var(--f-body)}
 .mini caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:12.5px;padding-top:6px}
 .okc{color:var(--pos)}
+.vi-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:560px}
+.vi-map button{min-height:54px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:500 12.5px var(--f-body);cursor:pointer;padding:4px;overflow-wrap:anywhere}
+.vi-map button.k2,.sw.k2{background:color-mix(in srgb,var(--s1) 45%,var(--surface));border-color:var(--s1)}
+.vi-map button.k1,.sw.k1{background:color-mix(in srgb,var(--s0) 30%,var(--surface))}
+.vi-map button.kg,.sw.kg{background:repeating-linear-gradient(45deg,var(--soft) 0 5px,var(--surface) 5px 10px)}
+.vi-map button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.legend i.sw{width:14px;height:14px;border:1px solid var(--line);box-shadow:none}
+#viMat td.c{text-align:center}#viMat .win{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+#viMat tr[data-e],#crBlsTab tr[data-r]{cursor:pointer}#viMat tr[data-e]:hover td,#viMat tr[aria-selected="true"] td,#crBlsTab tr[data-r]:hover td,#crBlsTab tr[aria-selected="true"] td{background:var(--soft)}
 #bilBars .bar,#figBody .bar{grid-template-columns:minmax(90px,220px) minmax(0,1fr) auto}
 #bilBars .bar em,#figBody .bar em{min-width:64px}.warn{color:var(--s5)}
 .subsec{margin-top:8px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
@@ -291,6 +300,8 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
     <a href="#ranking">Ranking</a>
     <a href="#empresas">Empresas</a>
     <a href="#industrias">Industrias</a>
+    <a href="#credito">Crédito</a>
+    <a href="#vivienda">Vivienda</a>
     <a href="#informe">Informe</a>
     <a href="#datos">Datos y fuentes</a>
   </nav>
@@ -538,6 +549,99 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
       <h3 style="margin-top:10px">Informe</h3>
       <p class="note" id="moStore"></p>
       <div id="moRep" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="v-credito" hidden>
+    <nav class="secnav" id="crNav" aria-label="Secciones de crédito">
+      <button type="button" data-go="crBls">Encuesta a los bancos (BLS)</button>
+      <button type="button" data-go="crMir">Tipos y volúmenes de los préstamos nuevos</button>
+      <button type="button" data-go="crSafe">Lo que dicen las empresas (SAFE)</button>
+      <button type="button" data-go="crBach">Balances de las empresas (BACH)</button>
+      <button type="button" data-go="crBono">Bono español y alemán</button>
+      <button type="button" data-go="crCob">Qué cubre cada fuente</button>
+    </nav>
+    <div class="panel" id="crBls">
+      <h2 id="crBlsT">Encuesta sobre préstamos bancarios: empresas</h2>
+      <p class="note" id="crBlsIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="crR">Ronda de la encuesta</label><select id="crR"></select></div>
+        <div class="fld"><span class="lbl">Serie del gráfico</span><div class="seg" id="crBlsS"></div></div>
+        <button type="button" class="btn" id="crBlsAdd" title="Guarda la ronda con las tres preguntas y los saldos netos">Añadir al informe</button>
+      </div>
+      <p class="unit">Saldo neto, % de bancos (los que endurecen menos los que relajan; en demanda, los que ven aumento menos los que ven caída) · etiqueta del BCE = ronda</p>
+      <div class="fig" id="crBlsC" style="height:300px;min-height:300px"></div>
+      <div class="legend" id="crBlsL"></div>
+      <div class="scroll"><table class="mini sel" id="crBlsTab"></table></div>
+      <div id="crQ" class="fisrc" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="crMir" style="margin-top:18px">
+      <h2 id="crMirT">Préstamos nuevos a empresas en España: tipo e importe por tramo</h2>
+      <p class="note" id="crMirIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="crM0">Mes base</label><select id="crM0"></select></div>
+        <div class="fld"><label for="crM1">Mes final</label><select id="crM1"></select></div>
+        <button type="button" class="btn" id="crCesta" aria-pressed="false">Misma cesta de préstamos</button>
+        <button type="button" class="btn" id="crMirAdd" title="Guarda los tipos y volúmenes de los dos meses y el cálculo de la cesta">Añadir al informe</button>
+      </div>
+      <div id="crVal" class="fisrc" aria-live="polite"></div>
+      <p class="unit">Tipo de interés anual (TEDR), %</p>
+      <div class="fig" id="crMirC" style="height:280px;min-height:280px"></div>
+      <div class="legend" id="crMirL"></div>
+      <div class="scroll"><table class="mini" id="crMirTab"></table></div>
+      <div class="scroll"><table class="mini" id="crFixTab"></table></div>
+      <p class="note" id="crMirNote"></p>
+    </div>
+    <div class="panel" id="crSafe" style="margin-top:18px">
+      <h2>Lo que dicen las pymes: necesidad y disponibilidad de préstamos bancarios</h2>
+      <p class="note" id="crSafeIntro"></p>
+      <div class="ctrls"><div class="fld"><span class="lbl">Onda</span><div class="seg" id="crSafeW"></div></div></div>
+      <div class="scroll"><table class="mini" id="crSafeTab"></table></div>
+      <div id="crSafeM" class="fisrc" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="crBach" style="margin-top:18px">
+      <h2>Balances agregados por rama y tamaño (BACH)</h2>
+      <p class="note" id="crBachN"></p>
+    </div>
+    <div class="panel" id="crBono" style="margin-top:18px">
+      <h2 id="crBonoT">Bono español a 10 años: parte alemana y diferencial</h2>
+      <p class="note" id="crBonoIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="crB0">Desde</label><select id="crB0"></select></div>
+        <div class="fld"><label for="crB1">Hasta</label><select id="crB1"></select></div>
+        <button type="button" class="btn" id="crBonoAdd" title="Guarda los rendimientos de los dos meses y el reparto">Añadir al informe</button>
+      </div>
+      <div id="crBonoR" aria-live="polite"></div>
+      <p class="unit">Rendimiento a 10 años, % (media mensual) · diferencial en puntos porcentuales</p>
+      <div class="fig" id="crBonoC" style="height:280px;min-height:280px"></div>
+      <div class="legend" id="crBonoL"></div>
+      <p class="note" id="crBonoNote"></p>
+    </div>
+    <div class="panel" id="crCob" style="margin-top:18px">
+      <h2>Bancos, contratos y empresas: poblaciones y calendarios distintos</h2>
+      <div class="scroll"><table class="mini" id="crCobTab"></table></div>
+    </div>
+  </section>
+
+  <section id="v-vivienda" hidden>
+    <div class="panel" id="viPanel">
+      <h2 id="viT">Precio de la vivienda y pernoctaciones hoteleras por comunidad</h2>
+      <p class="note" id="viIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="viQ">Trimestre</label><select id="viQ"></select></div>
+        <div class="fld"><label for="viN">Exigir la regla</label><select id="viN"><option value="1">solo en el último trimestre</option><option value="2">2 trimestres seguidos</option><option value="3">3 trimestres seguidos</option><option value="4">4 trimestres seguidos</option></select></div>
+        <div class="fld"><span class="lbl">Referencia</span><div class="seg" id="viRef"><button type="button" class="btn" data-k="0">Cero</button><button type="button" class="btn" data-k="esp">Variación de España</button></div></div>
+        <button type="button" class="btn" id="viAdd" title="Guarda la regla, el recuento y las series que lo rehacen">Añadir al informe</button>
+      </div>
+      <div id="viRule" class="fisrc" aria-live="polite"></div>
+      <div class="pair">
+        <div><h3>Dispersión</h3><p class="unit" id="viSU"></p><div class="fig" id="viSc" style="height:420px;min-height:420px"></div></div>
+        <div><h3>Mapa esquemático</h3><p class="note">Una tesela por comunidad (posición aproximada, no geográfica). Pulsa una para seleccionarla.</p><div id="viMap"></div></div>
+      </div>
+      <h3>Cuándo se cumplen las dos condiciones</h3>
+      <div class="scroll"><table class="mini sel" id="viMat"></table></div>
+      <div id="viSel" class="fisrc" aria-live="polite"></div>
+      <p class="note" id="viNote"></p>
     </div>
   </section>
 
@@ -2256,10 +2360,10 @@ function rpSame(a, b) {
 const edCom = (k) => ((D.meta || {}).ed_com || {})[k] || null;
 function edTxt(e) {
   if (!e) return 'n.d.';
-  const c = [e.bil, e.bilhs, e.hs, e.io, e.vab, e.sbs, e.esef].filter(Boolean)[0];
+  const c = [e.bil, e.bilhs, e.hs, e.io, e.vab, e.sbs, e.esef, e.cred, e.viv].filter(Boolean)[0];
   return `Visor, corte ${e.visor}${c ? ` · ${c.edicion}` : ''}`;
 }
-function edRuns(e) { return [['Totales con cada socio', e.bil], ['Capítulos con cada socio', e.bilhs], ['Capítulos frente al mundo', e.hs], ['FIGARO en la base GEI', e.io], ['Cuentas nacionales por rama', e.vab], ['Estadísticas estructurales de empresas', e.sbs], ['Cuentas del grupo', e.esef]].filter(([, v]) => v).map(([l, v]) => `${l}: ${v.edicion}, publicación ${v.publicacion}, carga ${v.carga}`); }
+function edRuns(e) { return [['Totales con cada socio', e.bil], ['Capítulos con cada socio', e.bilhs], ['Capítulos frente al mundo', e.hs], ['FIGARO en la base GEI', e.io], ['Cuentas nacionales por rama', e.vab], ['Estadísticas estructurales de empresas', e.sbs], ['Cuentas del grupo', e.esef], ['Encuestas y estadísticas del BCE', e.cred], ['INE: precios de vivienda y pernoctaciones', e.viv]].filter(([, v]) => v).map(([l, v]) => `${l}: ${v.edicion}, publicación ${v.publicacion}, carga ${v.carga}`); }
 
 // ---- Construcción de una figura a partir de la vista abierta ----
 function figFromBil() {
@@ -2411,6 +2515,9 @@ function rpParas(lang) {
   const otr = nt.filter((n) => !emp.includes(n) && !ind.includes(n));
   if (fi.length || ind.length) P.push({ t: lang === 'ca' ? 'Indústria: relacions entre branques i productivitat' : 'Industria: relaciones entre ramas y productividad', k: 'ind', cambio: tr.length ? 'ind' : null, frases: [...fi, ...ind.map(mk)] });
   if (fe.length || emp.length) P.push({ t: lang === 'ca' ? "Ingressos d'un grup" : 'Ingresos de un grupo', k: 'emp', cambio: 'emp', frases: [...fe, ...emp.map(mk)] });
+  const fc = fs('cred'), fv = fs('viv');
+  if (fc.length) P.push({ t: lang === 'ca' ? 'Crèdit a empreses' : 'Crédito a empresas', k: 'cred', cambioTxt: 'Bancos, contratos y empresas: la encuesta a los bancos (BLS) recoge la opinión de una muestra de bancos sobre los tres meses anteriores; los tipos e importes (MIR) son contratos firmados cada mes; la SAFE pregunta a las pymes. Cubren poblaciones y calendarios distintos y sus cifras no se suman entre sí.', frases: fc });
+  if (fv.length) P.push({ t: lang === 'ca' ? 'Habitatge i turisme per comunitats' : 'Vivienda y turismo por comunidades', k: 'viv', cambioTxt: 'Dos fuentes del INE con calendarios distintos: el índice de precios de vivienda es trimestral; las pernoctaciones hoteleras son mensuales y se suman por trimestre solo cuando están los tres meses.', frases: fv });
   if (otr.length) P.push({ t: lang === 'ca' ? 'Altres notes' : 'Otras notas', k: 'otr', frases: otr.map(mk) });
   return P;
 }
@@ -2435,13 +2542,13 @@ function renderInforme() {
   rpInit(); notesInit(); RP.pend = false;
   const lang = RP.lang, dr = RP.draft, fr = dr.frases || {};
   document.querySelectorAll('#rpLang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === lang)));
-  $('#rpIntro').textContent = 'GEI propone una primera redacción a partir de las figuras guardadas con «Añadir al informe» (en la radiografía: Comercio con un socio por producto y el detalle de un capítulo) y de las notas del monográfico. Cada frase abre la figura y la edición que la sostienen. Ajusta el texto y el titular, marca «La firmo» en las frases que firmas y guarda la edición.';
+  $('#rpIntro').textContent = 'GEI propone una primera redacción a partir de las figuras guardadas con «Añadir al informe» (en la radiografía: Comercio con un socio por producto y el detalle de un capítulo; en Industrias, Empresas, Crédito y Vivienda) y de las notas del monográfico. Cada frase abre la figura y la edición que la sostienen. Ajusta el texto y el titular, marca «La firmo» en las frases que firmas y guarda la edición.';
   const tp = rpTitProp(lang), tit = (dr.titular || {})[lang];
   $('#rpTit').value = tit != null ? tit : tp;
   $('#rpTitProp').innerHTML = tp ? `Propuesta de GEI: «${esc(tp)}»` : 'Sin propuesta: añade antes una figura de comercio.';
   $('#rpTitUse').hidden = !tp || $('#rpTit').value === tp;
   const P = rpParas(lang), figBy = Object.fromEntries(RP.figs.map((f) => [f.id, f]));
-  $('#rpBody').innerHTML = P.length ? P.map((p) => `<div class="rp-par"><h3>${esc(p.t)}</h3>${p.cambio === 'emp' ? `<p class="rp-chg">Cambio de fuente: del comercio declarado en aduanas entre países (UN Comtrade) y de las ramas estimadas por la estadística a los ingresos de un grupo según sus cuentas consolidadas (informe ESEF, nota de ingresos por área geográfica). Son poblaciones y criterios distintos: un país de la nota no es necesariamente el del cliente ni el de la planta.</p>` : p.cambio === 'ind' ? `<p class="rp-chg">Cambio de clasificación: de productos (Sistema Armonizado, aduanas) a ramas de actividad (CPA 2.1 en FIGARO; NACE en las cuentas nacionales y en las estadísticas de empresas), con la tabla oficial NC8 → CPA 2.1 de Eurostat. También cambia la unidad: de dólares a euros.</p>` : ''}${p.frases.map((s) => {
+  $('#rpBody').innerHTML = P.length ? P.map((p) => `<div class="rp-par"><h3>${esc(p.t)}</h3>${p.cambioTxt ? `<p class="rp-chg">${esc(p.cambioTxt)}</p>` : ''}${p.cambio === 'emp' ? `<p class="rp-chg">Cambio de fuente: del comercio declarado en aduanas entre países (UN Comtrade) y de las ramas estimadas por la estadística a los ingresos de un grupo según sus cuentas consolidadas (informe ESEF, nota de ingresos por área geográfica). Son poblaciones y criterios distintos: un país de la nota no es necesariamente el del cliente ni el de la planta.</p>` : p.cambio === 'ind' ? `<p class="rp-chg">Cambio de clasificación: de productos (Sistema Armonizado, aduanas) a ramas de actividad (CPA 2.1 en FIGARO; NACE en las cuentas nacionales y en las estadísticas de empresas), con la tabla oficial NC8 → CPA 2.1 de Eurostat. También cambia la unidad: de dólares a euros.</p>` : ''}${p.frases.map((s) => {
     const o = fr[lang + '|' + s.key] || {}, txt = o.txt != null ? o.txt : s.txt, edited = o.txt != null && o.txt !== s.txt, stale = edited && o.base != null && o.base !== s.txt;
     const figs = (s.figs || []).map((id) => figBy[id]).filter(Boolean);
     const refs = figs.map((f) => `<button type="button" class="linkbtn" data-fig="${esc(f.id)}">fig. ${figNum(f.id)}</button>`).join(' ');
@@ -2793,7 +2900,7 @@ const FK = {
 
 // Paso entre dos figuras de una investigación: cambio de clasificación o de fuente
 function pasoHTML(a, b) {
-  const kind = (f) => ({ bil: 'aduanas', bilcap: 'aduanas', io: 'figaro', prod: 'cuentas', shap: 'sbs', emp: 'empresa' })[f.fig];
+  const kind = (f) => ({ bil: 'aduanas', bilcap: 'aduanas', io: 'figaro', prod: 'cuentas', shap: 'sbs', emp: 'empresa', bls: 'bls', mir: 'mir', bono: 'bono', viv: 'viv' })[f.fig];
   const ka = kind(a), kb = kind(b);
   if (ka === kb) return '';
   if (ka === 'aduanas' && kb === 'figaro') {
@@ -2804,7 +2911,7 @@ function pasoHTML(a, b) {
     const A = b.extracto.act, F = b.extracto.F;
     return `<div class="paso"><b>Salto a una empresa.</b> De ${ka === 'figaro' ? 'una rama de actividad estimada por FIGARO' : ka === 'aduanas' ? 'el comercio declarado en aduanas' : 'agregados estadísticos'} a los ingresos de un grupo según sus cuentas consolidadas. ${A ? `GEI clasifica el grupo en <b>${esc(A.nace)}</b> (${esc(A.act)}) a partir de su informe ESEF: «${esc(A.just)}». ` : ''}La cifra sale de la nota 26 a) (${esc(F.doc.id)}); el país es el de la nota, no necesariamente el del cliente ni el de la planta.</div>`;
   }
-  const src = { aduanas: 'UN Comtrade (declaraciones de aduanas, USD)', figaro: 'FIGARO (estimación input-output, 64 ramas CPA, EUR)', cuentas: 'cuentas nacionales por rama (Eurostat, NACE)', sbs: 'estadísticas estructurales de empresas por tamaño (Eurostat, NACE)', empresa: 'cuentas de un grupo (ESEF)' };
+  const src = { aduanas: 'UN Comtrade (declaraciones de aduanas, USD)', figaro: 'FIGARO (estimación input-output, 64 ramas CPA, EUR)', cuentas: 'cuentas nacionales por rama (Eurostat, NACE)', sbs: 'estadísticas estructurales de empresas por tamaño (Eurostat, NACE)', empresa: 'cuentas de un grupo (ESEF)', bls: 'la encuesta a los bancos (BLS: opiniones de una muestra de bancos, saldo neto)', mir: 'los contratos de préstamo nuevos (MIR: tipos e importes firmados cada mes)', bono: 'el mercado de deuda pública (rendimiento a 10 años)', viv: 'el INE (precios de vivienda y pernoctaciones hoteleras por comunidad)' };
   return `<div class="paso"><b>Cambio de fuente.</b> De ${esc(src[ka])} a ${esc(src[kb])}: distinta población, clasificación y unidad; las cifras no se suman entre sí.</div>`;
 }
 function io87Table(C) {
@@ -2830,8 +2937,500 @@ function invHTML() {
   }).join('');
 }
 
+// ---------- Crédito: encuesta a los bancos (BLS), tipos y volúmenes (MIR), pymes (SAFE), BACH y bono a 10 años ----------
+const CR = { D: null, r: null, a: 'ESP', m0: null, m1: null, cesta: false, w: null, b0: null, b1: null, bound: false };
+const BLS_S = [['crit', 'MAC_BLS_CRIT_EMP', 'Criterios de aprobación (pregunta 1)'], ['cond', 'MAC_BLS_COND_EMP', 'Condiciones generales (pregunta 3)'], ['tipo', 'MAC_BLS_TIPO_EMP', 'Tipos aplicados (pregunta 3)'], ['margen', 'MAC_BLS_MARGEN_EMP', 'Margen medio (pregunta 3)'], ['rech', 'MAC_BLS_RECHAZO_EMP', 'Solicitudes rechazadas (pregunta 5)'], ['dem', 'MAC_BLS_DEMANDA_EMP', 'Demanda (pregunta 6)']];
+const MESES = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], ca: ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'] };
+const MES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const qLab = (q) => `${q[6]}T ${q.slice(0, 4)}`;
+const qAdd = (q, k) => { const i = +q.slice(0, 4) * 4 + (+q[6] - 1) + k; return `${Math.floor(i / 4)}-Q${(i % 4) + 1}`; };
+const mAdd = (m, k) => { const i = +m.slice(0, 4) * 12 + (+m.slice(5, 7) - 1) + k; return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`; };
+const mLab = (m, lang = 'es') => `${MESES[lang][+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}`;
+const ppc = (v, d = 2) => (v == null || !isFinite(v) ? 'n.d.' : sgn(v, d));
+// «21 September and 6 October 2026» → «del 21 de septiembre al 6 de octubre de 2026»
+function fechasEs(s) {
+  if (!s) return 'n.d.';
+  const m = String(s).match(/(\d+)\s+(\w+)(?:\s+(\d{4}))?\s+and\s+(\d+)\s+(\w+)\s+(\d{4})/);
+  if (!m) return s;
+  const M = (x) => MESES.es[MES_EN.indexOf(x)] || x;
+  return `del ${m[1]} de ${M(m[2])}${m[3] && m[3] !== m[6] ? ' de ' + m[3] : ''} al ${m[4]} de ${M(m[5])} de ${m[6]}`;
+}
+// Ronda del BLS: el BCE etiqueta cada ronda con el trimestre en que se hace; las preguntas se refieren a los tres meses anteriores
+function blsRonda(r, X = CR.D) {
+  const M = ((X.meta || {}).bls_rondas || {})[r] || {}, y = +r.slice(0, 4), q = +r[6];
+  return { r, ref: M.trimestre_referido || qAdd(r, -1), mes: ['01', '04', '07', '10'][q - 1], y, recogida: M.recogida || null, bancos: M.bancos || null, resp: M.respuesta_pct, url: M.url || null, meta: !!M.encuesta };
+}
+const blsV = (X, k, a, r) => { const s = BLS_S.find((z) => z[0] === k); const v = (((X.bls[s[1]] || {})[a]) || {})[r]; return v == null ? null : v; };
+const blsRounds = (X) => Object.keys(X.bls.MAC_BLS_CRIT_EMP.ESP).sort();
+const crEd = (X, ind) => { const e = (X.ed || {})[ind]; return e ? { edicion: e.edicion.join(', '), publicacion: e.pub.join(', '), carga: e.run.join(', ') } : null; };
+// ¿Doce bancos? Los saldos de España son múltiplos de 100/12: inferencia de GEI, no dato del BCE
+function blsDoce(X) {
+  const vs = BLS_S.flatMap(([, i]) => Object.values((X.bls[i] || {}).ESP || {}));
+  return vs.length > 0 && vs.every((v) => Math.abs(v * 12 / 100 - Math.round(v * 12 / 100)) < 1e-6);
+}
+
+// ---- Tipos y volúmenes (MIR): misma cesta de préstamos ----
+const MIR_T = [['T1', 'Hasta 0,25 M€'], ['T2', 'De 0,25 a 1 M€'], ['T3', 'Más de 1 M€']];
+function mirMes(X, p) { // datos de un mes para el extracto
+  const g = (i) => { const v = (X.mir[i] || {})[p]; return v == null ? null : v; };
+  return { R: g('MAC_MIR_TIPO_EMP'), C: g('MAC_MIR_COSTE_EMP'), H: g('MAC_MIR_VOL_EMP_HASTA1M'),
+    r: MIR_T.map(([t]) => g('MAC_MIR_TIPO_EMP_' + t)), v: MIR_T.map(([t]) => g('MAC_MIR_VOL_EMP_' + t)),
+    rv: MIR_T.map(([t]) => g(`MAC_MIR_TIPO_EMP_${t}_V`)), rf: MIR_T.map(([t]) => g(`MAC_MIR_TIPO_EMP_${t}_F`)) };
+}
+// Comprobación de un mes: tramos excluyentes (hasta 1 M€ = tramo 1 + tramo 2) y la media ponderada reproduce el tipo publicado
+function mirChk(m) {
+  const falta = [];
+  MIR_T.forEach(([t, l], i) => { if (m.r[i] == null) falta.push(`tipo ${l}`); if (m.v[i] == null) falta.push(`volumen ${l}`); });
+  if (m.R == null) falta.push('tipo publicado del total');
+  if (falta.length) return { ok: false, falta };
+  const V = m.v[0] + m.v[1] + m.v[2], w = (m.r[0] * m.v[0] + m.r[1] * m.v[1] + m.r[2] * m.v[2]) / V;
+  const exc = m.H == null ? null : Math.abs(m.H - m.v[0] - m.v[1]) <= Math.max(5, 0.001 * m.H);
+  return { ok: Math.abs(w - m.R) <= 0.01 && exc !== false, w, V, dif: w - m.R, exc, falta };
+}
+function mirRes(ex, st) {
+  const A = ex.m[st.m0], B = ex.m[st.m1]; if (!A || !B) return { err: 'faltan meses' };
+  const c0 = mirChk(A), c1 = mirChk(B), out = { R0: A.R, R1: B.R, d: A.R != null && B.R != null ? B.R - A.R : null, ok0: c0.ok, ok1: c1.ok, w0: c0.w ?? null, w1: c1.w ?? null, falta: [...c0.falta.map((x) => `${x} (${st.m0})`), ...c1.falta.map((x) => `${x} (${st.m1})`)] };
+  if (c0.ok && c1.ok) {
+    const s = A.v.map((v) => v / c0.V); out.pesos = s;
+    out.cesta = s[0] * B.r[0] + s[1] * B.r[1] + s[2] * B.r[2];
+    out.precio = out.cesta - c0.w; out.comp = c1.w - out.cesta; // suman exactamente w1 − w0
+  }
+  return out;
+}
+
+// ---- Bono a 10 años: parte alemana y diferencial ----
+function bonoRes(ex, st) {
+  const e0 = ex.es[st.b0], e1 = ex.es[st.b1], d0 = ex.de[st.b0], d1 = ex.de[st.b1];
+  if ([e0, e1, d0, d1].some((v) => v == null)) return { err: 'faltan datos' };
+  return { es0: e0, es1: e1, de0: d0, de1: d1, dES: e1 - e0, dDE: d1 - d0, dSp: (e1 - d1) - (e0 - d0), sp0: e0 - d0, sp1: e1 - d1 };
+}
+
+function renderCredito() {
+  const seg = location.hash.slice(1).split('/');
+  // #credito/2026-Q4 · #credito/mir/2025-09/2026-09[/cesta] · #credito/bono/2025-10/2026-10 · #credito/safe/2026-Q3
+  if (/^\d{4}-Q\d$/.test(seg[1] || '')) CR.r = seg[1];
+  if (seg[1] === 'mir' && /^\d{4}-\d{2}$/.test(seg[2] || '')) { CR.m0 = seg[2]; if (/^\d{4}-\d{2}$/.test(seg[3] || '')) CR.m1 = seg[3]; CR.cesta = seg.includes('cesta'); }
+  if (seg[1] === 'bono' && /^\d{4}-\d{2}$/.test(seg[2] || '')) { CR.b0 = seg[2]; if (/^\d{4}-\d{2}$/.test(seg[3] || '')) CR.b1 = seg[3]; }
+  if (seg[1] === 'safe' && /^\d{4}-Q\d$/.test(seg[2] || '')) CR.w = seg[2];
+  const go = { mir: 'crMir', bono: 'crBono', safe: 'crSafe', bach: 'crBach' }[seg[1]] || (/^\d{4}-Q\d$/.test(seg[1] || '') ? 'crBls' : null);
+  const later = () => { if (go) { const el = document.getElementById(go); if (el) el.scrollIntoView({ block: 'start' }); } };
+  if (!CR.D) { $('#crBlsIntro').innerHTML = loadingHTML('los datos de crédito'); lazy('gei_cred.json').then((d) => { CR.D = d; crAll(); later(); }).catch((er) => { $('#crBlsIntro').innerHTML = `<div class="empty">No se han podido cargar los datos de crédito (${esc(er.message)}).</div>`; }); } else { crAll(); later(); }
+}
+function crAll() {
+  const X = CR.D, rs = blsRounds(X), ms = Object.keys(X.mir.MAC_MIR_TIPO_EMP).sort();
+  if (!CR.r || !rs.includes(CR.r)) CR.r = rs[rs.length - 1];
+  if (!CR.m1 || !ms.includes(CR.m1)) CR.m1 = ms[ms.length - 1];
+  if (!CR.m0 || !ms.includes(CR.m0)) CR.m0 = ms.includes(mAdd(CR.m1, -12)) ? mAdd(CR.m1, -12) : ms[0];
+  const bs = Object.keys(X.bono.ESP).filter((m) => X.bono.DEU[m] != null).sort();
+  if (!CR.b1 || !bs.includes(CR.b1)) CR.b1 = bs[bs.length - 1];
+  if (!CR.b0 || !bs.includes(CR.b0)) CR.b0 = bs.includes(mAdd(CR.b1, -12)) ? mAdd(CR.b1, -12) : bs[0];
+  const ws = Object.keys(X.safe.SEC_SAFE_NEC_BANCO_NETO.ESP).sort();
+  if (!CR.w || !ws.includes(CR.w)) CR.w = ws[ws.length - 1];
+  if (!CR.bound) {
+    CR.bound = true;
+    $('#crNav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (b) document.getElementById(b.dataset.go).scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    $('#crR').onchange = (e) => { CR.r = e.target.value; history.replaceState(null, '', '#credito/' + CR.r); renderBLS(); };
+    $('#crBlsS').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { CR.a = b.dataset.k; renderBLS(); } };
+    $('#crBlsTab').onclick = (e) => { const tr = e.target.closest('[data-r]'); if (tr) { CR.r = tr.dataset.r; history.replaceState(null, '', '#credito/' + CR.r); renderBLS(); $('#crQ').scrollIntoView({ block: 'nearest' }); } };
+    $('#crBlsTab').onkeydown = (e) => { if (e.key === 'Enter') { const tr = e.target.closest('[data-r]'); if (tr) tr.click(); } };
+    const mirGo = () => { history.replaceState(null, '', `#credito/mir/${CR.m0}/${CR.m1}${CR.cesta ? '/cesta' : ''}`); renderMIR(); };
+    $('#crM0').onchange = (e) => { CR.m0 = e.target.value; mirGo(); };
+    $('#crM1').onchange = (e) => { CR.m1 = e.target.value; mirGo(); };
+    $('#crCesta').onclick = () => { CR.cesta = !CR.cesta; mirGo(); };
+    $('#crSafeW').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { CR.w = b.dataset.k; history.replaceState(null, '', '#credito/safe/' + CR.w); renderSAFE(); } };
+    const bGo = () => { history.replaceState(null, '', `#credito/bono/${CR.b0}/${CR.b1}`); renderBono(); };
+    $('#crB0').onchange = (e) => { CR.b0 = e.target.value; bGo(); };
+    $('#crB1').onchange = (e) => { CR.b1 = e.target.value; bGo(); };
+    $('#crBlsAdd').onclick = (e) => figAddFrom('bls', e.currentTarget);
+    $('#crMirAdd').onclick = (e) => figAddFrom('mir', e.currentTarget);
+    $('#crBonoAdd').onclick = (e) => figAddFrom('bono', e.currentTarget);
+  }
+  renderBLS(); renderMIR(); renderSAFE(); renderBach(); renderBono(); renderCob();
+}
+
+function renderBLS() {
+  const X = CR.D, rs = blsRounds(X), R = blsRonda(CR.r), M = X.meta, P = M.bls_preguntas || {}, S = M.bls_signo || {};
+  $('#crR').innerHTML = rs.slice().reverse().map((r) => { const b = blsRonda(r); return `<option value="${r}"${r === CR.r ? ' selected' : ''}>${esc(mLab(`${b.y}-${b.mes}`))} · cambios del ${esc(qLab(b.ref))}</option>`; }).join('');
+  const v = (k, a = 'ESP') => blsV(X, k, a, CR.r), r0 = (x) => (x == null ? 'n.d.' : sgn(x, 0));
+  $('#crBlsT').textContent = `Encuesta de ${mLab(`${R.y}-${R.mes}`)} (cambios del ${qLab(R.ref)}): criterios ${r0(v('crit'))} %, tipos aplicados ${r0(v('tipo'))} %, demanda ${r0(v('dem'))} % en España`;
+  $('#crBlsIntro').innerHTML = `Encuesta sobre préstamos bancarios del BCE (BLS) a los bancos de la zona del euro, préstamos y líneas de crédito a empresas. Cada pregunta pide el <b>cambio</b> en los tres meses anteriores, no el nivel. El dato es un <b>saldo neto</b>: % de bancos que endurecen menos % que relajan (en demanda, % que ven aumento menos % que ven caída). El BCE etiqueta cada ronda con el trimestre en que se hace: la ronda ${esc(CR.r)} es la encuesta de ${esc(mLab(`${R.y}-${R.mes}`))} y pregunta por el ${esc(qLab(R.ref))}. España: saldo sin ponderar de su muestra nacional; zona del euro: saldo ponderado por el crédito de cada país. Pulsa una ronda de la tabla para ver las preguntas.`;
+  $('#crBlsS').innerHTML = [['ESP', 'España'], ['EA21', 'Zona del euro']].map(([k, l]) => `<button type="button" class="btn" data-k="${k}" aria-pressed="${k === CR.a}">${l}</button>`).join('');
+  const cols = [cssv('--s0'), cssv('--s1'), cssv('--s2')], keys = [['crit', 'Criterios de aprobación'], ['tipo', 'Tipos aplicados'], ['dem', 'Demanda']];
+  const series = keys.map(([k, l], i) => { const s = BLS_S.find((z) => z[0] === k)[1], d = (X.bls[s] || {})[CR.a] || {}; return { name: `${l} (${CR.a === 'ESP' ? 'España' : 'zona del euro'})`, color: cols[i], pts: Object.keys(d).sort().filter((r) => r >= '2015-Q1').map((r) => [r, d[r], 'o', 'BCE, BLS']) }; });
+  lineChart($('#crBlsC'), series, 'BLS_NETO', { unit: 'Saldo neto, % de bancos', zero: true });
+  $('#crBlsL').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('') + '<span>Etiqueta del eje: ronda del BCE (pregunta por el trimestre anterior)</span>';
+  const last = rs.slice(-12).reverse();
+  $('#crBlsTab').innerHTML = `<thead><tr><th>Ronda (encuesta)</th><th>Se refiere a</th><th>Criterios ES</th><th>Tipos ES</th><th>Demanda ES</th><th>Criterios ZE</th><th>Tipos ZE</th><th>Demanda ZE</th></tr></thead><tbody>${last.map((r) => { const b = blsRonda(r), g = (k, a) => nd2(blsV(X, k, a, r), 2); return `<tr data-r="${r}" tabindex="0" aria-selected="${r === CR.r}"><td>${esc(r)} (${esc(MESES.es[+b.mes - 1])} ${b.y})</td><td>${esc(qLab(b.ref))}</td><td>${g('crit', 'ESP')}</td><td>${g('tipo', 'ESP')}</td><td>${g('dem', 'ESP')}</td><td>${g('crit', 'EA21')}</td><td>${g('tipo', 'EA21')}</td><td>${g('dem', 'EA21')}</td></tr>`; }).join('')}</tbody><caption>Saldo neto, % de bancos, con dos decimales. ES = España (sin ponderar, FNET); ZE = zona del euro (ponderado, WFNET). La serie de tipos aplicados empieza en la ronda 2024-Q2.</caption>`;
+  // Las tres preguntas de la ronda con el texto original, el signo y las fechas
+  const q = (n, tit, txt, esc2, vals, signo) => `<div class="ref"><h3>${esc(tit)}</h3><blockquote lang="en">${esc(txt || 'n.d.')}</blockquote>${esc2 ? `<p class="note">Escala de respuesta (original): ${esc(esc2)}</p>` : ''}<p class="note"><b>Signo:</b> ${esc(signo)}</p><table class="mini"><thead><tr><th>Serie</th><th>España (sin ponderar)</th><th>Zona del euro (ponderado)</th></tr></thead><tbody>${vals.map(([l, k]) => `<tr><td>${esc(l)}</td><td>${nd2(v(k), 2)}</td><td>${nd2(v(k, 'EA21'), 2)}</td></tr>`).join('')}</tbody></table></div>`;
+  const doce = blsDoce(X), tp = v('tipo');
+  $('#crQ').innerHTML = `<div class="ref"><h3>Ronda ${esc(CR.r)}: encuesta de ${esc(mLab(`${R.y}-${R.mes}`))}, cambios del ${esc(qLab(R.ref))}</h3>
+    <p class="note">Recogida: ${R.recogida ? esc(fechasEs(R.recogida)) : 'n.d. (la página del BCE de esta ronda no la indica o no se ha descargado)'} · Muestra de la zona del euro: ${R.bancos ? `${esc(fmt(R.bancos, 0))} bancos${R.resp != null ? `, tasa de respuesta ${esc(fmt(R.resp, 0))} %` : ''}` : 'n.d.'} · Muestra de España: n.d. (el BCE no la publica por país)${R.url ? ` · <a href="${esc(R.url)}" target="_blank" rel="noopener">informe de la ronda</a>` : ''}</p></div>`
+    + q(1, 'Pregunta 1 · Criterios de aprobación', P['1'], P.escala_oferta, [['Criterios de aprobación', 'crit']], 'positivo = más bancos endurecieron los criterios que los que los relajaron; 0 = los que endurecen y los que relajan se compensan (o nadie cambia).')
+    + q(3, 'Pregunta 3 · Condiciones de los préstamos nuevos (tipos aplicados y margen)', `${P['3'] || ''} — ${P['3_tipo'] || ''}`, P.escala_oferta, [['Condiciones generales', 'cond'], ['Tipos aplicados', 'tipo'], ['Margen medio', 'margen']], 'positivo = más bancos endurecieron (tipo más alto, margen más amplio) que los que relajaron.')
+    + q(6, 'Pregunta 6 · Demanda de préstamos de las empresas', P['6'], P.escala_demanda, [['Demanda', 'dem']], 'positivo = más bancos vieron aumentar la demanda que disminuir; negativo = caída neta.')
+    + `<details><summary>Pregunta 5 · Solicitudes rechazadas</summary><blockquote lang="en">${esc(P['5'] || 'n.d.')}</blockquote><p class="note">España ${nd2(v('rech'), 2)} · zona del euro ${nd2(v('rech', 'EA21'), 2)} (positivo = aumenta la proporción rechazada).</p></details>`
+    + `<div class="ref"><h3>Qué mide el ${esc(tp == null ? 'saldo' : fmt(Math.abs(tp), 0) + ' %')} de los tipos aplicados</h3><p>Es la diferencia entre el porcentaje de bancos españoles que indicaron que endurecieron (subieron) sus tipos y el porcentaje que indicó que los relajaron: ${esc(nd2(tp, 2))} = % que endurecen − % que relajan. No dice cuánto subieron los tipos ni cuántos bancos los cambiaron. El BCE no publica para España cada uno de los dos porcentajes (solo el saldo neto sin ponderar): <b>n.d.</b> Para la zona del euro sí los publica, pero no se han cargado.</p>
+      <blockquote lang="en">${esc(S.neto || '')} ${esc(S.positivo || '')}</blockquote><blockquote lang="en">${esc(S.paises || '')}</blockquote>
+      ${doce ? `<p class="note">Todos los saldos de España son múltiplos de 8,33 puntos (100/12): compatible con una muestra de 12 bancos, en la que cada banco mueve el saldo 8,33 puntos. Es una inferencia de GEI a partir de los datos; el BCE no publica el tamaño de la muestra por país.</p>` : ''}
+      <p class="note">Fuente de la definición: <a href="${esc(S.url || '#')}" target="_blank" rel="noopener">guía de usuario del BLS</a>; cuestionario: <a href="${esc(P.url || '#')}" target="_blank" rel="noopener">${esc(P.cuestionario || 'BCE')}</a>.</p></div>`;
+}
+
+function renderMIR() {
+  const X = CR.D, ms = Object.keys(X.mir.MAC_MIR_TIPO_EMP).sort();
+  if (CR.m0 > CR.m1) [CR.m0, CR.m1] = [CR.m1, CR.m0];
+  const opt = (sel) => ms.slice().reverse().map((m) => `<option value="${m}"${m === sel ? ' selected' : ''}>${esc(mLab(m))}</option>`).join('');
+  $('#crM0').innerHTML = opt(CR.m0); $('#crM1').innerHTML = opt(CR.m1);
+  $('#crCesta').setAttribute('aria-pressed', String(CR.cesta));
+  const ex = { m: { [CR.m0]: mirMes(X, CR.m0), [CR.m1]: mirMes(X, CR.m1) } }, st = { m0: CR.m0, m1: CR.m1, cesta: CR.cesta }, R = mirRes(ex, st);
+  const A = ex.m[CR.m0], B = ex.m[CR.m1];
+  $('#crMirT').textContent = R.d == null ? 'Préstamos nuevos a empresas en España: tipo e importe por tramo' : `Préstamos nuevos a empresas en España: el tipo ${R.d >= 0 ? 'sube' : 'baja'} del ${fmt(R.R0, 2)} % al ${fmt(R.R1, 2)} % entre ${mLab(CR.m0)} y ${mLab(CR.m1)}`;
+  $('#crMirIntro').innerHTML = 'Estadística de tipos de interés de las entidades de crédito (MIR, BCE y Banco de España): operaciones nuevas de préstamo a sociedades no financieras firmadas cada mes, tipo anual (TEDR) e importe en millones de euros. Es lo que paga un prestatario nuevo; no el tipo de los préstamos vivos. Los tramos por importe del préstamo son excluyentes y tienen importe publicado, lo que permite fijar la cesta.';
+  // Comprobación antes de activar la cesta
+  const chk = (m, c) => (c.falta.length ? `<span class="warn">⚠ ${esc(mLab(m))}: falta ${esc(c.falta.join(', '))}.</span>` : `<span class="${c.ok ? 'okc' : 'warn'}">${c.ok ? '✓' : '⚠'} ${esc(mLab(m))}: media ponderada por importe de los tres tramos ${esc(fmt(c.w, 3))} % frente a ${esc(fmt(ex.m[m].R, 2))} % publicado (diferencia ${esc(sgn(c.dif, 3))}; tolerancia ±0,01). ${c.exc == null ? 'Importe hasta 1 M€: n.d.' : c.exc ? `Tramos excluyentes: hasta 1 M€ (${esc(fmt(ex.m[m].H, 0))} M€) = tramo 1 + tramo 2 (${esc(fmt(ex.m[m].v[0] + ex.m[m].v[1], 0))} M€), diferencia de redondeo.` : 'Los importes hasta 1 M€ no cuadran con los tramos 1 y 2.'}</span>`);
+  const c0 = mirChk(A), c1 = mirChk(B), act = CR.cesta && R.cesta != null;
+  $('#crVal').innerHTML = `<div class="ref"><h3>Comprobación de los tramos</h3>${chk(CR.m0, c0)}${chk(CR.m1, c1)}
+    ${CR.cesta ? (act ? `<p><b>Misma cesta de préstamos (pesos por importe de ${esc(mLab(CR.m0))}):</b> el tipo de ${esc(mLab(CR.m1))} sería ${esc(fmt(R.cesta, 3))} % en lugar de ${esc(fmt(R.w1, 3))} % (media ponderada con los pesos de cada mes). Del cambio de ${esc(ppc(R.w1 - R.w0, 3))} puntos, ${esc(ppc(R.precio, 3))} se deben a los tipos dentro de cada tramo y ${esc(ppc(R.comp, 3))} al cambio en el reparto del importe entre tramos.</p>`
+      : `<p class="warn">No se activa la cesta: ${esc(R.falta.length ? 'falta ' + R.falta.join(', ') : 'la media ponderada no reproduce el tipo publicado')}. Se conserva el tipo publicado.</p>`) : '<p class="note">Pulsa «Misma cesta de préstamos» para fijar los pesos por importe del mes base y recalcular el tipo final.</p>'}
+    <p class="note">Contraste pendiente: el BCE publica para España tipos por periodo de fijación inicial (hasta 1 año y más de 1 año) dentro de cada tramo, pero <b>no los importes</b>; no se puede fijar la cesta por plazo y se conserva el tipo publicado de cada tramo.</p></div>`;
+  // Gráfico: total, tramos, coste compuesto y, con la cesta, el tipo a pesos fijos
+  const lo = ms.includes(mAdd(CR.m0, -12)) ? mAdd(CR.m0, -12) : ms[0], rng = ms.filter((m) => m >= lo && m <= CR.m1);
+  const col = [cssv('--s0'), cssv('--s1'), cssv('--s2'), cssv('--s3'), cssv('--s4')];
+  const ser = (i, n, c) => ({ name: n, color: c, pts: rng.map((m) => [m, (X.mir[i] || {})[m] ?? null, 'o', 'BCE, MIR']) });
+  const series = [ser('MAC_MIR_TIPO_EMP', 'Total publicado', col[0]), ...MIR_T.map(([t, l], i) => ser('MAC_MIR_TIPO_EMP_' + t, l, col[i + 1])), ser('MAC_MIR_COSTE_EMP', 'Coste compuesto de la financiación bancaria', cssv('--bench'))];
+  if (act) series.push({ name: `Misma cesta que ${mLab(CR.m0)}`, color: cssv('--s5'), pts: rng.filter((m) => m >= CR.m0).map((m) => { const b = mirMes(X, m); return [m, b.r.some((x) => x == null) ? null : R.pesos.reduce((s, w, i) => s + w * b.r[i], 0), 'o', 'Cálculo GEI']; }) });
+  lineChart($('#crMirC'), series, 'MIR_TIPO', { unit: '% anual' });
+  $('#crMirL').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('');
+  const V0 = c0.V || null, V1 = c1.V || null;
+  $('#crMirTab').innerHTML = `<thead><tr><th>Tramo por importe</th><th>Tipo ${esc(CR.m0)}</th><th>Tipo ${esc(CR.m1)}</th><th>Importe ${esc(CR.m0)} (M€)</th><th>Importe ${esc(CR.m1)} (M€)</th><th>Peso ${esc(CR.m0)}</th><th>Peso ${esc(CR.m1)}</th></tr></thead><tbody>${MIR_T.map(([t, l], i) => `<tr><td>${esc(l)}</td><td>${nd2(A.r[i], 2)}</td><td>${nd2(B.r[i], 2)}</td><td>${nd2(A.v[i], 0)}</td><td>${nd2(B.v[i], 0)}</td><td>${esc(V0 && A.v[i] != null ? pc2(100 * A.v[i] / V0) : 'n.d.')}</td><td>${esc(V1 && B.v[i] != null ? pc2(100 * B.v[i] / V1) : 'n.d.')}</td></tr>`).join('')}<tr><td><b>Total publicado</b></td><td>${nd2(A.R, 2)}</td><td>${nd2(B.R, 2)}</td><td>${nd2(V0, 0)}</td><td>${nd2(V1, 0)}</td><td>100 %</td><td>100 %</td></tr></tbody><caption>Tipo anual (TEDR), %; importe de las operaciones nuevas del mes, millones de euros.</caption>`;
+  $('#crFixTab').innerHTML = `<thead><tr><th>Tramo · fijación inicial del tipo</th><th>Tipo ${esc(CR.m0)}</th><th>Tipo ${esc(CR.m1)}</th><th>Importe</th></tr></thead><tbody>${MIR_T.map(([t, l], i) => `<tr><td>${esc(l)} · variable o fijación hasta 1 año</td><td>${nd2(A.rv[i], 2)}</td><td>${nd2(B.rv[i], 2)}</td><td>n.d.</td></tr><tr><td>${esc(l)} · más de 1 año</td><td>${nd2(A.rf[i], 2)}</td><td>${nd2(B.rf[i], 2)}</td><td>n.d.</td></tr>`).join('')}</tbody><caption>Importe por periodo de fijación: n.d. (el BCE no lo publica para España). Contraste pendiente.</caption>`;
+  $('#crMirNote').innerHTML = 'Para estimar cuándo lo notan los prestatarios que ya tienen un préstamo hacen falta los tipos de los saldos vivos y las fechas de revisión o vencimiento de cada préstamo: n.d. en GEI (no cargados). El tipo de las operaciones nuevas solo dice lo que paga quien firma ese mes.';
+}
+
+function renderSAFE() {
+  const X = CR.D, S = X.safe, ws = Object.keys(S.SEC_SAFE_NEC_BANCO_NETO.ESP).sort(), W = CR.w, M = (X.meta.safe_olas || {})[W] || {}, P = X.meta.safe_preguntas || {}, Me = X.meta.safe_metodo || {};
+  $('#crSafeIntro').innerHTML = 'Encuesta del BCE sobre el acceso a la financiación de las empresas (SAFE): pymes no financieras de la zona del euro. Pregunta si la necesidad de préstamos bancarios y su disponibilidad han aumentado, siguen igual o han disminuido en el trimestre. Porcentajes ponderados por empleo; la última fila es el número de respuestas sin ponderar.';
+  $('#crSafeW').innerHTML = ws.map((w) => `<button type="button" class="btn" data-k="${w}" aria-pressed="${w === W}">${esc(qLab(w))}</button>`).join('');
+  const g = (q, k, a) => { const v = ((S[`SEC_SAFE_${q}_BANCO_${k}`] || {})[a] || {})[W]; return v == null ? null : v; };
+  const rows = [['AUM', 'Aumentó / mejoró'], ['IGUAL', 'Sin cambios'], ['DISM', 'Disminuyó / empeoró'], ['NOAPL', 'No aplicable'], ['NSNC', 'No sabe'], ['NETO', 'Saldo neto']];
+  $('#crSafeTab').innerHTML = `<thead><tr><th>Respuesta (% de pymes)</th><th>Necesidad · España</th><th>Necesidad · zona del euro</th><th>Disponibilidad · España</th><th>Disponibilidad · zona del euro</th></tr></thead><tbody>${rows.map(([k, l]) => `<tr><td>${k === 'NETO' ? `<b>${esc(l)}</b>` : esc(l)}</td><td>${nd2(g('NEC', k, 'ESP'), 1)}</td><td>${nd2(g('NEC', k, 'EA21'), 1)}</td><td>${nd2(g('DISP', k, 'ESP'), 1)}</td><td>${nd2(g('DISP', k, 'EA21'), 1)}</td></tr>`).join('')}<tr><td>Respuestas (sin ponderar)</td><td>${nd2(g('NEC', 'MUESTRA', 'ESP'), 0)}</td><td>${nd2(g('NEC', 'MUESTRA', 'EA21'), 0)}</td><td>${nd2(g('DISP', 'MUESTRA', 'ESP'), 0)}</td><td>${nd2(g('DISP', 'MUESTRA', 'EA21'), 0)}</td></tr></tbody><caption>Saldo neto de la necesidad = aumentó − disminuyó; de la disponibilidad = mejoró − empeoró. Instrumento: ${esc(P.instrumento || 'préstamos bancarios')}.</caption>`;
+  $('#crSafeM').innerHTML = `<div class="ref"><h3>Onda ${esc(qLab(W))}${M.ronda ? ` (ronda ${esc(M.ronda)})` : ''}</h3>
+    <p class="note"><b>Fechas de recogida:</b> ${M.recogida ? esc(fechasEs(M.recogida)) : 'n.d.'} · <b>Muestra de la zona del euro:</b> ${M.muestra_ea ? `${esc(fmt(M.muestra_ea, 0))} empresas, de ellas ${esc(fmt(M.pymes_ea, 0))} pymes` : 'n.d.'}${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">informe de la onda</a>` : ''}</p>
+    <p class="note"><b>Periodo al que se refieren las respuestas</b> (original):</p><blockquote lang="en">${esc(M.referencia || 'n.d.')}</blockquote>
+    <p class="note"><b>Población:</b> empresas no financieras del registro Orbis (desde 2024), estratificadas por país, tamaño y actividad; excluidas las secciones A, K, O, P, Q, T y U, las sociedades holding y las instituciones sin fines de lucro. <b>Pesos:</b> empleo de la empresa como aproximación a su peso económico.</p>
+    <blockquote lang="en">${esc(Me.pesos || '')}</blockquote>
+    <details><summary>Preguntas originales</summary><blockquote lang="en">${esc(P.Q5_g1 || '')}<br>${esc(P.Q5_respuestas || '')}</blockquote><blockquote lang="en">${esc(P.Q9_g1 || '')}<br>${esc(P.Q9_respuestas || '')}</blockquote></details></div>`;
+}
+
+function renderBach() {
+  $('#crBachN').innerHTML = '<b>n.d.</b> La base BACH (Bank for the Accounts of Companies Harmonized, Comité Europeo de Centrales de Balances, alojada por el Banco de Francia) da ratios agregados de balance y cuenta de resultados de las sociedades no financieras por rama NACE y tamaño, con frecuencia anual. Solo se descarga con una cuenta personal: su servicio de datos responde 401 sin sesión y el alta automatizada 403. Se cargará cuando haya una cuenta (decisión pendiente). Mientras tanto, GEI no muestra cifras de BACH.';
+}
+
+function renderBono() {
+  const X = CR.D, bs = Object.keys(X.bono.ESP).filter((m) => X.bono.DEU[m] != null).sort();
+  if (CR.b0 > CR.b1) [CR.b0, CR.b1] = [CR.b1, CR.b0];
+  const opt = (sel) => bs.slice().reverse().map((m) => `<option value="${m}"${m === sel ? ' selected' : ''}>${esc(mLab(m))}</option>`).join('');
+  $('#crB0').innerHTML = opt(CR.b0); $('#crB1').innerHTML = opt(CR.b1);
+  const R = bonoRes({ es: X.bono.ESP, de: X.bono.DEU }, { b0: CR.b0, b1: CR.b1 });
+  $('#crBonoIntro').textContent = 'Rendimiento de la deuda pública a 10 años de España y de Alemania (tipo a largo plazo del criterio de convergencia, BCE; media mensual). El cambio del bono español se reparte exactamente en el cambio del bono alemán de referencia y el cambio del diferencial: Δ España = Δ Alemania + Δ diferencial.';
+  if (R.err) { $('#crBonoR').innerHTML = '<p class="warn">Faltan datos en alguno de los dos meses.</p>'; return; }
+  $('#crBonoT').textContent = `Bono español a 10 años: ${ppc(R.dES)} puntos entre ${mLab(CR.b0)} y ${mLab(CR.b1)}; ${ppc(R.dDE)} del bono alemán y ${ppc(R.dSp)} del diferencial`;
+  const mx = Math.max(Math.abs(R.dES), Math.abs(R.dDE), Math.abs(R.dSp), 0.01);
+  const bar = (l, v, c) => `<div class="sh-row"><span>${esc(l)}</span><div class="trk"><i style="left:${50 + Math.min(0, v) / mx * 50}%;width:${Math.max(0.3, Math.abs(v) / mx * 50)}%;background:${c}"></i></div><b class="mono">${esc(ppc(v))}</b></div>`;
+  $('#crBonoR').innerHTML = `<div class="sh-bars">${bar('Bono alemán (referencia)', R.dDE, 'var(--s1)')}${bar('Diferencial España − Alemania', R.dSp, R.dSp >= 0 ? 'var(--neg)' : 'var(--pos)')}${bar('Bono español', R.dES, 'var(--s0)')}</div>
+    <table class="mini"><thead><tr><th></th><th>${esc(CR.b0)}</th><th>${esc(CR.b1)}</th><th>Cambio (pp)</th></tr></thead><tbody><tr><td>España</td><td>${nd2(R.es0, 3)}</td><td>${nd2(R.es1, 3)}</td><td>${esc(ppc(R.dES, 3))}</td></tr><tr><td>Alemania</td><td>${nd2(R.de0, 3)}</td><td>${nd2(R.de1, 3)}</td><td>${esc(ppc(R.dDE, 3))}</td></tr><tr><td>Diferencial</td><td>${nd2(R.sp0, 3)}</td><td>${nd2(R.sp1, 3)}</td><td>${esc(ppc(R.dSp, 3))}</td></tr></tbody><caption>% anual y puntos porcentuales; la parte alemana más el diferencial suman exactamente el cambio español.</caption></table>`;
+  const lo = bs.includes(mAdd(CR.b0, -24)) ? mAdd(CR.b0, -24) : bs[0], rng = bs.filter((m) => m >= lo && m <= CR.b1);
+  const series = [{ name: 'España', color: cssv('--s0'), pts: rng.map((m) => [m, X.bono.ESP[m], 'o', 'BCE']) }, { name: 'Alemania', color: cssv('--s1'), pts: rng.map((m) => [m, X.bono.DEU[m], 'o', 'BCE']) }, { name: 'Diferencial (pp)', color: cssv('--s2'), pts: rng.map((m) => [m, X.bono.ESP[m] - X.bono.DEU[m], 'o', 'Cálculo GEI']) }];
+  lineChart($('#crBonoC'), series, 'BONO', { unit: '% anual', zero: true });
+  $('#crBonoL').innerHTML = series.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('');
+  $('#crBonoNote').textContent = 'Después conviene mirar lo que paga un prestatario nuevo (panel de tipos y volúmenes): el bono es el coste de financiación del Estado, no el de las empresas.';
+}
+
+function renderCob() {
+  const X = CR.D, rs = blsRounds(X), R = blsRonda(rs[rs.length - 1]), ms = Object.keys(X.mir.MAC_MIR_TIPO_EMP).sort(), ws = Object.keys(X.safe.SEC_SAFE_NEC_BANCO_NETO.ESP).sort(), W = (X.meta.safe_olas || {})[ws[ws.length - 1]] || {};
+  const bs = Object.keys(X.bono.ESP).sort();
+  const row = (a) => `<tr>${a.map((x) => `<td style="white-space:normal;text-align:left">${x}</td>`).join('')}</tr>`;
+  $('#crCobTab').innerHTML = `<thead><tr><th>Fuente</th><th>Quién responde o declara</th><th>Población</th><th>Medida</th><th>Calendario</th><th>Último dato</th></tr></thead><tbody>
+    ${row(['BLS (BCE)', 'Bancos: opinión del responsable de crédito', `Préstamos a empresas de los bancos de la muestra (zona del euro: ${R.bancos ? fmt(R.bancos, 0) : 'n.d.'} bancos; España: n.d.)`, 'Saldo neto de bancos que endurecen/relajan', 'Trimestral; la encuesta se hace al inicio del trimestre y pregunta por los tres meses anteriores', `Ronda ${esc(rs[rs.length - 1])} (cambios del ${esc(qLab(R.ref))})`])}
+    ${row(['MIR (BCE y Banco de España)', 'Entidades de crédito: contratos firmados', 'Operaciones nuevas de préstamo a sociedades no financieras en España', 'Tipo anual (TEDR) e importe, por tramo de importe', 'Mensual, por mes de firma', esc(mLab(ms[ms.length - 1]))])}
+    ${row(['SAFE (BCE)', 'Empresas: respuesta de la propia pyme', 'Pymes no financieras (sin secciones A, K, O, P, Q, T, U), pesos por empleo', '% de pymes que aumenta/mantiene/reduce', `Trimestral; la última onda se recogió ${esc(fechasEs(W.recogida))} y algunas empresas responden por seis meses`, esc(qLab(ws[ws.length - 1]))])}
+    ${row(['BACH', 'Centrales de balances', 'Sociedades no financieras por rama y tamaño', 'Ratios de balance y resultados', 'Anual', 'n.d. (requiere cuenta personal)'])}
+    ${row(['Bono a 10 años (BCE)', 'Mercado de deuda pública', 'Deuda del Estado', 'Rendimiento, media mensual', 'Mensual', esc(mLab(bs[bs.length - 1]))])}
+    </tbody><caption>Los bancos, los contratos y las empresas cubren poblaciones y calendarios distintos: sus cifras no se suman ni se restan entre sí.</caption>`;
+}
+
+// ---------- Vivienda: precio (IPV) y pernoctaciones hoteleras (EOH) por comunidad ----------
+const VI = { D: null, q: null, n: 4, ref: '0', sel: null, bound: false };
+const CCAA_C = { ES11: ['Galicia', 'Galícia'], ES12: ['Asturias', 'Astúries'], ES13: ['Cantabria', 'Cantàbria'], ES21: ['País Vasco', 'el País Basc'], ES22: ['Navarra', 'Navarra'], ES23: ['La Rioja', 'la Rioja'], ES24: ['Aragón', 'Aragó'], ES30: ['Madrid', 'la Comunitat de Madrid'], ES41: ['Castilla y León', 'Castella i Lleó'], ES42: ['Castilla-La Mancha', 'Castella-la Manxa'], ES43: ['Extremadura', 'Extremadura'], ES51: ['Cataluña', 'Catalunya'], ES52: ['C. Valenciana', 'el País Valencià'], ES53: ['Illes Balears', 'les Illes Balears'], ES61: ['Andalucía', 'Andalusia'], ES62: ['Murcia', 'la Regió de Múrcia'], ES70: ['Canarias', 'les Canàries'], ESP: ['España', 'Espanya'] };
+const VI_TILE = { ES11: [0, 0], ES12: [1, 0], ES13: [2, 0], ES21: [3, 0], ES22: [4, 0], ES41: [1, 1], ES23: [3, 1], ES24: [4, 1], ES51: [5, 1], ES43: [1, 2], ES30: [2, 2], ES42: [3, 2], ES52: [4, 2], ES53: [5, 2], ES61: [2, 3], ES62: [3, 3], ES70: [0, 4] };
+const NUM_W = { ca: ['cap', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu', 'onze', 'dotze', 'tretze', 'catorze', 'quinze', 'setze', 'disset'], es: ['ninguna', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete'] };
+const qMeses = (q) => { const y = q.slice(0, 4), m = (+q[6] - 1) * 3; return [1, 2, 3].map((k) => `${y}-${String(m + k).padStart(2, '0')}`); };
+// Pernoctaciones de un trimestre: suma de los tres meses frente a los mismos tres meses del año anterior; exige los seis meses
+function viPern(X, e, q) {
+  const P = X.pern[e] || {}, a = qMeses(q), b = qMeses(qAdd(q, -4));
+  const falta = [...a, ...b].filter((m) => P[m] == null);
+  if (falta.length) return { v: null, falta };
+  const s1 = a.reduce((s, m) => s + P[m], 0), s0 = b.reduce((s, m) => s + P[m], 0);
+  return { v: 100 * (s1 / s0 - 1), s1, s0, falta: [] };
+}
+const viIpv = (X, e, q) => { const v = (X.ipv[e] || {})[q]; return v == null ? null : v; };
+// Regla: precio interanual por encima de la referencia y pernoctaciones interanuales por debajo (referencia 0 o la de España)
+function viCond(X, e, q, ref) {
+  const p = viIpv(X, e, q), s = viPern(X, e, q);
+  const rp = ref === 'esp' ? viIpv(X, 'ESP', q) : 0, rs = ref === 'esp' ? viPern(X, 'ESP', q).v : 0;
+  const hueco = [];
+  if (p == null) hueco.push('precio n.d.'); if (s.v == null) hueco.push(`faltan meses de pernoctaciones (${s.falta.join(', ')})`);
+  if (rp == null || rs == null) hueco.push('referencia de España n.d.');
+  if (hueco.length) return { ok: null, p, s: s.v, hueco };
+  return { ok: p > rp && s.v < rs, p, s: s.v, rp, rs, hueco };
+}
+// Cumple en los n trimestres que acaban en q: false si alguno no cumple; null (hueco) si falta alguno y el resto cumple
+function viChain(X, e, q, n, ref) {
+  let gap = false;
+  for (let k = 0; k < n; k++) { const c = viCond(X, e, qAdd(q, -k), ref); if (c.ok === false) return false; if (c.ok == null) gap = true; }
+  return gap ? null : true;
+}
+function viRes(X, st) {
+  const cc = X.ccaa, ult = cc.filter((e) => viCond(X, e, st.q, st.ref).ok === true), cons = cc.filter((e) => viChain(X, e, st.q, st.n, st.ref) === true);
+  const huecos = cc.filter((e) => viChain(X, e, st.q, st.n, st.ref) == null);
+  const esp = viCond(X, 'ESP', st.q, '0');
+  return { ult, cons, huecos, q0: qAdd(st.q, -(st.n - 1)), esp: { p: esp.p, s: esp.s } };
+}
+function viExtract(X, st) { // lo justo para rehacer el recuento: precios de los n trimestres y los meses de pernoctaciones con su año anterior
+  const qs = Array.from({ length: st.n }, (_, k) => qAdd(st.q, -k)), ms = qs.flatMap((q) => [...qMeses(q), ...qMeses(qAdd(q, -4))]);
+  const ents = [...X.ccaa, 'ESP'];
+  return { ccaa: X.ccaa, nombres: Object.fromEntries(ents.map((e) => [e, X.nombres[e]])),
+    ipv: Object.fromEntries(ents.map((e) => [e, Object.fromEntries(qs.map((q) => [q, viIpv(X, e, q)]))])),
+    pern: Object.fromEntries(ents.map((e) => [e, Object.fromEntries(ms.map((m) => [m, ((X.pern[e] || {})[m]) ?? null]))])) };
+}
+
+function renderVivienda() {
+  const seg = location.hash.slice(1).split('/');
+  // #vivienda/2026-Q2/4[/esp][/ES12]
+  if (/^\d{4}-Q\d$/.test(seg[1] || '')) VI.q = seg[1];
+  if (/^[1-4]$/.test(seg[2] || '')) VI.n = +seg[2];
+  VI.ref = seg.includes('esp') ? 'esp' : (seg[1] ? '0' : VI.ref);
+  const s = seg.find((x) => /^ES\d\d$/.test(x)); if (s) VI.sel = s;
+  if (!VI.D) { $('#viIntro').innerHTML = loadingHTML('los precios de la vivienda y las pernoctaciones'); lazy('gei_viv.json').then((d) => { VI.D = d; viAll(); }).catch((er) => { $('#viIntro').innerHTML = `<div class="empty">No se han podido cargar los datos (${esc(er.message)}).</div>`; }); } else viAll();
+}
+const viGo = () => { history.replaceState(null, '', `#vivienda/${VI.q}/${VI.n}${VI.ref === 'esp' ? '/esp' : ''}${VI.sel ? '/' + VI.sel : ''}`); viAll(); };
+function viAll() {
+  const X = VI.D, qs = Object.keys(X.ipv.ESP).filter((q) => q >= '2016-Q1').sort();
+  const okQ = qs.filter((q) => viPern(X, 'ESP', q).v != null);
+  if (!VI.q || !qs.includes(VI.q)) VI.q = okQ[okQ.length - 1];
+  if (!VI.bound) {
+    VI.bound = true;
+    $('#viQ').onchange = (e) => { VI.q = e.target.value; viGo(); };
+    $('#viN').onchange = (e) => { VI.n = +e.target.value; viGo(); };
+    $('#viRef').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { VI.ref = b.dataset.k; viGo(); } };
+    $('#viMap').onclick = (e) => { const b = e.target.closest('[data-e]'); if (b) { VI.sel = VI.sel === b.dataset.e ? null : b.dataset.e; viGo(); } };
+    $('#viMat').onclick = (e) => { const tr = e.target.closest('[data-e]'); if (tr) { VI.sel = VI.sel === tr.dataset.e ? null : tr.dataset.e; viGo(); } };
+    $('#viAdd').onclick = (e) => figAddFrom('viv', e.currentTarget);
+  }
+  $('#viQ').innerHTML = qs.slice().reverse().map((q) => `<option value="${q}"${q === VI.q ? ' selected' : ''}>${esc(qLab(q))}</option>`).join('');
+  $('#viN').value = String(VI.n);
+  document.querySelectorAll('#viRef button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === VI.ref)));
+  const st = { q: VI.q, n: VI.n, ref: VI.ref }, R = viRes(X, st), nm = (e) => CCAA_C[e][0], c1 = viRes(X, { ...st, n: 1 });
+  $('#viT').textContent = `${qLab(VI.q)}: ${c1.ult.length} de 17 comunidades con el precio de la vivienda al alza y las pernoctaciones hoteleras a la baja${VI.n > 1 ? `; ${R.cons.length} si se exige en ${VI.n} trimestres seguidos` : ''}`;
+  $('#viIntro').innerHTML = 'Variación interanual del índice de precios de vivienda (INE, IPV general, trimestral) y de las pernoctaciones en establecimientos hoteleros (INE, Encuesta de Ocupación Hotelera, mensual) en las 17 comunidades autónomas (sin Ceuta ni Melilla). España se muestra como referencia externa y no entra en el recuento.';
+  const ref = VI.ref === 'esp' ? `la variación de España en el mismo trimestre (${qLab(VI.q)}: precio ${ppc(R.esp.p, 1)} %, pernoctaciones ${ppc(R.esp.s, 2)} %)` : 'cero';
+  $('#viRule').innerHTML = `<div class="ref"><h3>Regla guardada con la figura</h3><p>Una comunidad cumple en un trimestre si la variación interanual del precio de la vivienda es <b>mayor que ${esc(ref)}</b> y la de las pernoctaciones hoteleras es <b>menor que ${esc(VI.ref === 'esp' ? 'la de España' : 'cero')}</b>. Pernoctaciones del trimestre = suma de sus tres meses frente a los mismos tres meses del año anterior; solo se calcula con los seis meses publicados (si falta alguno, la celda queda como hueco y no cuenta como cumplimiento). ${VI.n > 1 ? `Se exige en cada uno de los ${VI.n} trimestres de ${esc(qLab(R.q0))} a ${esc(qLab(VI.q))}.` : 'Solo se mira el último trimestre.'}</p>
+    <p><b>${esc(qLab(VI.q))}:</b> ${c1.ult.length} de 17 (${esc(c1.ult.map(nm).join(', ') || 'ninguna')}).${VI.n > 1 ? ` <b>${VI.n} trimestres seguidos:</b> ${R.cons.length} de 17 (${esc(R.cons.map(nm).join(', ') || 'ninguna')}).` : ''}${R.huecos.length ? ` Con huecos (n.d.): ${esc(R.huecos.map(nm).join(', '))}.` : ''}</p></div>`;
+  viScatter(X, st, R);
+  viMap(X, st);
+  viMatrix(X, st);
+  viSel(X, st);
+  const pv = ((X.prov || {}).pern || {}).ESP || [], pi = ((X.prov || {}).ipv || {}).ESP || [];
+  $('#viNote').textContent = `Fuente: INE (IPV y EOH) en la capa de consulta GEI, edición ${((X.ed.MAC_PRECIO_VIVIENDA_VAR || {}).edicion || []).join(', ')}. Provisionales según el INE: pernoctaciones ${pv.length ? pv[0] + ' a ' + pv[pv.length - 1] : 'ninguna'}; precios ${pi.length ? pi.join(', ') : 'ninguno'}.`;
+}
+function viState(X, e, st) { // 2 = cumple la cadena, 1 = cumple solo el último trimestre, 0 = no, -1 = hueco
+  const c = viChain(X, e, st.q, st.n, st.ref); if (c === true) return 2;
+  const u = viCond(X, e, st.q, st.ref); if (u.ok === true) return 1; if (u.ok == null || c == null) return -1; return 0;
+}
+function viScatter(X, st, R) {
+  const host = $('#viSc'); host.innerHTML = '<svg role="img"></svg>'; const sv = host.firstChild;
+  const pts = [...X.ccaa, 'ESP'].map((e) => ({ e, c: viCond(X, e, st.q, st.ref), k: e === 'ESP' ? 9 : viState(X, e, st) })).filter((p) => p.c.p != null && p.c.s != null);
+  const rx = st.ref === 'esp' ? R.esp.s : 0, ry = st.ref === 'esp' ? R.esp.p : 0;
+  $('#viSU').textContent = `Eje horizontal: pernoctaciones hoteleras, % interanual del trimestre · eje vertical: precio de la vivienda, % interanual · líneas de referencia en ${st.ref === 'esp' ? 'España' : 'cero'}`;
+  const draw = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+    const mL = 46, mB = 36, mT = 10, mR = 12, xs = pts.map((p) => p.c.s).concat([rx]), ys = pts.map((p) => p.c.p).concat([ry]);
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const px2 = (x1 - x0) * 0.1 || 1, py2 = (y1 - y0) * 0.1 || 1; x0 -= px2; x1 += px2; y0 -= py2; y1 += py2;
+    const X1 = (v) => mL + (v - x0) / (x1 - x0) * (W - mL - mR), Y1 = (v) => mT + (1 - (v - y0) / (y1 - y0)) * (H - mT - mB);
+    let g = `<rect x="${mL}" y="${mT}" width="${Math.max(0, X1(rx) - mL)}" height="${Math.max(0, Y1(ry) - mT)}" fill="var(--s1)" opacity=".08"/>`;
+    const sx = niceStep((x1 - x0) / 6), sy = niceStep((y1 - y0) / 6);
+    for (let v = Math.ceil(x0 / sx) * sx; v <= x1; v += sx) g += `<line x1="${X1(v)}" x2="${X1(v)}" y1="${mT}" y2="${H - mB}" stroke="var(--line)"/><text x="${X1(v)}" y="${H - mB + 15}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmt(v, sx < 1 ? 1 : 0)}</text>`;
+    for (let v = Math.ceil(y0 / sy) * sy; v <= y1; v += sy) g += `<line x1="${mL}" x2="${W - mR}" y1="${Y1(v)}" y2="${Y1(v)}" stroke="var(--line)"/><text x="${mL - 6}" y="${Y1(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${fmt(v, sy < 1 ? 1 : 0)}</text>`;
+    g += `<line x1="${X1(rx)}" x2="${X1(rx)}" y1="${mT}" y2="${H - mB}" stroke="var(--muted)" stroke-dasharray="5 4"/><line x1="${mL}" x2="${W - mR}" y1="${Y1(ry)}" y2="${Y1(ry)}" stroke="var(--muted)" stroke-dasharray="5 4"/>`;
+    g += `<text x="${mL + 6}" y="${mT + 14}" font-size="12" fill="var(--s1)">precio ↑ · pernoctaciones ↓</text><text x="${mL + (W - mL - mR) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--muted)">Pernoctaciones hoteleras (% interanual)</text><text transform="translate(12,${mT + (H - mT - mB) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--muted)">Precio de la vivienda (% interanual)</text>`;
+    const col = { 2: 'var(--s1)', 1: 'var(--s0)', 0: 'var(--bench)', '-1': 'var(--muted)' };
+    pts.forEach((p) => {
+      const x = X1(p.c.s), y = Y1(p.c.p), sel = VI.sel === p.e, lab = `${CCAA_C[p.e][0]}: pernoctaciones ${ppc(p.c.s, 2)} %, precio ${ppc(p.c.p, 1)} %`;
+      if (p.e === 'ESP') g += `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="none" stroke="var(--ink)" stroke-width="2"><title>${esc(lab)} (referencia, fuera del recuento)</title></rect><text x="${x + 10}" y="${y + 4}" font-size="12" fill="var(--ink)">España (ref.)</text>`;
+      else g += `<circle cx="${x}" cy="${y}" r="${p.k === 2 ? 7 : 5}" fill="${col[p.k]}" stroke="${sel ? 'var(--ink)' : 'var(--surface)'}" stroke-width="${sel ? 2.5 : 1.5}" data-e="${p.e}" role="button" tabindex="0" aria-label="${esc(lab)}" style="cursor:pointer"><title>${esc(lab)}</title></circle>${p.k === 2 || sel ? `<text x="${x + 9}" y="${y - 7}" font-size="12" fill="var(--ink)">${esc(CCAA_C[p.e][0])}</text>` : ''}`;
+    });
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('aria-label', `Dispersión de pernoctaciones y precio de la vivienda por comunidad, ${qLab(st.q)}`); sv.innerHTML = g;
+  };
+  sv.onclick = (e) => { const c = e.target.closest('[data-e]'); if (c) { VI.sel = VI.sel === c.dataset.e ? null : c.dataset.e; viGo(); } };
+  sv.onkeydown = (e) => { if (e.key === 'Enter') { const c = e.target.closest('[data-e]'); if (c) c.dispatchEvent(new MouseEvent('click', { bubbles: true })); } };
+  if (host._ro) host._ro.disconnect(); host._ro = new ResizeObserver(draw); host._ro.observe(host); draw();
+}
+function viMap(X, st) {
+  const lab = { 2: `cumple ${st.n > 1 ? `los ${st.n} trimestres` : 'la regla'}`, 1: 'cumple solo el último trimestre', 0: 'no cumple', '-1': 'hueco (n.d.)' };
+  $('#viMap').innerHTML = `<div class="vi-map">${X.ccaa.map((e) => { const [c, r] = VI_TILE[e], k = viState(X, e, st); return `<button type="button" data-e="${e}" class="k${k < 0 ? 'g' : k}" style="grid-column:${c + 1};grid-row:${r + 1}" aria-pressed="${VI.sel === e}" title="${esc(CCAA_C[e][0])}: ${esc(lab[k])}">${esc(CCAA_C[e][0])}</button>`; }).join('')}</div>
+    <div class="legend"><span><i class="sw k2"></i>${esc(lab[2])}</span>${st.n > 1 ? `<span><i class="sw k1"></i>${esc(lab[1])}</span>` : ''}<span><i class="sw k0"></i>no cumple</span><span><i class="sw kg"></i>hueco (n.d.)</span></div>`;
+}
+function viMatrix(X, st) {
+  const qs = Array.from({ length: 8 }, (_, k) => qAdd(st.q, k - 7)), win = (q) => q >= qAdd(st.q, -(st.n - 1)) && q <= st.q;
+  const cell = (e, q) => { const c = viCond(X, e, q, e === 'ESP' ? '0' : st.ref), t = `precio ${ppc(c.p, 1)} %, pernoctaciones ${ppc(c.s, 2)} %${c.hueco.length ? ' · ' + c.hueco.join('; ') : ''}`; return `<td class="c${win(q) ? ' win' : ''}" title="${esc(t)}">${c.ok == null ? '<span class="warn">·</span>' : c.ok ? '<b class="okc">✓</b>' : '–'}</td>`; };
+  const fin = (e) => { const c = viChain(X, e, st.q, st.n, st.ref); return c == null ? '<span class="warn">hueco</span>' : c ? '<b class="okc">sí</b>' : 'no'; };
+  $('#viMat').innerHTML = `<thead><tr><th>Comunidad</th>${qs.map((q) => `<th class="${win(q) ? 'win' : ''}">${esc(qLab(q))}</th>`).join('')}<th>Cumple ${st.n > 1 ? `${st.n} seguidos` : 'el último'}</th></tr></thead><tbody>${X.ccaa.map((e) => `<tr data-e="${e}" tabindex="0" aria-selected="${VI.sel === e}"><td>${esc(CCAA_C[e][0])}</td>${qs.map((q) => cell(e, q)).join('')}<td>${fin(e)}</td></tr>`).join('')}<tr class="ref-row"><td><i>España (referencia, fuera del recuento; regla con cero)</i></td>${qs.map((q) => cell('ESP', q)).join('')}<td>—</td></tr></tbody><caption>✓ = precio al alza y pernoctaciones a la baja frente a ${st.ref === 'esp' ? 'España' : 'cero'}; – = no; · = hueco (falta algún mes de pernoctaciones o el precio). Columnas resaltadas: trimestres exigidos. Pasa el puntero por una celda para ver las variaciones.</caption>`;
+}
+function viSel(X, st) {
+  const e = VI.sel; if (!e) { $('#viSel').innerHTML = ''; return; }
+  const qs = Array.from({ length: Math.max(4, st.n) }, (_, k) => qAdd(st.q, k - Math.max(4, st.n) + 1));
+  $('#viSel').innerHTML = `<div class="ref"><h3>${esc(X.nombres[e] || e)}</h3><table class="mini"><thead><tr><th>Trimestre</th><th>Precio, % interanual</th><th>Pernoctaciones del trimestre</th><th>Mismo trimestre del año anterior</th><th>Pernoctaciones, % interanual</th><th>Cumple</th></tr></thead><tbody>${qs.map((q) => { const s = viPern(X, e, q), c = viCond(X, e, q, st.ref); return `<tr><td>${esc(qLab(q))}</td><td>${nd2(c.p, 1)}</td><td>${nd2(s.s1, 0)}</td><td>${nd2(s.s0, 0)}</td><td>${s.v == null ? `<span class="warn">n.d. (faltan ${esc(s.falta.join(', '))})</span>` : esc(ppc(s.v, 2))}</td><td>${c.ok == null ? 'hueco' : c.ok ? 'sí' : 'no'}</td></tr>`; }).join('')}</tbody><caption>Pernoctaciones: suma de los tres meses del trimestre (INE, EOH).</caption></table></div>`;
+}
+
+// ---------- Figuras de crédito y vivienda para el informe ----------
+const crLoad = () => (CR.D ? Promise.resolve(CR.D) : lazy('gei_cred.json').then((d) => (CR.D = d)));
+const viLoad = () => (VI.D ? Promise.resolve(VI.D) : lazy('gei_viv.json').then((d) => (VI.D = d)));
+const blsExtract = (X, r) => ({ r, ronda: blsRonda(r, X), v: Object.fromEntries(BLS_S.map(([k]) => [k, { ESP: blsV(X, k, 'ESP', r), EA21: blsV(X, k, 'EA21', r) }])) });
+const blsRes = (ex) => Object.fromEntries(BLS_S.map(([k]) => [k, ex.v[k].ESP]));
+const crSign = (v, ca, pos, neg, zero) => (Math.round(v) === 0 ? zero : v > 0 ? pos : neg);
+Object.assign(FK, {
+  bls: {
+    par: 'cred', ed: () => (CR.D ? crEd(CR.D, 'MAC_BLS_CRIT_EMP') : null),
+    from() {
+      const X = CR.D; if (!X || !CR.r) return null;
+      const ex = blsExtract(X, CR.r), R = ex.ronda;
+      return { fig: 'bls', titulo: `Encuesta de préstamos bancarios: empresas en España, ronda ${CR.r} (cambios del ${qLab(R.ref)})`, estado: { r: CR.r }, nombres: {},
+        go: `#credito/${CR.r}`, declara: 'Los bancos de la muestra española de la encuesta del BCE (respuesta del responsable de crédito); el BCE publica el saldo neto sin ponderar',
+        calculo: { formula: 'Saldo neto = % de bancos que endurecen − % que relajan (en demanda: % que ven aumento − % que ven caída), sin ponderar para España y ponderado por el crédito de cada país para la zona del euro. GEI no recalcula: guarda los saldos publicados de la ronda.', res: blsRes(ex) },
+        fuente: `BCE, encuesta sobre préstamos bancarios (BLS), préstamos a empresas, España y zona del euro, ronda ${CR.r}`,
+        edicion: { visor: D.meta.corte, cred: crEd(X, 'MAC_BLS_CRIT_EMP') }, extracto: ex };
+    },
+    calc: (f, ex) => blsRes(ex),
+    now: (f) => crLoad().then((X) => (blsRounds(X).includes(f.estado.r) ? blsExtract(X, f.estado.r) : null)),
+    frases(f, lang) {
+      const R = f.calculo.res, ca = lang === 'ca', L = RPL(lang), ro = f.extracto.ronda, enc = MESES[ca ? 'ca' : 'es'][+ro.mes - 1], e0 = (v) => `${sgn(v, 0).replace(/^\+?0$/, '0')} %`;
+      if (R.crit == null || R.tipo == null || R.dem == null) return [];
+      const crit = ca ? crSign(R.crit, ca, `més estrictes en termes nets (${e0(R.crit)})`, `més laxos en termes nets (${e0(R.crit)})`, `sense canvis en termes nets (${e0(R.crit)})`) : crSign(R.crit, ca, `más estrictos en términos netos (${e0(R.crit)})`, `más laxos en términos netos (${e0(R.crit)})`, `sin cambios en términos netos (${e0(R.crit)})`);
+      const tipo = ca ? (R.tipo >= 0 ? `el percentatge net de bancs que van endurir els tipus aplicats va ser del ${fmt(R.tipo, 0)} %` : `el percentatge net de bancs que van relaxar els tipus aplicats va ser del ${fmt(-R.tipo, 0)} %`) : (R.tipo >= 0 ? `el porcentaje neto de bancos que endurecieron los tipos aplicados fue del ${fmt(R.tipo, 0)} %` : `el porcentaje neto de bancos que relajaron los tipos aplicados fue del ${fmt(-R.tipo, 0)} %`);
+      const dem = ca ? `la demanda de préstecs de les empreses va ${R.dem >= 0 ? 'augmentar' : 'disminuir'} en termes nets (${e0(R.dem)})` : `la demanda de préstamos de las empresas ${R.dem >= 0 ? 'aumentó' : 'disminuyó'} en términos netos (${e0(R.dem)})`;
+      return [{ k: 'ronda', decl: f.declara, txt: ca
+        ? `A l'enquesta de préstecs bancaris del BCE ${L.de(enc)} de ${ro.y}, sobre els canvis del ${qLab(ro.ref)}, els bancs espanyols van deixar els criteris d'aprovació dels préstecs a empreses ${crit}; en canvi, ${tipo} i ${dem}.`
+        : `En la encuesta de préstamos bancarios del BCE de ${enc} de ${ro.y}, sobre los cambios del ${qLab(ro.ref)}, los bancos españoles dejaron los criterios de aprobación de los préstamos a empresas ${crit}; en cambio, ${tipo} y ${dem}.` },
+      { k: 'neto', decl: 'Definición del BCE (guía de usuario del BLS)', txt: ca
+        ? `El ${fmt(Math.abs(R.tipo), 0)} % és la diferència entre el percentatge de bancs que van indicar enduriment dels tipus i el que va indicar relaxació; no mesura quant van pujar els tipus, i el BCE no publica per a Espanya cadascun dels dos percentatges.`
+        : `El ${fmt(Math.abs(R.tipo), 0)} % es la diferencia entre el porcentaje de bancos que indicaron endurecimiento de los tipos y el que indicó relajación; no mide cuánto subieron los tipos, y el BCE no publica para España cada uno de los dos porcentajes.` }];
+    },
+    open(f) {
+      const ex = f.extracto, R = ex.ronda;
+      return { filtros: [['Ronda', `${f.estado.r} (encuesta de ${mLab(`${R.y}-${R.mes}`)})`], ['Se refiere a', qLab(R.ref)], ['Recogida', R.recogida ? fechasEs(R.recogida) : 'n.d.'], ['Muestra de la zona del euro', R.bancos ? `${fmt(R.bancos, 0)} bancos` : 'n.d.']],
+        fig: `<p class="unit">Saldo neto, % de bancos</p><table class="mini"><thead><tr><th>Pregunta</th><th>España (sin ponderar)</th><th>Zona del euro (ponderado)</th></tr></thead><tbody>${BLS_S.map(([k, , l]) => `<tr><td>${esc(l)}</td><td>${nd2(ex.v[k].ESP, 2)}</td><td>${nd2(ex.v[k].EA21, 2)}</td></tr>`).join('')}</tbody></table>`,
+        expl: '<h3>Qué mide y qué no</h3><p>Cada saldo es el porcentaje de bancos que endurecen menos el que relaja en los tres meses anteriores. No mide el nivel ni la magnitud del cambio, y para España no se publica cuántos bancos endurecieron y cuántos relajaron.</p>',
+        res: `<table class="mini"><tbody>${BLS_S.map(([k, , l]) => `<tr><td>${esc(l)}</td><td>${nd2(f.calculo.res[k], 2)}</td></tr>`).join('')}</tbody></table>` };
+    },
+    csv: (f) => ['pregunta;espana_fnet;zona_euro_wfnet', ...BLS_S.map(([k, i]) => [i, f.extracto.v[k].ESP ?? '', f.extracto.v[k].EA21 ?? ''].join(';'))].join('\n'),
+  },
+  mir: {
+    par: 'cred', ed: () => (CR.D ? crEd(CR.D, 'MAC_MIR_TIPO_EMP') : null),
+    from() {
+      const X = CR.D; if (!X || !CR.m0) return null;
+      const st = { m0: CR.m0, m1: CR.m1, cesta: CR.cesta }, ex = { m: { [st.m0]: mirMes(X, st.m0), [st.m1]: mirMes(X, st.m1) } };
+      return { fig: 'mir', titulo: `Préstamos nuevos a empresas en España: tipo por tramo de importe, ${mLab(st.m0)} y ${mLab(st.m1)}${st.cesta ? ' (misma cesta)' : ''}`, estado: st, nombres: {},
+        go: `#credito/mir/${st.m0}/${st.m1}${st.cesta ? '/cesta' : ''}`, declara: 'Las entidades de crédito residentes en España declaran al Banco de España los tipos e importes de las operaciones nuevas (estadística MIR del BCE)',
+        calculo: { formula: 'Comprobación: media de los tipos de los tres tramos (hasta 0,25 M€, 0,25–1 M€, más de 1 M€) ponderada por su importe = tipo publicado (±0,01) e importe hasta 1 M€ = tramo 1 + tramo 2. Misma cesta: tipo final = Σ peso del tramo en el mes base × tipo del tramo en el mes final. Efecto tipos = cesta − media del mes base; efecto composición = media del mes final − cesta; suman el cambio de la media ponderada.', res: mirRes(ex, st) },
+        fuente: 'BCE, estadística de tipos de interés de las IFM (MIR), operaciones nuevas con sociedades no financieras, España', edicion: { visor: D.meta.corte, cred: crEd(X, 'MAC_MIR_TIPO_EMP') }, extracto: ex };
+    },
+    calc: (f, ex) => mirRes(ex, f.estado),
+    now: (f) => crLoad().then((X) => ({ m: { [f.estado.m0]: mirMes(X, f.estado.m0), [f.estado.m1]: mirMes(X, f.estado.m1) } })),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca', m0 = mLab(st.m0, ca ? 'ca' : 'es'), m1 = mLab(st.m1, ca ? 'ca' : 'es'), out = [];
+      if (R.d == null) return out;
+      out.push({ k: 'tipo', decl: f.declara, txt: ca
+        ? `Entre ${m0} i ${m1}, el tipus mitjà de les noves operacions de préstec a empreses a Espanya va passar del ${fmt(R.R0, 2)} % al ${fmt(R.R1, 2)} % (${sgn(R.d, 2)} punts).`
+        : `Entre ${m0} y ${m1}, el tipo medio de las nuevas operaciones de préstamo a empresas en España pasó del ${fmt(R.R0, 2)} % al ${fmt(R.R1, 2)} % (${sgn(R.d, 2)} puntos).` });
+      if (st.cesta && R.cesta != null) out.push({ k: 'cesta', decl: 'Cálculo GEI con los importes publicados (MIR)', txt: ca
+        ? `Amb la mateixa cistella de préstecs que el ${m0} (pesos per import dels trams fins a 0,25 M€, de 0,25 a 1 M€ i de més d'1 M€), el tipus del ${m1} seria del ${fmt(R.cesta, 2)} %: ${sgn(R.precio, 2)} punts s'expliquen pels tipus dins de cada tram i ${sgn(R.comp, 2)} pel canvi de composició de l'import.`
+        : `Con la misma cesta de préstamos que en ${m0} (pesos por importe de los tramos hasta 0,25 M€, de 0,25 a 1 M€ y de más de 1 M€), el tipo de ${m1} sería del ${fmt(R.cesta, 2)} %: ${sgn(R.precio, 2)} puntos se explican por los tipos dentro de cada tramo y ${sgn(R.comp, 2)} por el cambio de composición del importe.` });
+      return out;
+    },
+    open(f) {
+      const st = f.estado, R = f.calculo.res, ex = f.extracto, A = ex.m[st.m0], B = ex.m[st.m1];
+      return { filtros: [['Mes base', mLab(st.m0)], ['Mes final', mLab(st.m1)], ['Misma cesta', st.cesta ? (R.cesta != null ? 'activada' : 'pedida, no activada') : 'no']],
+        fig: `<p class="unit">Tipo anual (TEDR), % · importe, M€</p><table class="mini"><thead><tr><th>Tramo</th><th>Tipo ${esc(st.m0)}</th><th>Tipo ${esc(st.m1)}</th><th>Importe ${esc(st.m0)}</th><th>Importe ${esc(st.m1)}</th></tr></thead><tbody>${MIR_T.map(([, l], i) => `<tr><td>${esc(l)}</td><td>${nd2(A.r[i], 2)}</td><td>${nd2(B.r[i], 2)}</td><td>${nd2(A.v[i], 0)}</td><td>${nd2(B.v[i], 0)}</td></tr>`).join('')}<tr><td><b>Total publicado</b></td><td>${nd2(A.R, 2)}</td><td>${nd2(B.R, 2)}</td><td></td><td></td></tr></tbody></table>`,
+        expl: `<h3>Comprobación y cesta</h3><p>Media ponderada: ${esc(nd2(R.w0, 3))} (${esc(st.m0)}) y ${esc(nd2(R.w1, 3))} (${esc(st.m1)}) frente a ${esc(nd2(R.R0, 2))} y ${esc(nd2(R.R1, 2))} publicados.${R.cesta != null ? ` Misma cesta: ${esc(fmt(R.cesta, 3))} %; tipos ${esc(ppc(R.precio, 3))} + composición ${esc(ppc(R.comp, 3))} = ${esc(ppc(R.precio + R.comp, 3))}.` : R.falta.length ? ` No activable: falta ${esc(R.falta.join(', '))}.` : ''} Contraste pendiente: importes por periodo de fijación del tipo (el BCE no los publica para España).</p>`,
+        res: `<table class="mini"><tbody><tr><td>Tipo publicado ${esc(st.m0)}</td><td>${nd2(R.R0, 2)}</td></tr><tr><td>Tipo publicado ${esc(st.m1)}</td><td>${nd2(R.R1, 2)}</td></tr><tr><td>Misma cesta</td><td>${nd2(R.cesta, 3)}</td></tr></tbody></table>` };
+    },
+    csv: (f) => ['mes;tramo;tipo;importe_meur', ...Object.entries(f.extracto.m).flatMap(([m, x]) => [...MIR_T.map(([t], i) => [m, t, x.r[i] ?? '', x.v[i] ?? ''].join(';')), [m, 'total', x.R ?? '', ''].join(';')])].join('\n'),
+  },
+  bono: {
+    par: 'cred', ed: () => (CR.D ? crEd(CR.D, 'MAC_BONO10') : null),
+    from() {
+      const X = CR.D; if (!X || !CR.b0) return null;
+      const st = { b0: CR.b0, b1: CR.b1 }, ex = { es: { [st.b0]: X.bono.ESP[st.b0], [st.b1]: X.bono.ESP[st.b1] }, de: { [st.b0]: X.bono.DEU[st.b0], [st.b1]: X.bono.DEU[st.b1] } };
+      return { fig: 'bono', titulo: `Bono español a 10 años: parte alemana y diferencial, ${mLab(st.b0)}–${mLab(st.b1)}`, estado: st, nombres: {},
+        go: `#credito/bono/${st.b0}/${st.b1}`, declara: 'Los bancos centrales nacionales transmiten al BCE el rendimiento de referencia de la deuda pública a 10 años (criterio de convergencia)',
+        calculo: { formula: 'Δ España = Δ Alemania + Δ diferencial, con diferencial = rendimiento español − rendimiento alemán (medias mensuales). Identidad exacta.', res: bonoRes(ex, st) },
+        fuente: 'BCE, tipos a largo plazo a efectos de convergencia (IRS), España y Alemania', edicion: { visor: D.meta.corte, cred: crEd(X, 'MAC_BONO10') }, extracto: ex };
+    },
+    calc: (f, ex) => bonoRes(ex, f.estado),
+    now: (f) => crLoad().then((X) => { const st = f.estado; return { es: { [st.b0]: X.bono.ESP[st.b0] ?? null, [st.b1]: X.bono.ESP[st.b1] ?? null }, de: { [st.b0]: X.bono.DEU[st.b0] ?? null, [st.b1]: X.bono.DEU[st.b1] ?? null } }; }),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca'; if (R.err) return [];
+      const m0 = mLab(st.b0, ca ? 'ca' : 'es'), m1 = mLab(st.b1, ca ? 'ca' : 'es');
+      return [{ k: 'bono', decl: f.declara, txt: ca
+        ? `Entre ${m0} i ${m1}, el rendiment del bo espanyol a 10 anys va passar del ${fmt(R.es0, 2)} % al ${fmt(R.es1, 2)} % (${sgn(R.dES, 2)} punts): ${sgn(R.dDE, 2)} punts corresponen al bo alemany de referència i ${sgn(R.dSp, 2)} al diferencial.`
+        : `Entre ${m0} y ${m1}, el rendimiento del bono español a 10 años pasó del ${fmt(R.es0, 2)} % al ${fmt(R.es1, 2)} % (${sgn(R.dES, 2)} puntos): ${sgn(R.dDE, 2)} puntos corresponden al bono alemán de referencia y ${sgn(R.dSp, 2)} al diferencial.` }];
+    },
+    open(f) {
+      const st = f.estado, R = f.calculo.res;
+      return { filtros: [['Desde', mLab(st.b0)], ['Hasta', mLab(st.b1)]],
+        fig: `<p class="unit">% anual y puntos porcentuales</p><table class="mini"><thead><tr><th></th><th>${esc(st.b0)}</th><th>${esc(st.b1)}</th><th>Cambio</th></tr></thead><tbody><tr><td>España</td><td>${nd2(R.es0, 3)}</td><td>${nd2(R.es1, 3)}</td><td>${esc(ppc(R.dES, 3))}</td></tr><tr><td>Alemania</td><td>${nd2(R.de0, 3)}</td><td>${nd2(R.de1, 3)}</td><td>${esc(ppc(R.dDE, 3))}</td></tr><tr><td>Diferencial</td><td>${nd2(R.sp0, 3)}</td><td>${nd2(R.sp1, 3)}</td><td>${esc(ppc(R.dSp, 3))}</td></tr></tbody></table>`,
+        expl: '<h3>Qué mide</h3><p>El rendimiento del Estado, no el coste de financiación de las empresas ni de los hogares.</p>', res: '' };
+    },
+    csv: (f) => ['mes;espana;alemania', ...[f.estado.b0, f.estado.b1].map((m) => [m, f.extracto.es[m] ?? '', f.extracto.de[m] ?? ''].join(';'))].join('\n'),
+  },
+  viv: {
+    par: 'viv', ed: () => (VI.D ? crEd(VI.D, 'MAC_PRECIO_VIVIENDA_VAR') : null),
+    from() {
+      const X = VI.D; if (!X || !VI.q) return null;
+      const st = { q: VI.q, n: VI.n, ref: VI.ref }, ex = viExtract(X, st), R = viRes(ex, st);
+      return { fig: 'viv', titulo: `Comunidades con el precio de la vivienda al alza y las pernoctaciones hoteleras a la baja, ${qLab(st.q)}${st.n > 1 ? ` (${st.n} trimestres seguidos)` : ''}`, estado: st, nombres: {},
+        go: `#vivienda/${st.q}/${st.n}${st.ref === 'esp' ? '/esp' : ''}`, declara: 'INE: índice de precios de vivienda (notarios) y Encuesta de Ocupación Hotelera (establecimientos hoteleros)',
+        calculo: { formula: `Cumple en un trimestre: IPV % interanual > ${st.ref === 'esp' ? 'el de España' : '0'} y pernoctaciones hoteleras % interanual < ${st.ref === 'esp' ? 'el de España' : '0'}; pernoctaciones = suma de los 3 meses frente a los mismos 3 meses del año anterior (solo con los 6 meses publicados; si falta alguno, hueco). Se exige en los ${st.n} trimestres de ${qLab(R.q0)} a ${qLab(st.q)}. Recuento sobre las 17 comunidades; España es referencia externa.`, res: R },
+        fuente: `INE (IPV y EOH) en la capa de consulta GEI, edición ${((X.ed.MAC_PRECIO_VIVIENDA_VAR || {}).edicion || []).join(', ')}`, edicion: { visor: D.meta.corte, viv: crEd(X, 'MAC_PRECIO_VIVIENDA_VAR') }, extracto: ex };
+    },
+    calc: (f, ex) => viRes(ex, f.estado),
+    now: (f) => viLoad().then((X) => viExtract(X, f.estado)),
+    frases(f, lang) {
+      const st = f.estado, R = f.calculo.res, ca = lang === 'ca', k = ca ? 1 : 0, W = NUM_W[ca ? 'ca' : 'es'], L = RPL(lang);
+      const ult = R.ult.length, n = R.cons.length, noms = L.list(R.cons.map((e) => CCAA_C[e][k]));
+      const refT = st.ref === 'esp' ? (ca ? ' per sobre i per sota, respectivament, de la variació d\'Espanya' : ' por encima y por debajo, respectivamente, de la variación de España') : '';
+      const out = [{ k: 'ult', decl: f.declara, txt: ca
+        ? `El ${qLab(st.q)}, ${W[ult] || ult} de les 17 comunitats autònomes tenien el preu de venda de l'habitatge a l'alça i les pernoctacions hoteleres a la baixa respecte a un any abans${refT}.`
+        : `En el ${qLab(st.q)}, ${W[ult] || ult} de las 17 comunidades autónomas tenían el precio de venta de la vivienda al alza y las pernoctaciones hoteleras a la baja respecto a un año antes${refT}.` }];
+      if (st.n > 1) out.push({ k: 'cons', decl: f.declara, txt: ca
+        ? `Si s'exigeix en cadascun dels ${W[st.n]} trimestres des del ${qLab(R.q0)}, ${n ? `només ${n === 1 ? 'en queda' : 'en queden'} ${W[n] || n}: ${noms}` : "no en queda cap"}${R.huecos.length ? ` (${R.huecos.length} amb dades incompletes)` : ''}.`
+        : `Si se exige en cada uno de los ${W[st.n]} trimestres desde el ${qLab(R.q0)}, ${n ? `solo ${n === 1 ? 'queda' : 'quedan'} ${W[n] || n}: ${noms}` : 'no queda ninguna'}${R.huecos.length ? ` (${R.huecos.length} con datos incompletos)` : ''}.` });
+      return out;
+    },
+    open(f) {
+      const st = f.estado, R = f.calculo.res, ex = f.extracto, qs = Array.from({ length: st.n }, (_, i) => qAdd(st.q, i - st.n + 1));
+      const cell = (e, q) => { const c = viCond(ex, e, q, e === 'ESP' ? '0' : st.ref); return `<td title="precio ${esc(ppc(c.p, 1))} %, pernoctaciones ${esc(ppc(c.s, 2))} %">${c.ok == null ? '·' : c.ok ? '✓' : '–'}</td>`; };
+      return { filtros: [['Trimestre', qLab(st.q)], ['Exigencia', st.n > 1 ? `${st.n} trimestres seguidos` : 'solo el último'], ['Referencia', st.ref === 'esp' ? 'variación de España' : 'cero']],
+        fig: `<p class="unit">✓ = precio al alza y pernoctaciones a la baja; – = no; · = hueco</p><table class="mini"><thead><tr><th>Comunidad</th>${qs.map((q) => `<th>${esc(qLab(q))}</th>`).join('')}</tr></thead><tbody>${ex.ccaa.map((e) => `<tr><td>${esc(CCAA_C[e][0])}</td>${qs.map((q) => cell(e, q)).join('')}</tr>`).join('')}<tr><td><i>España (referencia)</i></td>${qs.map((q) => cell('ESP', q)).join('')}</tr></tbody></table>`,
+        expl: `<h3>Regla</h3><p>${esc(f.calculo.formula)}</p>`,
+        res: `<table class="mini"><tbody><tr><td>Último trimestre</td><td>${R.ult.length} de 17</td></tr><tr><td>${st.n} seguidos</td><td>${R.cons.length} de 17 (${esc(R.cons.map((e) => CCAA_C[e][0]).join(', ') || 'ninguna')})</td></tr></tbody></table>` };
+    },
+    csv: (f) => { const ex = f.extracto, L = ['territorio;periodo;indicador;valor']; Object.entries(ex.ipv).forEach(([e, o]) => Object.entries(o).forEach(([q, v]) => L.push([e, q, 'MAC_PRECIO_VIVIENDA_VAR', v ?? ''].join(';')))); Object.entries(ex.pern).forEach(([e, o]) => Object.entries(o).forEach(([m, v]) => L.push([e, m, 'SEC_PERNOCT_HOTEL', v ?? ''].join(';')))); return L.join('\n'); },
+  },
+});
+
 // ---------- Navegación ----------
-const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, informe: renderInforme, datos: renderDatos };
+const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, credito: renderCredito, vivienda: renderVivienda, informe: renderInforme, datos: renderDatos };
 let BIL_LINK = false, BIL_GO = false;
 function route() {
   const [h, ent, ...rest] = location.hash.slice(1).split('/');
