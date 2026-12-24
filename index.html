@@ -79,6 +79,8 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,[t
 .mini td:first-child{font-family:var(--f-body)}
 .mini caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:12.5px;padding-top:6px}
 .okc{color:var(--pos)}
+.mini td.tx{white-space:normal;text-align:left;font-family:var(--f-body);min-width:300px;line-height:1.4}
+.mini td.tl{white-space:normal;text-align:left;font-family:var(--f-body)}
 .vi-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:560px}
 .vi-map button{min-height:54px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:500 12.5px var(--f-body);cursor:pointer;padding:4px;overflow-wrap:anywhere}
 .vi-map button.k2,.sw.k2{background:color-mix(in srgb,var(--s1) 45%,var(--surface));border-color:var(--s1)}
@@ -302,6 +304,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
     <a href="#industrias">Industrias</a>
     <a href="#credito">Crédito</a>
     <a href="#vivienda">Vivienda</a>
+    <a href="#semanal">Semanal</a>
     <a href="#informe">Informe</a>
     <a href="#datos">Datos y fuentes</a>
   </nav>
@@ -546,6 +549,8 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
       <p class="note" id="moIntro"></p>
       <ol id="moFacts" class="mo-facts"></ol>
       <div id="moAsk" aria-live="polite"></div>
+      <h3 style="margin-top:14px">Recorrido completo: país, socio, sector, proveedores y empresas</h3>
+      <div id="moPath" aria-live="polite"></div>
       <h3 style="margin-top:10px">Informe</h3>
       <p class="note" id="moStore"></p>
       <div id="moRep" aria-live="polite"></div>
@@ -642,6 +647,44 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
       <div class="scroll"><table class="mini sel" id="viMat"></table></div>
       <div id="viSel" class="fisrc" aria-live="polite"></div>
       <p class="note" id="viNote"></p>
+    </div>
+  </section>
+
+  <section id="v-semanal" hidden>
+    <div class="panel">
+      <h2 id="seCalT">Próximas publicaciones</h2>
+      <p class="note" id="seCalIntro"></p>
+      <div class="ctrls"><div class="fld"><span class="lbl">Mostrar</span><div class="seg" id="seCalF"><button type="button" class="btn" data-k="gei">Solo las que cambian datos de GEI</button><button type="button" class="btn" data-k="all">Todas</button></div></div></div>
+      <div id="seCal"></div>
+      <p class="note" id="seCalNote"></p>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2 id="seNowT">Seguimiento del PIB del trimestre en curso</h2>
+      <p class="note" id="seNowIntro"></p>
+      <div id="seNow"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>Nota mensual: cada edición tal como la recibió el lector</h2>
+      <p class="note">Las ediciones se escriben una vez y no se modifican (data/informes/mensual/, con su prueba). Al comparar dos ediciones se clasifica cada cambio: ha llegado una observación nueva, la fuente ha corregido un dato ya publicado, ha cambiado la muestra con la que se estima o ha cambiado nuestro cálculo.</p>
+      <div class="ctrls"><div class="fld"><label for="seEdA">Edición anterior</label><select id="seEdA"></select></div><div class="fld"><label for="seEdB">Edición nueva</label><select id="seEdB"></select></div></div>
+      <div class="pair"><div id="seEdTxtA"></div><div id="seEdTxtB"></div></div>
+      <h3>Cambios identificados</h3>
+      <div class="scroll" id="seEdCh"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2 id="seGrT">Ediciones de los datos: periodos en las filas, fechas de publicación en las columnas</h2>
+      <p class="note" id="seGrIntro"></p>
+      <div class="ctrls"><div class="fld"><span class="lbl">Serie</span><div class="seg" id="seGrS"><button type="button" class="btn" data-k="pib">PIB de España (OCDE)</button><button type="button" class="btn" data-k="ipi">Producción industrial (Eurostat)</button></div></div>
+        <div class="fld"><label for="seGrN">Ediciones</label><select id="seGrN"><option value="6">6 últimas</option><option value="12">12 últimas</option><option value="24">24 últimas</option></select></div></div>
+      <div class="scroll"><table class="mini sel" id="seGr"></table></div>
+      <div id="seGrSel" class="fisrc" aria-live="polite"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2 id="sePrT">Prueba: predicción con los datos de cada día frente a repetir la última tasa</h2>
+      <p class="note" id="sePrIntro"></p>
+      <div class="scroll" id="sePrSum"></div>
+      <details><summary>Errores trimestre a trimestre</summary><div class="scroll" id="sePrTab"></div></details>
+      <div class="ctrls"><button type="button" class="btn" id="seRe">Rehacer en el navegador las predicciones archivadas</button><span class="note" id="seReMsg" aria-live="polite"></span></div>
     </div>
   </section>
 
@@ -2219,10 +2262,43 @@ function renderMono() {
   lazy('bil/DEU.json').then((B) => { const i0 = B.y.indexOf('2024'), i1 = B.y.indexOf('2025'), m = ((B.m || {}).ESP || {})['87']; const el = $('#moEsp'); if (!el) return; if (!m || m[i0] == null || m[i1] == null) { el.textContent = 'n.d.'; return; } MO.esp = 100 * (m[i1] / m[i0] - 1); el.innerHTML = `${MO.esp >= 0 ? 'crecieron' : 'cayeron'} un <b>${esc(fmt(Math.abs(MO.esp), 1))} %</b> (${esc(fmt(m[i0], 0))} → ${esc(fmt(m[i1], 0))} M USD)`; }).catch(() => { const el = $('#moEsp'); if (el) el.textContent = 'n.d. (no se ha podido cargar el comercio bilateral)'; });
   const fa = F.find((f) => f.k === MO.ask);
   $('#moAsk').innerHTML = fa ? `<div class="io-box"><h3>Qué falta comprobar</h3><ul>${fa.falta.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${fa.celda ? `<p><button type="button" class="btn" id="moQ">Guardar la pregunta: ¿cayeron en 2025 los pedidos de Alemania C29 a España C29?</button></p><p class="note">Al guardarla se anota la cifra de 2024 y su edición. Cuando llegue la celda de 2025, la nota dirá que se puede retomar; si la publicación solo revisa 2024, volverá a la cifra anterior y mostrará la corrección.</p>` : ''}</div>` : '';
+  if (!MO.pathDone) { MO.pathDone = true; moPath(); }
   $('#moStore').textContent = `Se guarda en ${NOTES.how}${NOTES.db ? '' : ' (si abres el visor en claude.ai con acceso a su base, se guarda en el artefacto)'}.`;
   $('#moRep').innerHTML = NOTES.list.length ? NOTES.list.map((n) => `<div class="rep"><div>${n.tipo === 'pregunta' ? '<b>Pregunta:</b> ' : n.tipo === 'escenario' ? '<b>Escenario:</b> ' : ''}${esc(n.texto)}</div><div class="note">${esc(n.fuente || '')}${n.cifra != null ? ` · cifra guardada: ${esc(fmt(n.cifra, 3))} ${esc(n.unidad || '')}` : ''} · ${esc(String(n.at).slice(0, 10))}${n.go ? ` · <a href="${esc(n.go)}" style="color:var(--accent)">ver la evidencia</a>` : ''}</div>${noteStatus(n)}<div><button type="button" class="linkbtn" data-del="${esc(n.id)}">Quitar</button></div></div>`).join('') : '<p class="note">El informe está vacío.</p>';
 }
 
+// Recorrido completo del monográfico: de la demanda alemana a los proveedores y las empresas, con una explicación alternativa
+// y el dato que la pone a prueba. Todo se recalcula con los ficheros de esta edición del visor.
+async function moPath() {
+  const el = $('#moPath'); if (!el || MO.pathBusy) return; MO.pathBusy = true;
+  try {
+    const [B, X, C] = await Promise.all([lazy('bil/DEU.json'), lazy('gei_io.json'), lazy('gei_comp.json')]);
+    const y0 = '2024', y1 = '2025', i0 = B.y.indexOf(y0), i1 = B.y.indexOf(y1), w = (y) => { const r = (((D.com || {}).DEU || {}).r || {})[y]; const x = r && r.find((q) => q[0] === '87'); return x ? x[2] : null; };
+    const w0 = w(y0), w1 = w(y1), m = ((B.m || {}).ESP || {})['87'] || [], m0 = m[i0], m1 = m[i1];
+    const ok = [w0, w1, m0, m1].every((v) => v != null);
+    const s0 = ok ? m0 / w0 : null, s1 = ok ? m1 / w1 : null, mk = ok ? (w1 - w0) * (s0 + s1) / 2 : null, sh = ok ? (s1 - s0) * (w0 + w1) / 2 : null;
+    const yio = Object.keys(X.y).sort().pop(), j = X.br.findIndex((b) => b[0] === 'C29'), M = X.y[yio].m, N = X.y[yio].n;
+    const zDE = (M['ESP>DEU'] || [])[j * 64 + j], viC = N.ESP.vi[j];
+    const prov = X.br.map((b, i) => ({ b: b[0], n: b[1], z: (M['ESP>ESP'] || [])[i * 64 + j], vi: N.ESP.vi[i] })).filter((r) => r.z != null && r.b !== 'C29').sort((a, b) => b.z - a.z).slice(0, 5);
+    const G = (MO.G || {})['95980020140005484363'], de = G && G.areas.flatMap((a) => a.p).find((p) => p.iso === 'DEU');
+    const au = C.emp.filter((e) => e.auto);
+    const vrd = !ok ? 'n.d.' : sh < 0 && Math.abs(sh) > Math.abs(mk) ? 'el dato apoya más la explicación alternativa: la mayor parte del cambio es pérdida de cuota de España' : mk < 0 && Math.abs(mk) >= Math.abs(sh) ? 'el dato apoya más la lectura principal: la mayor parte del cambio es el mercado alemán' : `el dato no apoya ninguna caída: el mercado aporta ${sgn(mk, 0)} y la cuota ${sgn(sh, 0)} M USD`;
+    MO.pathTxt = ok ? `Alemania importó del mundo ${fmt(w0, 0)} M USD del capítulo 87 en ${y0} y ${fmt(w1, 0)} en ${y1}; las compras atribuidas a España pasaron de ${fmt(m0, 0)} a ${fmt(m1, 0)} M USD (cuota del ${fmt(100 * s0, 2)} % al ${fmt(100 * s1, 2)} %). Efecto mercado ${sgn(mk, 0)} M USD, efecto cuota ${sgn(sh, 0)} M USD: ${vrd}.` : 'n.d.';
+    el.innerHTML = `<ol class="mo-facts">
+      <li><b>País que compra.</b> Alemania importó del mundo ${ok ? `<b>${esc(fmt(w0, 0))} → ${esc(fmt(w1, 0))} M USD</b> (${esc(sgn(100 * (w1 / w0 - 1), 1))} %)` : 'n.d.'} de vehículos y partes (capítulo 87) entre ${y0} y ${y1}. <span class="note">Declara Alemania (UN Comtrade).</span></li>
+      <li><b>Socio.</b> Las compras atribuidas a España: ${ok ? `<b>${esc(fmt(m0, 0))} → ${esc(fmt(m1, 0))} M USD</b>; cuota del ${esc(fmt(100 * s0, 2))} % al ${esc(fmt(100 * s1, 2))} %` : 'n.d.'}. <a href="#pais/DEU/ESP/2024-2025/imp/87" style="color:var(--accent)">Ver las dos declaraciones</a></li>
+      <li><b>Sector.</b> En ${esc(yio)}, la rama española de vehículos (C29) vendió ${zDE != null ? `<b>${esc(f3(zDE))} M€</b> en consumos intermedios a la misma rama alemana (${esc(pc2(pct(zDE, viC)))} de sus ventas intermedias)` : 'n.d.'}. <span class="note">FIGARO, edición del ${esc(X.ed)}: estimación contable, no pedidos.</span></li>
+      <li><b>Proveedores.</b> Si la rama C29 española vende menos, las ramas españolas que más le venden son: ${prov.map((r) => `${esc(r.n)} (${esc(r.b)}, ${esc(f3(r.z))} M€, ${esc(pc2(pct(r.z, r.vi)))} de sus ventas intermedias)`).join('; ')}. <span class="note">FIGARO ${esc(yio)}, consumos intermedios de España C29 por rama española de origen.</span></li>
+      <li><b>Empresas.</b> ${de ? `Gestamp atribuye a Alemania ${esc(fmt(de.v[0], 0))} → ${esc(fmt(de.v[1], 0))} M€ de ingresos. ` : ''}Grupos cotizados españoles clasificados en automoción con cuentas los dos años: ${au.map((e) => `${esc(e.n)} (${esc(e.nace)}, ingresos ${esc(fmt(e.y0.ing, 0))} → ${esc(fmt(e.y1.ing, 0))} M€)`).join('; ')}. <a href="#empresas/95980020140005484363/DEU" style="color:var(--accent)">Ficha de Gestamp</a></li></ol>
+      <div class="io-box"><h3>Lectura principal</h3><p>Alemania compra menos vehículos y piezas; la rama española C29 vende menos y, en segunda ronda, también sus proveedores españoles (los cinco de arriba).</p>
+      <h3>Explicación alternativa</h3><p>Alemania no compra menos: compra a otros proveedores y España pierde cuota (precio, tipo de cambio, traslado de producción).</p>
+      <h3>El dato que la pone a prueba</h3><p>Las importaciones alemanas del capítulo 87 desde el mundo frente a las atribuidas a España (declara Alemania), repartidas en efecto mercado = Δ mercado × cuota media y efecto cuota = Δ cuota × mercado medio (suman el cambio exacto). ${ok ? `Resultado: efecto mercado <b>${esc(sgn(mk, 0))} M USD</b>, efecto cuota <b>${esc(sgn(sh, 0))} M USD</b> (cambio total ${esc(sgn(m1 - m0, 0))}): ${esc(vrd)}.` : 'n.d.'}</p>
+      <p class="note">Lo que aún falta para cerrarlo: valores en dólares (en euros la variación cambia), sin cantidades (el peso neto de Comtrade no está cargado, así que no se separa precio de volumen), la celda de FIGARO de ${esc(String(+yio + 1))} (no publicada) y la atribución geográfica de Gestamp (país del cliente o de la sociedad que factura).</p>
+      <p><button type="button" class="btn" id="moPathAdd">Añadir el recorrido y la prueba al informe</button></p></div>`;
+    $('#moPathAdd').onclick = () => noteAdd({ tipo: 'recorrido', texto: MO.pathTxt, fuente: `UN Comtrade (declara Alemania), FIGARO ${X.ed}, ESEF; visor de corte ${D.meta.corte}`, cifra: sh, unidad: 'M USD (efecto cuota)', go: '#pais/DEU/ESP/2024-2025/imp/87' });
+  } catch (e) { el.innerHTML = `<p class="note">No se ha podido calcular el recorrido (${esc(e.message)}).</p>`; }
+  MO.pathBusy = false;
+}
 
 // Estado de una nota frente a los datos actuales: ¿ha llegado el año pendiente? ¿se ha revisado la cifra?
 function noteStatus(n) {
@@ -3430,7 +3506,152 @@ Object.assign(FK, {
 });
 
 // ---------- Navegación ----------
-const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, credito: renderCredito, vivienda: renderVivienda, informe: renderInforme, datos: renderDatos };
+// ---------- Semanal: calendario de publicaciones, seguimiento del PIB, nota mensual, ediciones de los datos y prueba ----------
+// gei_cal.json (scripts/build_calendario.py) y gei_now.json (scripts/build_nowcast.py). El cálculo de la predicción se repite
+// aquí con las mismas reglas que el script, para que cualquiera pueda rehacer las predicciones archivadas.
+const SE = { C: null, N: null, f: 'gei', s: 'pib', n: 12, a: null, b: null, cell: null, bound: false };
+const seQ = (q) => `${q.slice(-1)}T ${q.slice(0, 4)}`;
+const sePrevQ = (q) => (q.endsWith('1') ? `${+q.slice(0, 4) - 1}-Q4` : `${q.slice(0, 5)}Q${+q.slice(-1) - 1}`);
+const seQofM = (m) => `${m.slice(0, 4)}-Q${Math.floor((+m.slice(5, 7) - 1) / 3) + 1}`;
+const sePrevM = (m) => { const y = +m.slice(0, 4), k = +m.slice(5, 7); return k === 1 ? `${y - 1}-12` : `${y}-${String(k - 1).padStart(2, '0')}`; };
+function seFoto(rows, D, idx) {
+  const out = {}; let ed = null;
+  for (const [p, v, pub] of rows) { if (pub > D) break; out[p] = v; ed = pub; }
+  if (idx) { const r = idx.filter((x) => x[0] <= D); if (r.length) { const [, a, b] = r[r.length - 1]; Object.keys(out).forEach((p) => { if (p < a || p > b) delete out[p]; }); } }
+  return [out, ed];
+}
+const seTasas = (niv, prev) => { const g = {}; Object.keys(niv).sort().forEach((p) => { const q = prev(p); if (q in niv) g[p] = (niv[p] / niv[q] - 1) * 100; }); return g; };
+function seMedias(m) { const o = {}; Object.entries(m).forEach(([k, v]) => { const q = seQofM(k); (o[q] = o[q] || []).push(v); }); const r = {}; Object.entries(o).forEach(([q, v]) => { r[q] = [v.reduce((a, b) => a + b, 0) / v.length, v.length]; }); return r; }
+function seInd(med, q) { const p = sePrevQ(q); if (!(q in med) || !(p in med) || med[p][1] < 3) return [null, 0]; return [(med[q][0] / med[p][0] - 1) * 100, med[q][1]]; }
+function seOLS(X, y) { // ecuaciones normales con eliminación de Gauss
+  const k = X[0].length, A = Array.from({ length: k }, (_, i) => Array.from({ length: k + 1 }, (_, j) => (j < k ? X.reduce((s, r) => s + r[i] * r[j], 0) : X.reduce((s, r, n) => s + r[i] * y[n], 0))));
+  for (let i = 0; i < k; i++) { let m = i; for (let r = i + 1; r < k; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; for (let r = 0; r < k; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c <= k; c++) A[r][c] -= f * A[i][c]; } }
+  const b = A.map((r, i) => r[k] / r[i]), e = X.map((r, n) => y[n] - r.reduce((s, x, j) => s + x * b[j], 0));
+  return [b, Math.sqrt(e.reduce((s, v) => s + v * v, 0) / (y.length - k))];
+}
+function sePredecir(D, q, N, live) {
+  const S = N.series, I = N.indice || {}, EXC = new Set(N.excluidos);
+  let [pib, edP] = seFoto(S.pib_ed, D, I.OCDE_REV), [ipi, edI] = seFoto(S.ipi_ed, D, I.ESTAT_VTG);
+  const g = seTasas(pib, sePrevQ); let ult = Object.keys(g).filter((k) => k < q).sort().pop() || null, ultV = ult ? g[ult] : null;
+  const medI = seMedias(ipi); let [x, nm] = seInd(medI, q);
+  if (live) {
+    const [gi, edGi] = seFoto(S.ipi_gei, D);
+    if (edGi && (!edI || edGi > edI)) { const [x2, n2] = seInd(seMedias(gi), q); if (x2 != null && n2 >= nm) { x = x2; nm = n2; edI = edGi; } }
+    const [gp, edGp] = seFoto(S.pib_gei, D);
+    if (edGp && (!edP || edGp > edP)) { const k2 = Object.keys(gp).filter((k) => k < q).sort().pop(); if (k2 && (!ult || k2 >= ult)) { ult = k2; ultV = gp[k2]; edP = edGp; } }
+  }
+  const XA = [], XB = [], yA = [], yB = [];
+  Object.keys(g).sort().forEach((k) => {
+    if (k >= q || k < '1996-Q1' || EXC.has(k)) return;
+    const [a, c] = seInd(medI, k); if (a == null || c < 3) return;
+    XA.push([1, a]); yA.push(g[k]); if (sePrevQ(k) in g) { XB.push([1, a, g[sePrevQ(k)]]); yB.push(g[k]); }
+  });
+  const r = { q, dia: D, ed_ind: edI, meses: nm, ind: x, ed_pib: edP, ult, ingenua: ultV, A: null, B: null, sdA: null, sdB: null, n: yA.length };
+  if (x != null && yA.length >= 20) {
+    let [b, sd] = seOLS(XA, yA); r.A = b[0] + b[1] * x; r.sdA = sd;
+    if (ult === sePrevQ(q) && ultV != null && yB.length >= 20) { [b, sd] = seOLS(XB, yB); r.B = b[0] + b[1] * x + b[2] * ultV; r.sdB = sd; }
+  }
+  return r;
+}
+const sePc = (v, d = 2) => (v == null || !isFinite(v) ? 'n.d.' : sgn(v, d));
+function renderSemanal() {
+  if (SE.C && SE.N) { seAll(); return; }
+  $('#seCalIntro').innerHTML = loadingHTML('el calendario y la prueba de predicción');
+  Promise.all([lazy('gei_cal.json'), lazy('gei_now.json')]).then(([c, n]) => { SE.C = c; SE.N = n; seAll(); })
+    .catch((er) => { $('#seCalIntro').innerHTML = `<div class="empty">No se han podido cargar los datos (${esc(er.message)}).</div>`; });
+}
+function seAll() {
+  if (!SE.bound) {
+    SE.bound = true;
+    $('#seCalF').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { SE.f = b.dataset.k; seCal(); } };
+    $('#seGrS').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { SE.s = b.dataset.k; SE.cell = null; seGrid(); } };
+    $('#seGrN').onchange = (e) => { SE.n = +e.target.value; SE.cell = null; seGrid(); };
+    $('#seGr').onclick = (e) => { const c = e.target.closest('[data-p]'); if (c) { SE.cell = [c.dataset.p, c.dataset.e]; seGrid(); } };
+    $('#seEdA').onchange = (e) => { SE.a = e.target.value; seEds(); };
+    $('#seEdB').onchange = (e) => { SE.b = e.target.value; seEds(); };
+    $('#seRe').onclick = seRehacer;
+  }
+  seCal(); seNow(); seEds(); seGrid(); sePrueba();
+}
+function seCal() {
+  const C = SE.C, ev = C.eventos.filter((e) => SE.f === 'all' || (e.indicadores || []).length);
+  document.querySelectorAll('#seCalF button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === SE.f)));
+  $('#seCalT').textContent = `Próximas publicaciones: ${C.eventos.filter((e) => (e.indicadores || []).length).length} de ${C.eventos.length} cambian datos de GEI entre el ${C.desde} y el ${C.hasta}`;
+  $('#seCalIntro').textContent = 'Fechas anunciadas por cada organismo en su calendario oficial (Eurostat, BCE y, para EE. UU., la Reserva Federal de St. Louis). Cada publicación se enlaza con los indicadores de GEI que actualiza y con las vistas del visor que cambian. Una fecha anunciada puede moverse: se vuelve a leer en cada actualización.';
+  const wk = (d) => { const t = new Date(d + 'T00:00:00Z'), k = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
+  const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], by = {};
+  ev.forEach((e) => (by[wk(e.fecha)] = by[wk(e.fecha)] || []).push(e));
+  $('#seCal').innerHTML = Object.keys(by).sort().map((w) => `<h3>Semana del ${esc(w)}</h3><table class="mini"><thead><tr><th>Día</th><th>Fuente</th><th>Publicación</th><th>Periodo</th><th>Indicadores de GEI</th><th>Vistas que cambian</th></tr></thead><tbody>${by[w].map((e) => `<tr><td>${esc(DIA[new Date(e.fecha + 'T00:00:00Z').getUTCDay()])} ${esc(e.fecha.slice(8))}${e.hora ? ' · ' + esc(e.hora) : ''}</td><td>${esc(e.fuente)}</td><td class="tl">${/^https:\/\//.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.titulo)}</a>` : esc(e.titulo)}${e.provisional ? ' <span class="note">(fecha provisional)</span>' : ''}</td><td>${esc(e.periodo || '')}</td><td>${(e.indicadores || []).map((i) => `<code>${esc(i)}</code>`).join(' ') || '<span class="note">—</span>'}</td><td class="tl">${(e.vistas || []).map((v) => `<a href="${esc(v.go)}">${esc(v.t)}</a>`).join('<br>') || '<span class="note">—</span>'}</td></tr>`).join('')}</tbody></table>`).join('') || '<p class="note">No hay publicaciones en el periodo.</p>';
+  $('#seCalNote').textContent = 'Estado de cada calendario: ' + Object.entries(C.estado).map(([k, v]) => `${k}: ${v}`).join(' · ') + `. Leído el ${C.generado.slice(0, 10)}.`;
+}
+function seNow() {
+  const N = SE.N, v = N.vivo, iv = (m) => (v[m] == null ? 'n.d.' : `${sgn(v[m], 2)} % (80 %: ${sgn(v[m] - 1.2816 * v['sd' + m], 2)} a ${sgn(v[m] + 1.2816 * v['sd' + m], 2)})`);
+  $('#seNowT').textContent = v.B != null ? `${seQ(v.q)}: el puente industria + PIB previo da ${sgn(v.B, 1)} %; repetir la última tasa, ${sgn(v.ingenua, 1)} %` : `${seQ(v.q)}: todavía sin industria del trimestre; la referencia es la última tasa (${sgn(v.ingenua, 1)} %)`;
+  $('#seNowIntro').textContent = `Con lo publicado hasta el ${v.dia}. Objetivo: crecimiento intertrimestral del PIB real de España, desestacionalizado. Es un seguimiento, no una previsión oficial: en la prueba de abajo el puente no mejora de forma clara a la predicción ingenua.`;
+  const [gi] = seFoto(N.series.ipi_gei, v.dia), ms = Object.keys(gi).filter((m) => [v.q, sePrevQ(v.q)].includes(seQofM(m))).sort();
+  $('#seNow').innerHTML = `<table class="mini"><tbody><tr><td>Última tasa de PIB conocida (${esc(seQ(v.ult || ''))})</td><td>${esc(sePc(v.ingenua, 2))} % · ${esc(v.fuente_pib)}, ${esc(v.ed_pib || '')}</td></tr>
+    <tr><td>Producción industrial del trimestre frente al anterior</td><td>${esc(sePc(v.ind, 2))} % con ${esc(v.meses)} ${v.meses === 1 ? 'mes' : 'meses'} · ${esc(v.fuente_ind)}, ${esc(v.ed_ind || '')}</td></tr>
+    <tr><td>Ingenua (repetir la última tasa)</td><td>${esc(sePc(v.ingenua, 2))} %</td></tr><tr><td>Puente A (solo industria)</td><td>${esc(iv('A'))}</td></tr><tr><td>Puente B (industria + PIB previo)</td><td>${esc(iv('B'))}</td></tr>
+    <tr><td>Trimestres con los que se estima</td><td>${esc(v.n)} (desde 1996, sin 2020-T1 a 2021-T1)</td></tr></tbody></table>
+    <h3>Meses de producción industrial usados</h3><table class="mini"><thead><tr>${ms.map((m) => `<th>${esc(m)}</th>`).join('')}</tr></thead><tbody><tr>${ms.map((m) => `<td>${esc(fmt(gi[m], 1))}</td>`).join('')}</tr></tbody><caption>Índice B-D corregido de estacionalidad y calendario (Eurostat, sts_inpr_m, base 2021 = 100).</caption></table>
+    <h3>Predicciones archivadas</h3><p class="note">Se guardan una vez y no se cambian: un dato publicado al día siguiente no altera la predicción archivada (data/nowcast/archivo.csv).</p>
+    <table class="mini"><thead><tr><th>Día</th><th>Trimestre</th><th>Método</th><th>Valor</th><th>Intervalo del 80 %</th><th>Datos usados</th></tr></thead><tbody>${N.archivo.map((r) => `<tr><td>${esc(r.fecha_prediccion)}</td><td>${esc(seQ(r.trimestre))}</td><td>${esc({ ingenua: 'ingenua', A: 'puente A', B: 'puente B' }[r.metodo])}</td><td>${esc(sgn(+r.valor, 2))} %</td><td>${r.inf80 ? esc(`${sgn(+r.inf80, 2)} a ${sgn(+r.sup80, 2)}`) : '—'}</td><td class="tl">industria ${esc(r.edicion_industria)}, PIB ${esc(r.edicion_pib)} · huella ${esc(r.huella_datos)}</td></tr>`).join('')}</tbody></table>`;
+}
+const SE_CAUSA = { observacion_nueva: 'observación nueva', revision_fuente: 'la fuente ha corregido un dato publicado', cambio_muestra: 'cambio de muestra', cambio_calculo: 'cambio de nuestro cálculo' };
+function seEds() {
+  const E = SE.N.mensual || [];
+  if (!E.length) { $('#seEdCh').innerHTML = '<p class="note">Todavía no hay ediciones.</p>'; return; }
+  if (!SE.b) SE.b = E[E.length - 1].fecha; if (!SE.a) SE.a = (E[E.length - 2] || E[0]).fecha;
+  const opt = (sel) => E.map((e) => `<option value="${esc(e.fecha)}"${e.fecha === sel ? ' selected' : ''}>Edición ${esc(e.n)} · ${esc(e.fecha)}</option>`).join('');
+  $('#seEdA').innerHTML = opt(SE.a); $('#seEdB').innerHTML = opt(SE.b);
+  const A = E.find((e) => e.fecha === SE.a), B = E.find((e) => e.fecha === SE.b), lang = RP.lang === 'es' ? 'es' : 'ca';
+  const txt = (e) => `<div class="ref"><h3>Edición ${esc(e.n)} · ${esc(e.fecha)}</h3><p class="rp-read">${e.frases[lang].map((x) => esc(x.txt)).join(' ')}</p><p class="note">Cálculo ${esc(e.formula_v)} · muestra: ${esc(e.muestra.trimestres_estimacion)} trimestres de estimación, ${esc(e.muestra.trimestres_prueba)} de prueba · datos: PIB ${esc(e.ediciones_datos.pib)}, industria ${esc(e.ediciones_datos.ipi)}</p></div>`;
+  $('#seEdTxtA').innerHTML = txt(A); $('#seEdTxtB').innerHTML = txt(B);
+  let ch;
+  if (B.anterior === A.fecha && B.cambios) ch = B.cambios;
+  else if (A.fecha === B.fecha) ch = [];
+  else ch = null;
+  $('#seEdCh').innerHTML = ch == null ? '<p class="note">Los cambios se identifican entre una edición y la inmediatamente anterior: elige dos ediciones seguidas.</p>' : !ch.length ? '<p class="note">Sin cambios.</p>'
+    : `<table class="mini"><thead><tr><th>Causa</th><th>Serie</th><th>Periodo</th><th>Antes</th><th>Ahora</th><th>Frase afectada (antes → ahora)</th></tr></thead><tbody>${ch.map((c) => `<tr><td class="tl">${esc(SE_CAUSA[c.causa] || c.causa)}</td><td class="tl">${esc(c.serie)}</td><td>${esc(c.periodo)}</td><td>${c.antes == null ? 'no publicado' : esc(typeof c.antes === 'string' ? c.antes : fmt(c.antes, c.k === 'muestra' ? 0 : c.k === 'ipi' ? 1 : 2))}</td><td>${esc(typeof c.ahora === 'string' ? c.ahora : fmt(c.ahora, c.k === 'muestra' ? 0 : c.k === 'ipi' ? 1 : 2))}</td><td class="tx">${c.frase_antes[lang] && c.frase_antes[lang] !== c.frase_ahora[lang] ? `<del>${esc(c.frase_antes[lang])}</del><br>` : ''}${esc(c.frase_ahora[lang] || '')}</td></tr>`).join('')}</tbody></table>`;
+}
+function seGrid() {
+  const N = SE.N, pib = SE.s === 'pib', rows = pib ? N.series.pib_ed : N.series.ipi_ed, idx = (N.indice || {})[pib ? 'OCDE_REV' : 'ESTAT_VTG'] || [];
+  document.querySelectorAll('#seGrS button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === SE.s)));
+  $('#seGrN').value = String(SE.n);
+  const eds = idx.map((x) => x[0]).slice(-(SE.n + 1)), snaps = eds.map((d) => seTasas(seFoto(rows, d, idx)[0], pib ? sePrevQ : sePrevM));
+  const last = snaps[snaps.length - 1], per = Object.keys(last).sort().slice(pib ? -8 : -12).reverse(), cols = eds.slice(1);
+  $('#seGrIntro').textContent = pib ? 'PIB de España en volumen, desestacionalizado: tasa intertrimestral (%) calculada en cada edición mensual de la base de revisiones de la OCDE (la OCDE fecha la edición por mes, sin día). Cada columna es una edición; la celda marcada cambia respecto a la columna anterior.'
+    : 'Producción industrial de España (B-D, corregida de estacionalidad y calendario): tasa mensual (%) en cada edición de los indicadores del euro de Eurostat, con su fecha de publicación. Se comparan tasas porque el índice cambia de base entre ediciones.';
+  $('#seGrT').textContent = `Ediciones de los datos: ${per.length} periodos y ${cols.length} fechas de publicación`;
+  const cls = (p, j) => { const a = snaps[j][p], b = snaps[j + 1][p]; if (b == null) return ''; if (a == null) return 'nueva'; return Math.abs(a - b) > 1e-6 ? 'rev' : ''; };
+  $('#seGr').innerHTML = `<thead><tr><th>Periodo</th>${cols.map((d) => `<th>${esc(pib ? d.slice(0, 7) : d)}</th>`).join('')}</tr></thead><tbody>${per.map((p) => `<tr><td>${esc(pib ? seQ(p) : p)}</td>${cols.map((d, j) => { const v = snaps[j + 1][p], k = cls(p, j), on = SE.cell && SE.cell[0] === p && SE.cell[1] === d;
+    return `<td class="c" ${k ? `data-p="${esc(p)}" data-e="${esc(d)}" tabindex="0" role="button"` : ''} style="${k === 'rev' ? 'background:color-mix(in srgb,var(--s1) 22%,transparent);cursor:pointer;' : k === 'nueva' ? 'font-weight:600;cursor:pointer;' : ''}${on ? 'outline:2px solid var(--ink);' : ''}" title="${k === 'rev' ? 'Revisado: pulsa para ver el valor antiguo y el nuevo' : k === 'nueva' ? 'Primera publicación de este periodo' : ''}">${v == null ? '' : esc(fmt(v, 2))}</td>`; }).join('')}</tr>`).join('')}</tbody><caption>Fondo de color: la fuente ha corregido el dato · negrita: primera publicación del periodo. Pulsa una celda marcada.</caption>`;
+  if (!SE.cell) { $('#seGrSel').innerHTML = ''; return; }
+  const [p, d] = SE.cell, j = eds.indexOf(d), a = snaps[j - 1][p], b = snaps[j][p], lang = RP.lang === 'es' ? 'es' : 'ca';
+  // Frases de la nota mensual que citan este periodo
+  const fr = (SE.N.mensual || []).flatMap((e) => { const c = e.cifras, k = pib ? (c.pib.periodo === p ? 'pib' : null) : (p in c.ipi.meses ? 'ipi' : null); if (!k) return []; const x = e.frases[lang].find((f) => f.k === k); return x ? [{ e, txt: x.txt, cit: pib ? c.pib.valor : c.ipi.meses[p] }] : []; });
+  $('#seGrSel').innerHTML = `<div class="ref"><h3>${esc(pib ? seQ(p) : p)} en la edición ${esc(d)}</h3><table class="mini"><tbody><tr><td>Edición anterior (${esc(eds[j - 1])})</td><td>${a == null ? 'no publicado' : esc(sgn(a, 3)) + ' %'}</td></tr><tr><td>Esta edición (${esc(d)})</td><td>${esc(sgn(b, 3))} %</td></tr><tr><td>Qué ha pasado</td><td>${a == null ? 'observación nueva: el periodo se publica por primera vez' : `la fuente ha corregido un dato ya publicado (${esc(sgn(b - a, 3))} puntos)`}</td></tr></tbody></table>
+    <h3>Frase afectada</h3>${fr.length ? fr.map((x) => `<p class="rp-read">«${esc(x.txt)}»</p><p class="note">Nota mensual, edición ${esc(x.e.n)} (${esc(x.e.fecha)}). ${pib ? `Cita la tasa de Eurostat (${esc(fmt(x.cit, 2))} %), no la de la OCDE de esta cuadrícula: si la fuente corrige el trimestre, la próxima edición lo recoge como revisión.` : `Usa el índice ${esc(fmt(x.cit, 1))} de la carga de GEI.`}</p>`).join('') : '<p class="note">Ninguna edición de la nota mensual cita este periodo.</p>'}</div>`;
+}
+function sePrueba() {
+  const N = SE.N, S = N.resumen, row = (l, b) => (!b || !b.n ? `<tr><td>${esc(l)}</td><td colspan="9">sin casos</td></tr>` : `<tr><td>${esc(l)}</td><td>${esc(b.n)}</td><td>${esc(fmt(b.mae.ingenua, 2))}</td><td>${esc(fmt(b.mae.A, 2))}</td><td>${esc(fmt(b.mae.B, 2))}</td><td>${esc(b.mejor.ingenua)}</td><td>${esc(b.mejor.A)}</td><td>${esc(b.mejor.B)}</td><td>${esc(fmt(b.cobertura80.A, 0))} %</td><td>${esc(fmt(b.cobertura80.B, 0))} %</td></tr>`);
+  const sp = S.sin_pandemia;
+  $('#sePrT').textContent = `Prueba en ${sp.n} trimestres sin la pandemia: error absoluto medio de ${fmt(sp.mae.ingenua, 2)} pp repitiendo la última tasa, ${fmt(sp.mae.A, 2)} con solo industria y ${fmt(sp.mae.B, 2)} con industria y PIB previo`;
+  $('#sePrIntro').textContent = 'Día de predicción: el 15 del mes que cierra el trimestre. Solo se usan los datos publicados hasta ese día: industria de las ediciones de Eurostat (con su fecha) y PIB de las ediciones mensuales de la OCDE. El resultado se compara con la primera estimación del trimestre (primera edición de la OCDE que lo contiene). Las tres predicciones se comparan en los mismos trimestres. Limitación: la OCDE no publica el día de cada edición y GEI la fecha el día 1 del mes; si una revisión del INE salió después del 15, la tasa ingenua de ese mes podría incluir un dato que aún no se conocía.';
+  $('#sePrSum').innerHTML = `<table class="mini"><thead><tr><th>Muestra</th><th>Casos</th><th>EAM ingenua (pp)</th><th>EAM puente A</th><th>EAM puente B</th><th>Mejor: ingenua</th><th>Mejor: A</th><th>Mejor: B</th><th>Cobertura 80 % A</th><th>Cobertura 80 % B</th></tr></thead><tbody>${row('Todos los trimestres', S.todos)}${row('Sin 2020-T1 a 2021-T1', sp)}${Object.entries(S.tramos).map(([k, b]) => row(k, b)).join('')}</tbody><caption>EAM: error absoluto medio frente a la primera estimación. «Mejor» cuenta los trimestres en que cada método tiene el menor error (empates para todos). Cobertura: veces que el intervalo del 80 % contiene la primera estimación. Sin industria del trimestre el día de predicción (no entran): ${esc(S.sin_industria.map(seQ).join(', '))}.</caption></table>`;
+  const e = (v, r) => (v == null ? 'n.d.' : fmt(Math.abs(v - r.primera), 2)), inn = (r, m) => (r[m] == null ? '' : Math.abs(r[m] - r.primera) <= 1.2816 * r['sd' + m] ? 'sí' : 'no');
+  $('#sePrTab').innerHTML = `<table class="mini"><thead><tr><th>Trimestre</th><th>Día</th><th>Meses de industria</th><th>Industria (%)</th><th>Ingenua</th><th>A</th><th>B</th><th>Primera estimación</th><th>Error ingenua</th><th>Error A</th><th>Error B</th><th>Dentro del 80 % (A / B)</th></tr></thead><tbody>${N.prueba.slice().reverse().map((r) => `<tr><td>${esc(seQ(r.q))}</td><td>${esc(r.dia)}</td><td>${esc(r.meses)}</td><td>${esc(sePc(r.ind, 2))}</td><td>${esc(sePc(r.ingenua, 2))}</td><td>${esc(sePc(r.A, 2))}</td><td>${esc(sePc(r.B, 2))}</td><td>${esc(sePc(r.primera, 2))} <span class="note">(${esc(r.ed_primera.slice(0, 7))})</span></td><td>${e(r.ingenua, r)}</td><td>${e(r.A, r)}</td><td>${e(r.B, r)}</td><td>${inn(r, 'A')} / ${inn(r, 'B')}</td></tr>`).join('')}</tbody><caption>Tasas intertrimestrales en %; errores en puntos porcentuales.</caption></table>`;
+}
+function seRehacer() {
+  const N = SE.N, cmp = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 1e-6);
+  let ok = 0, ko = [];
+  N.prueba.forEach((r) => { const v = sePredecir(r.dia, r.q, N, false); if (['ingenua', 'A', 'B'].every((m) => cmp(v[m], r[m]))) ok++; else ko.push(r.q); });
+  let ok2 = 0; const ko2 = [];
+  N.archivo.filter((r) => r.version === N.version).forEach((r) => { const v = sePredecir(r.fecha_prediccion, r.trimestre, N, true); if (cmp(v[r.metodo], +r.valor)) ok2++; else ko2.push(r.fecha_prediccion + ' ' + r.metodo); });
+  $('#seReMsg').innerHTML = `${ok} de ${N.prueba.length} trimestres de la prueba y ${ok2} de ${N.archivo.length} predicciones archivadas se reproducen en el navegador con los datos del fichero (tolerancia 1e-6).${ko.length || ko2.length ? ` <span class="warn">No coinciden: ${esc([...ko, ...ko2].join(', '))}.</span>` : ' <span class="okc">✓</span>'}`;
+}
+
+const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, credito: renderCredito, vivienda: renderVivienda, semanal: renderSemanal, informe: renderInforme, datos: renderDatos };
 let BIL_LINK = false, BIL_GO = false;
 function route() {
   const [h, ent, ...rest] = location.hash.slice(1).split('/');
