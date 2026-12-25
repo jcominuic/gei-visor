@@ -3577,7 +3577,7 @@ function seCal() {
   const C = SE.C, ev = C.eventos.filter((e) => SE.f === 'all' || (e.indicadores || []).length);
   document.querySelectorAll('#seCalF button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === SE.f)));
   $('#seCalT').textContent = `Próximas publicaciones: ${C.eventos.filter((e) => (e.indicadores || []).length).length} de ${C.eventos.length} cambian datos de GEI entre el ${C.desde} y el ${C.hasta}`;
-  $('#seCalIntro').textContent = 'Fechas anunciadas por cada organismo en su calendario oficial (Eurostat, BCE y, para EE. UU., la Reserva Federal de St. Louis). Cada publicación se enlaza con los indicadores de GEI que actualiza y con las vistas del visor que cambian. Una fecha anunciada puede moverse: se vuelve a leer en cada actualización.';
+  $('#seCalIntro').textContent = 'Fechas anunciadas por cada organismo en su calendario oficial (INE, Eurostat, BCE y, para EE. UU., la Reserva Federal de St. Louis). Las horas del INE y del BCE son de Madrid y Fráncfort; las de Eurostat, UTC. Cada publicación se enlaza con los indicadores de GEI que actualiza y con las vistas del visor que cambian. Una fecha anunciada puede moverse: se vuelve a leer en cada actualización.';
   const wk = (d) => { const t = new Date(d + 'T00:00:00Z'), k = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
   const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], by = {};
   ev.forEach((e) => (by[wk(e.fecha)] = by[wk(e.fecha)] || []).push(e));
