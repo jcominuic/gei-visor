@@ -719,7 +719,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
           <tr><td class="l"><span class="pill">observado</span></td><td class="l">Publicado por la fuente como dato real.</td></tr>
           <tr><td class="l"><span class="pill p">provisional</span></td><td class="l">Publicado y sujeto a revisión.</td></tr>
           <tr><td class="l"><span class="pill e">estimación</span></td><td class="l">Calculado por la fuente sin información completa.</td></tr>
-          <tr><td class="l"><span class="pill f">previsión</span></td><td class="l">Proyección de un organismo (FMI WEO); en los gráficos, trazo discontinuo.</td></tr>
+          <tr><td class="l"><span class="pill f">previsión</span></td><td class="l">Proyección de un organismo (FMI WEO; BCE en la zona euro); en los gráficos, trazo discontinuo.</td></tr>
         </tbody></table>
       </div>
     </div>
@@ -766,7 +766,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
 {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const SRC = { IMF_WEO: 'FMI WEO', WB_WDI: 'Banco Mundial WDI', WB_WGI: 'Banco Mundial WGI', ESTAT: 'Eurostat', ECB: 'BCE', BIS: 'BPI', INE: 'INE', BDE: 'Banco de España', IDESCAT: 'Idescat', OCDE: 'OCDE', CALC: 'Cálculo GEI', COMTRADE: 'UN Comtrade' };
+const SRC = { IMF_WEO: 'FMI WEO', WB_WDI: 'Banco Mundial WDI', WB_WGI: 'Banco Mundial WGI', ESTAT: 'Eurostat', ECB: 'BCE', ECB_MPD: 'BCE, proyecciones', OCDE_EO: 'OCDE, Economic Outlook', BIS: 'BPI', INE: 'INE', BDE: 'Banco de España', IDESCAT: 'Idescat', OCDE: 'OCDE', CALC: 'Cálculo GEI', COMTRADE: 'UN Comtrade' };
 const STN = { o: 'observado', p: 'provisional', e: 'estimación', f: 'previsión' };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const COLS = ['--s0', '--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
@@ -984,7 +984,7 @@ function renderPais() {
   const parts = [];
   if (g) {
     const fc = g.s.filter((p) => p[2] === 'f');
-    parts.push(`El PIB real creció un ${fv('MAC_PIB_REAL_VAR', g.r[1])} % en ${g.r[0]} (${STN[g.r[2]]}, ${SRC[g.r[3]] || g.r[3]})` + (fc.length ? `; el FMI prevé un ${fv('MAC_PIB_REAL_VAR', fc[0][1])} % en ${fc[0][0]}.` : '.'));
+    parts.push(`El PIB real creció un ${fv('MAC_PIB_REAL_VAR', g.r[1])} % en ${g.r[0]} (${STN[g.r[2]]}, ${SRC[g.r[3]] || g.r[3]})` + (fc.length ? `; ${({ IMF_WEO: 'el FMI', ECB_MPD: 'el BCE', OCDE_EO: 'la OCDE' })[fc[0][3]] || 'la fuente'} prevé un ${fv('MAC_PIB_REAL_VAR', fc[0][1])} % en ${fc[0][0]}.` : '.'));
   }
   const more = [];
   for (const [lbl, codes, unit] of [['la inflación', ['MAC_IPC_MENS_VAR', 'MAC_IPCA_VAR', 'MAC_IPC_VAR'], '%'], ['el paro', ['MAC_PARO_MENS', 'MAC_PARO_EPA', 'MAC_PARO'], '% de la población activa'], ['la deuda pública', ['MAC_DEUDA_PUB_TRIM', 'MAC_DEUDA_PUB'], '% del PIB']]) {
