@@ -304,6 +304,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
     <a href="#industrias">Industrias</a>
     <a href="#credito">Crédito</a>
     <a href="#vivienda">Vivienda</a>
+    <a href="#mercados">Mercados</a>
     <a href="#semanal">Semanal</a>
     <a href="#informe">Informe</a>
     <a href="#datos">Datos y fuentes</a>
@@ -628,6 +629,37 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
     </div>
   </section>
 
+  <section id="v-mercados" hidden>
+    <div class="panel" id="meFx">
+      <h2 id="meFxT">Tipos de cambio del euro</h2>
+      <p class="note" id="meIntro"></p>
+      <div class="ctrls">
+        <div class="fld"><label for="meDiv">Divisa</label><select id="meDiv"></select></div>
+        <div class="fld"><span class="lbl">Periodo</span><div class="seg" id="meR"></div></div>
+      </div>
+      <p class="unit" id="meFxU"></p>
+      <div class="fig" id="meFxC" style="height:300px;min-height:300px"></div>
+      <div class="scroll"><table class="mini sel" id="meTab"></table></div>
+      <p class="note" id="meFxN"></p>
+    </div>
+    <div class="panel" id="meYc" style="margin-top:18px">
+      <h2 id="meYcT">Curva de tipos de la zona del euro</h2>
+      <p class="note" id="meYcI"></p>
+      <div class="ctrls"><div class="fld"><span class="lbl">Bonos</span><div class="seg" id="meK"></div></div></div>
+      <p class="unit">Tipo al contado, % anual, por plazo (los plazos están a la misma distancia en el gráfico, no a escala)</p>
+      <div class="fig" id="meYcC" style="height:300px;min-height:300px"></div>
+      <div class="legend" id="meYcL"></div>
+      <div class="scroll"><table class="mini" id="meYcTab"></table></div>
+    </div>
+    <div class="panel" id="meEv" style="margin-top:18px">
+      <h2 id="meEvT">Tipos a un día, 2 y 10 años</h2>
+      <p class="unit" id="meEvU"></p>
+      <div class="fig" id="meEvC" style="height:300px;min-height:300px"></div>
+      <div class="legend" id="meEvL"></div>
+      <p class="note" id="meEvN"></p>
+    </div>
+  </section>
+
   <section id="v-vivienda" hidden>
     <div class="panel" id="viPanel">
       <h2 id="viT">Precio de la vivienda y pernoctaciones hoteleras por comunidad</h2>
@@ -766,7 +798,7 @@ input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--ac
 {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const SRC = { IMF_WEO: 'FMI WEO', WB_WDI: 'Banco Mundial WDI', WB_WGI: 'Banco Mundial WGI', ESTAT: 'Eurostat', ECB: 'BCE', ECB_MPD: 'BCE, proyecciones', OCDE_EO: 'OCDE, Economic Outlook', OCDE_COY: 'OCDE', IMF_CPI: 'FMI, IPC', FRED: 'FRED', BIS: 'BPI', INE: 'INE', BDE: 'Banco de España', IDESCAT: 'Idescat', OCDE: 'OCDE', CALC: 'Cálculo GEI', COMTRADE: 'UN Comtrade' };
+const SRC = { IMF_WEO: 'FMI WEO', WB_WDI: 'Banco Mundial WDI', WB_WGI: 'Banco Mundial WGI', ESTAT: 'Eurostat', ECB: 'BCE', ECB_MPD: 'BCE, proyecciones', OCDE_EO: 'OCDE, Economic Outlook', OCDE_COY: 'OCDE', ECB_DIA: 'BCE', IMF_CPI: 'FMI, IPC', FRED: 'FRED', BIS: 'BPI', INE: 'INE', BDE: 'Banco de España', IDESCAT: 'Idescat', OCDE: 'OCDE', CALC: 'Cálculo GEI', COMTRADE: 'UN Comtrade' };
 const STN = { o: 'observado', p: 'provisional', e: 'estimación', f: 'previsión' };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const COLS = ['--s0', '--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
@@ -798,14 +830,15 @@ function px(p) { // periodo ISO -> eje x (años)
   if (p.length === 4) return y;
   if (p[5] === 'Q') return y + (+p[6] - 1) / 4;
   if (p[5] === 'S') return y + (+p[6] - 1) / 2;
-  return y + (+p.slice(5, 7) - 1) / 12;
+  return y + (+p.slice(5, 7) - 1) / 12 + (p.length === 10 ? (+p.slice(8, 10) - 1) / 372 : 0);
 }
 function plab(p) {
   if (p.length === 4) return p;
   if (p[5] === 'Q') return p.slice(0, 4) + '-T' + p[6];
   if (p[5] === 'S') return p.slice(0, 4) + '-S' + p[6];
-  return MES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
+  return (p.length === 10 ? +p.slice(8, 10) + ' ' : '') + MES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
 }
+const stepDec = (s) => { let d = 0; while (d < 4 && Math.abs(s * 10 ** d - Math.round(s * 10 ** d)) > 1e-6) d++; return d; }; // decimales que necesita el paso de un eje
 const ser = (code, ent) => ((D.obs[code] || {})[ent]) || [];
 const lastObs = (code, ent) => { const s = ser(code, ent); for (let i = s.length - 1; i >= 0; i--) if (s[i][2] !== 'f') return { s, i, r: s[i] }; return null; };
 const name = (id) => (ENT.get(id) || {}).n || id;
@@ -837,7 +870,7 @@ function lineChart(host, series, code, opts = {}) {
     const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad;
     // Margen izquierdo según la etiqueta más larga del eje (las cifras grandes no se recortan en gráficos estrechos)
     let mxl = 0;
-    if (!spark) { const st0 = niceStep((y1 - y0) / (small ? 4 : 6)); for (let v = Math.ceil(y0 / st0) * st0; v <= y1; v += st0) mxl = Math.max(mxl, fmt(v, st0 < 1 ? (st0 < 0.1 ? 2 : 1) : 0).length); }
+    if (!spark) { const st0 = niceStep((y1 - y0) / (small ? 4 : 6)); for (let v = Math.ceil(y0 / st0) * st0; v <= y1; v += st0) mxl = Math.max(mxl, fmt(v, stepDec(st0)).length); }
     const L = spark ? 2 : Math.max(small ? 38 : 52, Math.round(mxl * 7.4 + 12)), R = spark ? 2 : (opts.labels && !small ? 110 : 14), T = spark ? 4 : 12, B = spark ? 4 : 26;
     const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
     let g = '';
@@ -846,11 +879,14 @@ function lineChart(host, series, code, opts = {}) {
       for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) {
         const yy = Y(v).toFixed(1);
         g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"${Math.abs(v) < step / 1e6 ? ' stroke="var(--muted)"' : ''}/>`;
-        g += `<text x="${L - 6}" y="${+yy + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${esc(fmt(v, step < 1 ? (step < 0.1 ? 2 : 1) : 0))}</text>`;
+        g += `<text x="${L - 6}" y="${+yy + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${esc(fmt(v, stepDec(step)))}</text>`;
       }
       if (y0 < 0 && y1 > 0) g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
       const span = x1 - x0, ys2 = span > 14 ? (small ? 5 : 2) : span > 6 ? (small ? 2 : 1) : 1;
-      for (let yy = Math.ceil(x0); yy <= Math.floor(x1); yy += ys2) g += `<text x="${X(yy)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${yy}</text>`;
+      if (span <= 2.2) { // ventanas cortas (series diarias o mensuales): marcas por meses
+        const nm = Math.max(1, Math.ceil(span * 12 / (small ? 4 : 8))), m0 = Math.ceil(x0 * 12 - 1e-6);
+        for (let m = m0; m / 12 <= x1 - (x1 - x0) * 0.02; m += nm) g += `<text x="${X(m / 12)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${MES[m % 12]} ${String(Math.floor(m / 12)).slice(2)}</text>`;
+      } else for (let yy = Math.ceil(x0); yy <= Math.floor(x1); yy += ys2) g += `<text x="${X(yy)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${yy}</text>`;
     }
     const lab = [];
     series.forEach((q) => {
@@ -875,7 +911,7 @@ function lineChart(host, series, code, opts = {}) {
       const xx = X(px(best)); xh.setAttribute('x1', xx); xh.setAttribute('x2', xx); xh.setAttribute('opacity', '1');
       let rows = '', dd = '', fc = false, srcs = new Set();
       series.map((q) => ({ q, p: q.pts.find((p) => p[0] === best) })).filter((o) => o.p && o.p[1] !== null).sort((a, b) => b.p[1] - a.p[1]).forEach(({ q, p }) => {
-        rows += `<div class="ctt-r"><i style="background:${q.color}"></i><span>${esc(q.name)}</span><b>${esc(fv(code, p[1]))}</b></div>`;
+        rows += `<div class="ctt-r"><i style="background:${q.color}"></i><span>${esc(q.name)}</span><b>${esc(opts.dec != null ? fmt(p[1], opts.dec) : fv(code, p[1]))}</b></div>`;
         dd += `<circle cx="${xx}" cy="${Y(p[1])}" r="4.5" fill="${q.color}" stroke="var(--surface)" stroke-width="2"/>`;
         if (p[2] === 'f') fc = true; srcs.add(SRC[p[3]] || p[3]);
       });
@@ -3651,7 +3687,94 @@ function seRehacer() {
   $('#seReMsg').innerHTML = `${ok} de ${N.prueba.length} trimestres de la prueba y ${ok2} de ${N.archivo.length} predicciones archivadas se reproducen en el navegador con los datos del fichero (tolerancia 1e-6).${ko.length || ko2.length ? ` <span class="warn">No coinciden: ${esc([...ko, ...ko2].join(', '))}.</span>` : ' <span class="okc">✓</span>'}`;
 }
 
-const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, credito: renderCredito, vivienda: renderVivienda, semanal: renderSemanal, informe: renderInforme, datos: renderDatos };
+// ---------- Mercados: datos diarios del BCE (gei_dia.json) ----------
+const ME = { div: 'USD', r: '1', k: 'AAA' };
+const meAt = (s, i) => (i < s.i0 || i >= s.i0 + s.v.length ? null : s.v[i - s.i0]);
+const meLast = (s) => { let i = s.v.length - 1; while (s.v[i] == null) i--; return s.i0 + i; };
+const meShift = (d, m) => { const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1 + m, 1)), u = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(+d.slice(8, 10), u)); return t.toISOString().slice(0, 10); };
+// Último día con dato de la serie en la fecha pedida o antes (la fecha puede caer en festivo); null si queda a más de 10 días
+function mePrev(s, d) { const X = ME.D.dias; for (let i = Math.min(meLast(s), X.length - 1); i >= s.i0; i--) if (X[i] <= d && meAt(s, i) != null) return (Date.parse(d) - Date.parse(X[i])) / 864e5 <= 10 ? i : null; return null; }
+const mePts = (s, from) => s.v.map((v, j) => [ME.D.dias[s.i0 + j], v, 'o', 'ECB_DIA']).filter((p) => p[1] != null && p[0] >= from);
+const meFrom = (d) => (ME.r === '0' ? '2010-01-01' : meShift(d, -12 * ME.r));
+function meFx(q) { // último valor, variaciones (%) y rango de los 12 meses
+  const s = ME.D.fx[q], X = ME.D.dias, i = meLast(s), v = meAt(s, i), pc = (m) => { const j = mePrev(s, meShift(X[i], -m)); return j == null ? null : (v / meAt(s, j) - 1) * 100; };
+  const y = mePts(s, meShift(X[i], -12)).map((p) => p[1]);
+  return { q, s, d: X[i], v, viva: X[i] >= meShift(ME.D.meta.corte, -1), m1: pc(1), m12: pc(12), lo: Math.min(...y), hi: Math.max(...y) };
+}
+const fxDec = (v) => (v >= 100 ? 2 : v >= 10 ? 3 : 4);
+function renderMercados() {
+  const seg = location.hash.slice(1).split('/');
+  if (/^[A-Z]{3}$/.test(seg[1] || '')) ME.div = seg[1];
+  if (ME.D) { meAll(); return; }
+  $('#meIntro').innerHTML = loadingHTML('los datos diarios del BCE');
+  lazy('gei_dia.json').then((d) => { ME.D = d; meAll(); }).catch((er) => { $('#meIntro').innerHTML = `<div class="empty">No se han podido cargar los datos diarios (${esc(er.message)}).</div>`; });
+}
+function meAll() {
+  if (!ME.D.fx[ME.div]) ME.div = 'USD';
+  if (!ME.bound) {
+    ME.bound = true;
+    const pick = (q) => { ME.div = q; history.replaceState(null, '', '#mercados/' + q); meRenderFx(); };
+    $('#meDiv').onchange = (e) => pick(e.target.value);
+    $('#meTab').onclick = (e) => { const tr = e.target.closest('[data-q]'); if (tr) pick(tr.dataset.q); };
+    $('#meTab').onkeydown = (e) => { if (e.key === 'Enter') { const tr = e.target.closest('[data-q]'); if (tr) pick(tr.dataset.q); } };
+    $('#meR').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { ME.r = b.dataset.k; meRenderFx(); meRenderEv(); } };
+    $('#meK').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { ME.k = b.dataset.k; meRenderYc(); meRenderEv(); } };
+  }
+  meRenderFx(); meRenderYc(); meRenderEv();
+}
+const meSeg = (o, sel) => o.map(([k, l]) => `<button type="button" class="btn" data-k="${k}" aria-pressed="${k === sel}">${l}</button>`).join('');
+const mePct = (v) => (v == null ? 'n.d.' : sgn(Math.abs(v) < 0.05 ? 0 : v, 1) + ' %');
+function meRenderFx() {
+  const T = Object.keys(ME.D.fx).map(meFx).sort((a, b) => b.viva - a.viva || a.q.localeCompare(b.q)), R = T.find((x) => x.q === ME.div), dc = fxDec(R.v);
+  $('#meDiv').innerHTML = T.map((x) => `<option value="${x.q}"${x.q === ME.div ? ' selected' : ''}>${esc(x.q)} · ${esc(x.s.pais)}</option>`).join('');
+  $('#meR').innerHTML = meSeg([['1', '1 año'], ['5', '5 años'], ['0', 'Desde 2010']], ME.r);
+  $('#meFxT').textContent = R.viva ? `Un euro vale ${fmt(R.v, dc)} ${R.q} (${plab(R.d)}): ${R.m12 == null ? 'variación anual n.d.' : `${mePct(R.m12)} en un año`}` : `${R.q}: última cotización del BCE el ${plab(R.d)} (${fmt(R.v, dc)} por euro)`;
+  $('#meIntro').textContent = `Tipos de referencia del BCE de cada día hábil, en unidades de divisa por un euro. Una variación positiva significa que el euro se aprecia frente a esa divisa. Datos hasta el ${plab(ME.D.meta.corte)}. Pulsa una fila para verla en el gráfico.`;
+  $('#meFxU').textContent = `${R.q} por euro · dato diario`;
+  const from = meFrom(R.d);
+  lineChart($('#meFxC'), [{ name: `${R.q} por euro`, color: cssv('--s0'), pts: mePts(R.s, from) }], 'TC', { unit: `${R.q} por euro`, dec: dc });
+  $('#meTab').innerHTML = `<thead><tr><th>Divisa</th><th>Por euro</th><th>Fecha</th><th>1 mes</th><th>1 año</th><th>Mínimo 12 m</th><th>Máximo 12 m</th></tr></thead><tbody>${T.map((x) => `<tr data-q="${x.q}" tabindex="0" aria-selected="${x.q === ME.div}"><td>${esc(x.q)} · ${esc(x.s.pais)}</td><td>${fmt(x.v, fxDec(x.v))}</td><td>${esc(plab(x.d))}</td>${x.viva ? `<td>${esc(mePct(x.m1))}</td><td>${esc(mePct(x.m12))}</td><td>${fmt(x.lo, fxDec(x.v))}</td><td>${fmt(x.hi, fxDec(x.v))}</td>` : '<td colspan="4">serie terminada</td>'}</tr>`).join('')}</tbody>`;
+  $('#meFxN').textContent = 'Fuente: BCE (EXR). Variación = valor del último día ÷ valor del mismo día uno o doce meses antes (o el día hábil anterior) − 1. Son tipos informativos, no de transacción. El BCE no publica el rial saudí (n.d.) y dejó de publicar el peso argentino (2020-10-30) y el rublo (2022-03-01); la kuna y el lev acaban con la entrada de Croacia y Bulgaria en el euro.';
+}
+const YZ = [['3M', '3 meses'], ['1Y', '1 año'], ['2Y', '2 años'], ['5Y', '5 años'], ['10Y', '10 años'], ['30Y', '30 años']];
+function meCurva() { // la curva del último día y las de uno y doce meses antes
+  const Y = ME.D.yc[ME.k], X = ME.D.dias, i = meLast(Y['10Y']), idx = [i, mePrev(Y['10Y'], meShift(X[i], -1)), mePrev(Y['10Y'], meShift(X[i], -12))];
+  return { d: idx.map((j) => (j == null ? null : X[j])), v: YZ.map(([z]) => idx.map((j) => (j == null ? null : meAt(Y[z], j)))) };
+}
+function meRenderYc() {
+  const C = meCurva(), cols = ['--s0', '--s3', '--s4'], pb = (a, b) => (a == null || b == null ? 'n.d.' : sgn((a - b) * 100, 0)), sl = [0, 1, 2].map((j) => (C.v[4][j] == null ? null : C.v[4][j] - C.v[2][j]));
+  $('#meK').innerHTML = meSeg([['AAA', 'Calificación AAA'], ['TODOS', 'Todos los soberanos']], ME.k);
+  $('#meYcT').textContent = `Curva de la zona del euro: ${fmt(C.v[2][0], 2)} % a 2 años y ${fmt(C.v[4][0], 2)} % a 10 años (${plab(C.d[0])}); la pendiente es de ${fmt(sl[0] * 100, 0)} puntos básicos`;
+  $('#meYcI').textContent = `Tipos al contado de la deuda pública de la zona del euro que estima el BCE cada día con el modelo de Svensson. La curva AAA usa solo los bonos con la máxima calificación y sirve de tipo sin riesgo; la de todos los soberanos incluye también a España, Italia y los demás. Pendiente = 10 años − 2 años.`;
+  const host = $('#meYcC'); host.innerHTML = '<svg role="img"></svg>'; const s = host.firstChild;
+  const draw = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+    const all = C.v.flat().filter((v) => v != null), a = Math.min(...all), b = Math.max(...all), pd = (b - a) * 0.12 || 0.5, y0 = a - pd, y1 = b + pd, L = 52, R = 20, T = 12, B = 28;
+    const X = (i) => L + 14 + i / 5 * (W - L - R - 28), Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B), st = niceStep((y1 - y0) / 5); let g = '';
+    for (let v = Math.ceil(y0 / st) * st; v <= y1; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--f-mono)">${fmt(v, stepDec(st))}</text>`;
+    YZ.forEach(([, l], i) => { g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted)">${W < 520 ? l.replace(' meses', ' m').replace(/ años?/, ' a') : l}</text>`; });
+    [2, 1, 0].forEach((j) => { if (C.d[j] == null) return; g += `<path d="${C.v.map((r, i) => (i ? 'L' : 'M') + X(i) + ',' + Y(r[j])).join('')}" fill="none" stroke="var(${cols[j]})" stroke-width="2"${j ? ` stroke-dasharray="${j === 1 ? '6 4' : '2 4'}"` : ''}/>` + C.v.map((r, i) => `<circle cx="${X(i)}" cy="${Y(r[j])}" r="4" fill="var(${cols[j]})" stroke="var(--surface)" stroke-width="2"/>`).join(''); });
+    YZ.forEach((z, i) => { g += `<rect data-i="${i}" x="${X(i) - (W - L - R) / 12}" y="${T}" width="${(W - L - R) / 6}" height="${H - T - B}" fill="transparent"/>`; });
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('aria-label', `Curva de tipos de la zona del euro, ${C.d.filter(Boolean).map(plab).join(', ')}`); s.innerHTML = g;
+  };
+  const tip = (e) => { const r = e.target.closest('[data-i]'); if (!r) return hideTip(); const i = +r.dataset.i; showTip(`<div class="ctt-t">${esc(YZ[i][1])}</div>${[0, 1, 2].filter((j) => C.d[j]).map((j) => `<div class="ctt-r"><i style="background:var(${cols[j]})"></i><span>${esc(plab(C.d[j]))}</span><b>${fmt(C.v[i][j], 2)}</b></div>`).join('')}<div class="ctt-f">% anual · BCE</div>`, e); };
+  s.onpointermove = tip; s.onpointerdown = tip; s.onpointerleave = hideTip;
+  if (host._ro) host._ro.disconnect(); host._ro = new ResizeObserver(draw); host._ro.observe(host); draw();
+  const lb = ['último día', 'un mes antes', 'un año antes'];
+  $('#meYcL').innerHTML = C.d.map((d, j) => (d ? `<span><i style="background:var(${cols[j]});color:var(${cols[j]})"></i>${esc(plab(d))} (${lb[j]})</span>` : '')).join('');
+  $('#meYcTab').innerHTML = `<thead><tr><th>Plazo</th>${C.d.map((d) => `<th>${d ? esc(plab(d)) : 'n.d.'}</th>`).join('')}<th>Cambio 1 mes (pb)</th><th>Cambio 1 año (pb)</th></tr></thead><tbody>${YZ.map(([, l], i) => `<tr><td>${l}</td>${C.v[i].map((v) => `<td>${fmt(v, 2)}</td>`).join('')}<td>${esc(pb(C.v[i][0], C.v[i][1]))}</td><td>${esc(pb(C.v[i][0], C.v[i][2]))}</td></tr>`).join('')}<tr><td>Pendiente 10 − 2 años</td>${sl.map((v) => `<td>${fmt(v, 2)}</td>`).join('')}<td>${esc(pb(sl[0], sl[1]))}</td><td>${esc(pb(sl[0], sl[2]))}</td></tr></tbody><caption>% anual; cambios en puntos básicos (pb, centésimas de punto).</caption>`;
+}
+function meRenderEv() {
+  const Y = ME.D.yc[ME.k], E = ME.D.estr, d = ME.D.meta.corte, from = meFrom(d), g = ME.k === 'AAA' ? 'AAA' : 'todos los soberanos', v = (s) => meAt(s, meLast(s));
+  const S = [{ name: '€STR (un día)', color: cssv('--s2'), pts: mePts(E, from) }, { name: `2 años (${g})`, color: cssv('--s1'), pts: mePts(Y['2Y'], from) }, { name: `10 años (${g})`, color: cssv('--s0'), pts: mePts(Y['10Y'], from) }];
+  $('#meEvT').textContent = `El dinero a un día está al ${fmt(v(E), 2)} %, por ${v(E) <= v(Y['2Y']) ? 'debajo' : 'encima'} del tipo a 2 años (${fmt(v(Y['2Y']), 2)} %)`;
+  $('#meEvU').textContent = '% anual · dato diario · mismo periodo que el gráfico de tipos de cambio';
+  lineChart($('#meEvC'), S, 'TIPOS', { unit: '% anual', dec: 2 });
+  $('#meEvL').innerHTML = S.map((q) => `<span><i style="background:${q.color};color:${q.color}"></i>${esc(q.name)}</span>`).join('');
+  $('#meEvN').textContent = 'Fuente: BCE (€STR y curva de tipos). El €STR es el coste de los depósitos mayoristas a un día entre bancos y otras entidades; empieza el 2019-10-01. Contenido orientativo: no es asesoramiento financiero ni de inversión.';
+}
+
+const VIEWS = { pais: renderPais, comparar: renderComparar, ranking: renderRanking, empresas: renderEmpresas, industrias: renderIndustrias, credito: renderCredito, vivienda: renderVivienda, mercados: renderMercados, semanal: renderSemanal, informe: renderInforme, datos: renderDatos };
 let BIL_LINK = false, BIL_GO = false;
 function route() {
   const [h, ent, ...rest] = location.hash.slice(1).split('/');
